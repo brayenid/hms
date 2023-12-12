@@ -1,9 +1,9 @@
 const autoBind = require('auto-bind')
-const RoomService = require('../../services/RoomService')
+const RoomCatService = require('../../services/RoomCatService')
 
 class RoomCatController {
   constructor() {
-    this.service = new RoomService()
+    this.service = new RoomCatService()
 
     autoBind(this)
   }

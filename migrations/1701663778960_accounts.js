@@ -1,5 +1,4 @@
 /* eslint-disable */
-
 const roles_enum = 'role_enum'
 
 exports.up = (pgm) => {

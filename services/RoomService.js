@@ -6,58 +6,61 @@ class RoomService {
     this._pool = new Pool()
   }
 
-  async addRoomCategory(payload) {
-    const { category, price, creator } = payload
-    const id = `CAT-${generateId(12)}`
+  async addRoom(payload) {
+    const { number, category, smoking, bed, creator } = payload
+    const id = `ROOM-${generateId(12)}`
     const query = {
       text: `
-      INSERT INTO rooms_cat (id, category, price, created_by, updated_by) 
-      VALUES($1, $2, $3, $4, $4)`,
-      values: [id, category, price, creator]
+      INSERT INTO rooms (id, number, category, smoking, bed, created_by, updated_by) 
+      VALUES($1, $2, $3, $4, $5, $6, $6)`,
+      values: [id, number, category, smoking, bed, creator]
     }
     try {
       await this._pool.query(query)
     } catch (error) {
-      throw new Error(`Add category : ${error.message}`)
+      throw new Error(`Add room : ${error.message}`)
     }
   }
 
-  async putRoomCategory(payload) {
-    const { id, category, price, updater } = payload
+  async putRoom(payload) {
+    const { id, number, category, smoking, bed, updater } = payload
     const currentTime = new Date()
 
     const query = {
       text: `
-      UPDATE rooms_cat 
-      SET category = $1, price = $2, updated_by = $3, updated_at = $4 
-      WHERE id = $5`,
-      values: [category, price, updater, currentTime, id]
+      UPDATE rooms 
+      SET number = $1, category = $2, smoking = $3, bed = $4, updated_by = $5, updated_at = $6
+      WHERE id = $7`,
+      values: [number, category, smoking, bed, updater, currentTime, id]
     }
 
     try {
       await this.getRoomById(id)
       await this._pool.query(query)
     } catch (error) {
-      throw new Error(`Put category : ${error.message}`)
+      throw new Error(`Put room : ${error.message}`)
     }
   }
 
-  async deleteRoomCategory(id) {
+  async deleteRoom(id) {
     try {
       const query = {
-        text: 'DELETE FROM rooms_cat WHERE id = $1',
+        text: 'DELETE FROM rooms WHERE id = $1',
         values: [id]
       }
       await this.getRoomById(id)
       await this._pool.query(query)
     } catch (error) {
-      throw new Error(`Delete category : ${error.message}`)
+      throw new Error(`Delete room : ${error.message}`)
     }
   }
 
-  async getCategories(search = '') {
+  async getRooms(search = '') {
     const query = {
-      text: 'SELECT id, category, price FROM rooms_cat WHERE category ILIKE $1',
+      text: `
+      SELECT id, number, category, smoking, bed 
+      FROM rooms 
+      WHERE number ILIKE $1 OR category ILIKE $1 OR bed ILIKE $1`,
       values: [`%${search}%`]
     }
 
@@ -68,18 +71,18 @@ class RoomService {
         categories: rows
       }
     } catch (error) {
-      throw new Error(`Get categories : ${error.message}`)
+      throw new Error(`Get rooms : ${error.message}`)
     }
   }
 
   async getRoomById(id) {
     const query = {
-      text: 'SELECT * FROM rooms_cat WHERE id = $1',
+      text: 'SELECT * FROM rooms WHERE id = $1 LIMIT 1',
       values: [id]
     }
     try {
       const { rowCount, rows } = await this._pool.query(query)
-      if (!rowCount) throw new Error('Kategori ini tidak tersedia')
+      if (!rowCount) throw new Error('Kamar ini tidak tersedia')
       return rows[0]
     } catch (error) {
       throw new Error(error.message)
