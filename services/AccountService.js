@@ -1,0 +1,132 @@
+const { Pool } = require('pg')
+const generateId = require('../globals/idgenerator')
+const bcrypt = require('bcrypt')
+
+class AccountService {
+  constructor() {
+    this._pool = new Pool()
+  }
+
+  async addAccount(payload) {
+    const { username, name, password, role } = payload
+    const id = `${role.toUpperCase()}-${generateId(12)}`
+    try {
+      const query = {
+        text: 'INSERT INTO accounts (id, username, name, password, role) VALUES($1, $2, $3, $4, $5)',
+        values: [id, username, name, password, role]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Add account : ${error.message}`)
+    }
+  }
+
+  async getAccounts(search = '') {
+    const query = {
+      text: `
+      SELECT id, username, role 
+      FROM accounts 
+      WHERE role != 'sudo' AND (username ILIKE $1 OR role ILIKE $1)`,
+      values: [`%${search}%`]
+    }
+    try {
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get accounts : ${error.message}`)
+    }
+  }
+
+  async getAccountById(id) {
+    const query = {
+      text: `
+      SELECT id, username, name, role
+      FROM accounts
+      WHERE id = $1
+      LIMIT 1`,
+      values: [id]
+    }
+    try {
+      const { rows, rowCount } = await this._pool.query(query)
+      if (!rowCount) {
+        throw new Error('Akun tidak ditemukan')
+      }
+      return rows[0]
+    } catch (error) {
+      throw new Error(error.message)
+    }
+  }
+
+  async getAccountByUsername(username) {
+    const query = {
+      text: 'SELECT id, password, role FROM accounts WHERE username = $1 LIMIT 1',
+      values: [username]
+    }
+
+    try {
+      const { rows, rowCount } = await this._pool.query(query)
+      if (!rowCount) {
+        throw new Error('Akun tidak ada')
+      }
+      return rows[0]
+    } catch (error) {
+      throw new Error(error.message)
+    }
+  }
+
+  async patchPassword(id, password) {
+    const currentTime = new Date()
+    try {
+      const query = {
+        text: 'UPDATE accounts SET password = $1, updated_at = $2 WHERE id = $3',
+        values: [password, currentTime, id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Patch password : ${error.message}`)
+    }
+  }
+
+  async deleteAccountById(id) {
+    try {
+      await this.getAccountById(id)
+      const query = {
+        text: 'DELETE FROM accounts WHERE id = $1',
+        values: [id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Delete account : ${error.message}`)
+    }
+  }
+
+  async checkSudoAvailability() {
+    try {
+      const { rowCount } = await this._pool.query("SELECT * FROM accounts WHERE role = 'sudo' LIMIT 1")
+      if (rowCount) {
+        throw new Error('Akun Super Admin sudah ada')
+      }
+    } catch (error) {
+      throw new Error(`Sudo availability : ${error.message}`)
+    }
+  }
+
+  async verifyCredential(username, password) {
+    try {
+      const detail = await this.getAccountByUsername(username)
+      const isMatched = await bcrypt.compare(password, detail.password)
+      if (!isMatched) {
+        throw new Error('Password salah')
+      }
+      return detail
+    } catch (error) {
+      throw new Error(`Verify credential : ${error.message}`)
+    }
+  }
+}
+
+module.exports = AccountService
