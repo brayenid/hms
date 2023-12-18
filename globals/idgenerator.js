@@ -1,8 +1,8 @@
 const { customAlphabet } = require('nanoid')
 
-const generateId = (length = 12) => {
+const generateId = (length = 12, pattern = '1234567890') => {
   try {
-    const nanoid = customAlphabet('1234567890', length)
+    const nanoid = customAlphabet(pattern, length)
 
     return nanoid()
   } catch (error) {
