@@ -7,9 +7,11 @@ const AuthMiddleware = require('../middlewares/Auth')
 const AdminController = require('../controllers/admins')
 const RoomCatController = require('../controllers/category')
 const RoomController = require('../controllers/rooms')
+const GuestController = require('../controllers/guests')
 
 const { validateAdminBody, validatePatchBody } = require('../middlewares/Validator/Account')
 const { validateRoomCatBody } = require('../middlewares/Validator/RoomCat')
+const { validateRoomBody, validateRoomGet } = require('../middlewares/Validator/Rooms')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -17,6 +19,7 @@ const authenticationController = new AuthenticationController()
 const adminController = new AdminController()
 const roomCatController = new RoomCatController()
 const roomController = new RoomController()
+const guestController = new GuestController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -42,6 +45,15 @@ router.get('/rooms/category', authMiddlewareFD.validate, roomCatController.getCa
 router.get('/rooms/category/:catId', authMiddlewareFD.validate, roomCatController.getCategoryById)
 
 // ROOMS
-router.post('/rooms', authMiddlewareFD.validate, roomController.addRoom)
+router.post('/rooms', authMiddlewareFD.validate, validateRoomBody, roomController.addRoom)
+router.put('/rooms/:roomId', authMiddlewareFD.validate, validateRoomBody, roomController.putRoom)
+router.delete('/rooms/:roomId', authMiddlewareFD.validate, roomController.removeRoom)
+router.get('/rooms', authMiddlewareFD.validate, validateRoomGet, roomController.getRooms)
+router.get('/rooms/:roomId', authMiddlewareFD.validate, roomController.getRoomById)
+
+// GUESTS
+router.post('/guests', authMiddlewareFD.validate, guestController.addGuest)
+router.get('/guests', authMiddlewareFD.validate, guestController.getGuests)
+router.delete('/guests/:guestId', authMiddlewareFD.validate, guestController.removeGuest)
 
 module.exports = router

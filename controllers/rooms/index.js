@@ -65,9 +65,9 @@ class RoomController {
   }
 
   async removeRoom(req, res) {
-    const { catId } = req.params
+    const { roomId } = req.params
     try {
-      await this.service.deleteRoom(catId)
+      await this.service.deleteRoom(roomId)
 
       return res.status(200).json({
         status: 'success',
@@ -82,10 +82,10 @@ class RoomController {
   }
 
   async getRooms(req, res) {
-    const { search } = req.query
+    const { search, smoking, bed } = req.query
 
     try {
-      const response = await this.service.getRooms(search)
+      const response = await this.service.getRooms(search, smoking, bed)
       return res.status(200).json({
         status: 'success',
         data: response
@@ -99,9 +99,9 @@ class RoomController {
   }
 
   async getRoomById(req, res) {
-    const { catId } = req.params
+    const { roomId } = req.params
     try {
-      const response = await this.service.getRoomById(catId)
+      const response = await this.service.getRoomById(roomId)
       return res.status(200).json({
         status: 'success',
         data: response
