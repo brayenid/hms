@@ -59,20 +59,22 @@ class RoomService {
   async getRooms(search = '', smoking, bed) {
     const query = {
       text: `
-      SELECT id, number, category, smoking, bed 
+      SELECT rooms.id, rooms.number, rooms_cat.category, rooms.smoking, rooms.bed, rooms_cat.price 
       FROM rooms 
-      WHERE number::text ILIKE $1`,
+      JOIN rooms_cat
+      ON rooms.category = rooms_cat.id
+      WHERE rooms.number::text ILIKE $1`,
       values: [`%${search}%`]
     }
 
     if (smoking === 'true') {
-      query.text += ' AND smoking = true'
+      query.text += ' AND rooms.smoking = true'
     } else if (smoking === 'false') {
-      query.text += ' AND smoking = false'
+      query.text += ' AND rooms.smoking = false'
     }
 
     if (bed) {
-      query.text += ' AND bed = $2'
+      query.text += ' AND rooms.bed = $2'
       query.values.push(bed)
     }
 
@@ -92,6 +94,21 @@ class RoomService {
     const query = {
       text: 'SELECT * FROM rooms WHERE id = $1 LIMIT 1',
       values: [id]
+    }
+    try {
+      const { rowCount, rows } = await this._pool.query(query)
+
+      if (!rowCount) throw new Error('Kamar ini tidak tersedia')
+      return rows[0]
+    } catch (error) {
+      throw new Error(error.message)
+    }
+  }
+
+  async getRoomByNumber(number) {
+    const query = {
+      text: 'SELECT * FROM rooms WHERE number = $1 LIMIT 1',
+      values: [number]
     }
     try {
       const { rowCount, rows } = await this._pool.query(query)

@@ -27,6 +27,13 @@ app.use(express.json())
 
 app.use('/', router)
 
+app.use((req, res) => {
+  return res.status(404).json({
+    status: 'fail',
+    message: 'Resource invalid/unavailable'
+  })
+})
+
 app.listen(config.port, () => {
   console.log(`server is running on http://${config.host}/${config.port}`)
 })

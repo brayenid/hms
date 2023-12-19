@@ -61,5 +61,8 @@ router.delete('/guests/:guestId', authMiddlewareFD.validate, guestController.rem
 
 // BOOKINGS
 router.post('/bookings', authMiddlewareFD.validate, validateBookingDate, bookingController.addBooking)
+router.get('/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
+router.get('/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
+router.get('/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
 
 module.exports = router

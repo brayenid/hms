@@ -12,15 +12,87 @@ class BookingService {
     try {
       const query = {
         text: `
-            INSERT INTO bookings (id, guest, room, start_date, end_date, deposit, created_by) 
-            VALUES($1, $2, $3, $4, $5, $6, $7)
-            `,
+        INSERT INTO bookings (id, guest, room, start_date, end_date, deposit, created_by) 
+        VALUES($1, $2, $3, $4, $5, $6, $7)
+        `,
         values: [id, guest, room, startDate, endDate, deposit, admin]
       }
 
       await this._pool.query(query)
     } catch (error) {
       throw new Error(`Add booking : ${error.message}`)
+    }
+  }
+
+  async getBookInfo(payload) {
+    const { startDate, endDate, room } = payload
+    try {
+      const query = {
+        text: `
+        SELECT id, start_date AS "startDate", end_date AS "endDate" FROM bookings
+        WHERE (
+          ($1 >= start_date AND $1 <= end_date) OR
+          ($2 >= start_date AND $2 <= end_date) OR
+          (start_date >= $1 AND end_date <= $2)
+          ) AND room = $3
+        LIMIT 1
+        `,
+        values: [startDate, endDate, room]
+      }
+
+      const { rowCount } = await this._pool.query(query)
+      if (rowCount) {
+        throw new Error('Kamar ini tidak tersedia pada tanggal tersebut')
+      }
+    } catch (error) {
+      throw new Error(`Get book info : ${error.message}`)
+    }
+  }
+
+  async getBookInfoByRoom(room) {
+    try {
+      const query = {
+        text: `
+        SELECT id, start_date AS "startDate", end_date AS "endDate"
+        FROM bookings
+        WHERE room = $1
+        `,
+        values: [room]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by room : ${error.message}`)
+    }
+  }
+
+  async getBookInfoByDate(start, end) {
+    try {
+      const query = {
+        text: `
+        SELECT rooms.id, rooms.number, rooms.smoking, rooms.bed, rooms_cat.category, rooms_cat.price
+        FROM rooms
+        JOIN rooms_cat
+        ON rooms.category = rooms_cat.id
+        WHERE rooms.id NOT IN (
+          SELECT room
+          FROM bookings
+          WHERE (
+              ($1 >= start_date AND $1 <= end_date) OR
+              ($2 >= start_date AND $2 <= end_date) OR
+              (start_date >= $1 AND end_date <= $2)
+          )
+        )
+        `,
+        values: [start, end]
+      }
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by date : ${error.message}`)
     }
   }
 }
