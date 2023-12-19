@@ -1,0 +1,432 @@
+{
+    "client": "Thunder Client",
+    "collectionName": "HMS",
+    "dateExported": "2023-12-19T01:30:02.818Z",
+    "version": "1.1",
+    "folders": [
+        {
+            "_id": "e98f1de2-05b9-4d6a-aef9-600683c4891c",
+            "name": "SUDO",
+            "containerId": "",
+            "created": "2023-12-06T01:24:09.520Z",
+            "sortNum": 10000
+        },
+        {
+            "_id": "81712a3f-7868-463a-ae49-8f231489d683",
+            "name": "AUTH",
+            "containerId": "",
+            "created": "2023-12-06T03:49:42.139Z",
+            "sortNum": 20000
+        },
+        {
+            "_id": "8a3cdc68-e2b2-48ba-8a76-fca0bd0af32f",
+            "name": "ADMIN",
+            "containerId": "",
+            "created": "2023-12-11T01:09:55.269Z",
+            "sortNum": 30000
+        },
+        {
+            "_id": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "ROOM_CAT",
+            "containerId": "",
+            "created": "2023-12-11T06:08:33.576Z",
+            "sortNum": 40000
+        },
+        {
+            "_id": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "ROOMS",
+            "containerId": "",
+            "created": "2023-12-12T07:46:35.481Z",
+            "sortNum": 50000
+        },
+        {
+            "_id": "d96e6409-b03f-46ad-b90c-4e63f9eaa89d",
+            "name": "GUESTS",
+            "containerId": "",
+            "created": "2023-12-14T03:55:55.495Z",
+            "sortNum": 60000
+        },
+        {
+            "_id": "c83b8da2-a645-4f43-bb1e-66eac9f41f20",
+            "name": "BOOKING",
+            "containerId": "",
+            "created": "2023-12-18T06:58:24.525Z",
+            "sortNum": 70000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "266b6b23-854d-48e2-ab2f-9dc1b667882d",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "e98f1de2-05b9-4d6a-aef9-600683c4891c",
+            "name": "SUDO_CREATE",
+            "url": "http://localhost:3000/sudo/create",
+            "method": "GET",
+            "sortNum": 10000,
+            "created": "2023-12-06T01:24:58.734Z",
+            "modified": "2023-12-06T03:21:15.269Z",
+            "headers": [],
+            "params": [],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
+                }
+            ]
+        },
+        {
+            "_id": "5b01767b-16a7-49c4-bab1-9162501e2b76",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "81712a3f-7868-463a-ae49-8f231489d683",
+            "name": "LOGIN",
+            "url": "http://localhost:3000/auth",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2023-12-06T03:49:51.312Z",
+            "modified": "2023-12-14T02:48:37.600Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"username\" : \"brayenid\",\n  \"password\" : \"12345678\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "08fbf159-005d-40e4-9f41-f9d1e3a275bb",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "81712a3f-7868-463a-ae49-8f231489d683",
+            "name": "LOGOUT",
+            "url": "http://localhost:3000/auth",
+            "method": "DELETE",
+            "sortNum": 30000,
+            "created": "2023-12-06T04:04:47.159Z",
+            "modified": "2023-12-06T04:05:00.135Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "4967e105-a923-411c-b2a6-9174eb796323",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "e98f1de2-05b9-4d6a-aef9-600683c4891c",
+            "name": "SUDO_CREDENTIAL_PATCH",
+            "url": "http://localhost:3000/sudo/credential",
+            "method": "PATCH",
+            "sortNum": 40000,
+            "created": "2023-12-07T03:04:25.756Z",
+            "modified": "2023-12-11T01:58:16.300Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"oldPassword\" : \"sudo99\",\n  \"newPassword\" : \"sudo1234\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "cb286836-0026-4dc6-b6cc-fe9c353de60a",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "e98f1de2-05b9-4d6a-aef9-600683c4891c",
+            "name": "SUDO_ADD_ADMIN",
+            "url": "http://localhost:3000/sudo/admin",
+            "method": "POST",
+            "sortNum": 50000,
+            "created": "2023-12-07T03:58:41.838Z",
+            "modified": "2023-12-11T01:45:28.417Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"name\" : \"Brayen Luhat\",\n  \"username\" : \"brayenid\",\n  \"password\" : \"12345678\",\n  \"role\" : \"frontdesk\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "4c962264-94dd-463d-838a-53319455a11c",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "e98f1de2-05b9-4d6a-aef9-600683c4891c",
+            "name": "SUDO_REMOVE_ADMIN",
+            "url": "http://localhost:3000/sudo/admin/CLEANING-597088810038",
+            "method": "DELETE",
+            "sortNum": 60000,
+            "created": "2023-12-07T04:10:14.641Z",
+            "modified": "2023-12-07T04:16:28.573Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "137e5665-d00e-4318-a8ba-262997f0d099",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "8a3cdc68-e2b2-48ba-8a76-fca0bd0af32f",
+            "name": "ADMIN_CREDENTIAL_PATCH",
+            "url": "http://localhost:3000/admin/credential",
+            "method": "PATCH",
+            "sortNum": 70000,
+            "created": "2023-12-11T01:10:19.556Z",
+            "modified": "2023-12-11T02:17:55.483Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"oldPassword\" : \"12345678\",\n  \"newPassword\" : \"87654321\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "0920008a-e315-43b7-aeea-40dd7551d5dc",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "ADD_CAT",
+            "url": "http://localhost:3000/rooms/category",
+            "method": "POST",
+            "sortNum": 80000,
+            "created": "2023-12-11T06:08:44.567Z",
+            "modified": "2023-12-14T02:45:13.764Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"category\" : \"luxury\",\n  \"price\" : 123000\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "e2609527-621e-4bf3-a33b-1ae4438ca20b",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "PUT_CAT",
+            "url": "http://localhost:3000/rooms/category/CAT-354157579346",
+            "method": "PUT",
+            "sortNum": 90000,
+            "created": "2023-12-11T06:51:40.542Z",
+            "modified": "2023-12-11T07:00:47.083Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"category\" : \"deluxe\",\n  \"price\" : 150000\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "6b14b388-71e0-425c-9e26-d16790815102",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "REMOVE_CAT",
+            "url": "http://localhost:3000/rooms/category/CAT-354157579346",
+            "method": "DELETE",
+            "sortNum": 100000,
+            "created": "2023-12-11T07:09:28.373Z",
+            "modified": "2023-12-11T07:09:36.621Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "cf9fc34d-9c7f-4f03-92bb-d0258d5d015b",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "GET_CAT",
+            "url": "http://localhost:3000/rooms/category?search=su",
+            "method": "GET",
+            "sortNum": 110000,
+            "created": "2023-12-11T07:19:33.581Z",
+            "modified": "2023-12-11T07:26:09.999Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "search",
+                    "value": "su",
+                    "isPath": false
+                }
+            ],
+            "tests": []
+        },
+        {
+            "_id": "04ee55c2-e54e-4418-8b21-44e8f21a1914",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d5306606-5c38-4898-953e-986968d77a59",
+            "name": "ROOM_CAT_ID",
+            "url": "http://localhost:3000/rooms/category",
+            "method": "GET",
+            "sortNum": 120000,
+            "created": "2023-12-12T03:21:01.171Z",
+            "modified": "2023-12-12T03:24:39.474Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "40dee659-2e0a-4546-bd66-e20995cd74a4",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "ADD_ROOM",
+            "url": "http://localhost:3000/rooms",
+            "method": "POST",
+            "sortNum": 130000,
+            "created": "2023-12-12T07:46:41.799Z",
+            "modified": "2023-12-14T02:46:33.657Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"number\" : 102, \n  \"category\" : \"CAT-590608932160\", \n  \"smoking\" : true, \n  \"bed\" : \"double\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "4c2ab96d-dc00-40d5-a496-ae5f7c56709a",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "PUT_ROOM",
+            "url": "http://localhost:3000/rooms/ROOM-109889785323",
+            "method": "PUT",
+            "sortNum": 140000,
+            "created": "2023-12-13T06:19:40.079Z",
+            "modified": "2023-12-13T06:31:33.948Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"number\" : 102, \n  \"category\" : \"CAT-548958679326\", \n  \"smoking\" : \"\", \n  \"bed\" : \"twin\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "3c5abb16-b8c6-47ea-b2f8-59634b551a9a",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "DELETE_ROOM",
+            "url": "http://localhost:3000/rooms/ROOM-514380458531",
+            "method": "DELETE",
+            "sortNum": 150000,
+            "created": "2023-12-13T06:35:43.111Z",
+            "modified": "2023-12-13T06:40:26.815Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "0c785e1a-8472-4fd1-8d2b-ac186bb2685d",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "GET_ROOMS",
+            "url": "http://localhost:3000/rooms",
+            "method": "GET",
+            "sortNum": 160000,
+            "created": "2023-12-13T06:42:41.665Z",
+            "modified": "2023-12-14T03:02:10.501Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "07521402-a53e-4122-94e5-e2c962890931",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "a2306463-413d-4cb6-b670-668d315cbb29",
+            "name": "GET_ROOM_ID",
+            "url": "http://localhost:3000/rooms/ROOM-109889785323",
+            "method": "GET",
+            "sortNum": 170000,
+            "created": "2023-12-14T02:07:52.060Z",
+            "modified": "2023-12-14T02:09:19.801Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "60607e4a-fa76-42ac-b55a-04d97c0c9020",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d96e6409-b03f-46ad-b90c-4e63f9eaa89d",
+            "name": "ADD_GUEST",
+            "url": "http://localhost:3000/guests",
+            "method": "POST",
+            "sortNum": 180000,
+            "created": "2023-12-14T03:56:03.419Z",
+            "modified": "2023-12-14T06:02:02.213Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"idType\" : \"KTP\", \n  \"idNumber\" : \"64072208920002\", \n  \"name\" : \"Labila\", \n  \"gender\" : \"male\", \n  \"address\" : \"Bontang\"\n}",
+                "form": []
+            },
+            "tests": []
+        },
+        {
+            "_id": "f42d749e-e423-4504-98ce-45309b57cb20",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d96e6409-b03f-46ad-b90c-4e63f9eaa89d",
+            "name": "GET_GUESTS",
+            "url": "http://localhost:3000/guests?length=full&limit=2&search=j",
+            "method": "GET",
+            "sortNum": 190000,
+            "created": "2023-12-14T05:53:33.285Z",
+            "modified": "2023-12-14T06:02:49.696Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "length",
+                    "value": "full",
+                    "isPath": false
+                },
+                {
+                    "name": "limit",
+                    "value": "2",
+                    "isPath": false
+                },
+                {
+                    "name": "search",
+                    "value": "j",
+                    "isPath": false
+                }
+            ],
+            "tests": []
+        },
+        {
+            "_id": "7c72e7d7-b612-4613-bfcb-bfd1efde8210",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "d96e6409-b03f-46ad-b90c-4e63f9eaa89d",
+            "name": "DELETE_GUEST",
+            "url": "http://localhost:3000/guests/GUEST-95068642498409666247350264",
+            "method": "DELETE",
+            "sortNum": 200000,
+            "created": "2023-12-14T05:59:46.006Z",
+            "modified": "2023-12-14T06:00:45.348Z",
+            "headers": [],
+            "params": [],
+            "tests": []
+        },
+        {
+            "_id": "6fe827e4-7330-4e69-b670-96fa9d958aa9",
+            "colId": "1f07543a-3901-424f-98e0-4262c71f2306",
+            "containerId": "c83b8da2-a645-4f43-bb1e-66eac9f41f20",
+            "name": "ADD_BOOKING",
+            "url": "http://localhost:3000/bookings",
+            "method": "POST",
+            "sortNum": 210000,
+            "created": "2023-12-18T06:58:34.389Z",
+            "modified": "2023-12-18T07:36:47.782Z",
+            "headers": [],
+            "params": [],
+            "body": {
+                "type": "json",
+                "raw": "{\n  \"guest\": \"GUEST-91736676151616471440001842\",\n  \"room\" : \"ROOM-543448982343\",\n  \"startDate\" : \"2022-12-18\",\n  \"endDate\" : \"2023-12-20\",\n  \"deposit\": \"100000\"\n}",
+                "form": []
+            },
+            "tests": []
+        }
+    ]
+}
