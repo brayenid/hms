@@ -99,6 +99,50 @@ class BookingController {
       })
     }
   }
+
+  async patchBooking(req, res) {
+    const { deposit } = req.body
+    const { id: adminId } = req.session.user
+    const { bookId } = req.params
+    const payload = {
+      deposit,
+      admin: adminId,
+      id: bookId
+    }
+
+    try {
+      await this.service.patchBooking(payload)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Data booking berhasil diubah'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async removeBooking(req, res) {
+    const { bookId } = req.params
+
+    try {
+      await this.service.getBookInfoById(bookId)
+      await this.service.removeBooking(bookId)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Booking berhasil dihapus'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = BookingController

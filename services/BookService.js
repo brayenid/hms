@@ -12,8 +12,8 @@ class BookingService {
     try {
       const query = {
         text: `
-        INSERT INTO bookings (id, guest, room, start_date, end_date, deposit, created_by) 
-        VALUES($1, $2, $3, $4, $5, $6, $7)
+        INSERT INTO bookings (id, guest, room, start_date, end_date, deposit, created_by, updated_by) 
+        VALUES($1, $2, $3, $4, $5, $6, $7, $7)
         `,
         values: [id, guest, room, startDate, endDate, deposit, admin]
       }
@@ -93,6 +93,54 @@ class BookingService {
       return rows
     } catch (error) {
       throw new Error(`Get book info by date : ${error.message}`)
+    }
+  }
+
+  async patchBooking(payload) {
+    const { id, deposit, admin } = payload
+
+    try {
+      const query = {
+        text: `
+        UPDATE bookings SET deposit = $1, updated_by = $2
+        WHERE id = $3
+        `,
+        values: [deposit, admin, id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Put booking : ${error.message}`)
+    }
+  }
+
+  async removeBooking(id) {
+    try {
+      const query = {
+        text: 'DELETE FROM bookings WHERE id = $1',
+        values: [id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Remove booking : ${error.message}`)
+    }
+  }
+
+  async getBookInfoById(id) {
+    try {
+      const query = {
+        text: 'SELECT id FROM bookings WHERE id = $1 LIMIT 1',
+        values: [id]
+      }
+
+      const { rowCount, rows } = await this._pool.query(query)
+
+      if (!rowCount) throw new Error('Data booking tidak ditemukan')
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by id : ${error.message}`)
     }
   }
 }

@@ -13,7 +13,7 @@ const { validateAdminBody, validatePatchBody } = require('../middlewares/Validat
 const { validateRoomCatBody } = require('../middlewares/Validator/RoomCat')
 const { validateRoomBody, validateRoomGet } = require('../middlewares/Validator/Rooms')
 const BookingController = require('../controllers/bookings')
-const { validateBookingDate } = require('../middlewares/Validator/Bookings')
+const { validateBookingBody } = require('../middlewares/Validator/Bookings')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -60,7 +60,9 @@ router.get('/guests', authMiddlewareFD.validate, guestController.getGuests)
 router.delete('/guests/:guestId', authMiddlewareFD.validate, guestController.removeGuest)
 
 // BOOKINGS
-router.post('/bookings', authMiddlewareFD.validate, validateBookingDate, bookingController.addBooking)
+router.post('/bookings', authMiddlewareFD.validate, validateBookingBody, bookingController.addBooking)
+router.patch('/bookings/:bookId', authMiddlewareFD.validate, bookingController.patchBooking)
+router.delete('/bookings/:bookId', authMiddlewareFD.validate, bookingController.removeBooking)
 router.get('/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
 router.get('/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
 router.get('/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
