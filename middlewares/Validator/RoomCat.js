@@ -6,6 +6,17 @@ const validateRoomCatBody = (req, res, next) => {
       throw new Error('Nama kategori tidak boleh kosong')
     }
 
+    if (category) {
+      // Regex untuk memeriksa apakah ada spasi kosong dalam string
+      const regex = /\S/
+
+      // Menggunakan tes() untuk memeriksa apakah regex cocok dengan string
+      const isWhitespaced = !regex.test(category)
+      if (isWhitespaced) {
+        throw new Error('Nama kategori tidak boleh kosong atau hanya mengandung spasi')
+      }
+    }
+
     if (!price) {
       throw new Error('Harga kategori tidak boleh kosong')
     }

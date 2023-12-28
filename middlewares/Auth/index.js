@@ -2,9 +2,10 @@ const autoBind = require('auto-bind')
 const AccountService = require('../../services/AccountService')
 
 class AuthMiddleware {
-  constructor(role) {
+  constructor(role, type) {
     this.service = new AccountService()
     this.role = role
+    this.type = type
 
     autoBind(this)
   }
@@ -12,6 +13,9 @@ class AuthMiddleware {
   async validateSession(req, res, next) {
     const { user } = req.session
     if (!user) {
+      if (this.type === 'view') {
+        return res.render('login')
+      }
       return res.status(401).json({
         status: 'fail',
         message: 'Anda tidak terautentikasi'
@@ -24,6 +28,9 @@ class AuthMiddleware {
   async validate(req, res, next) {
     const { user } = req.session
     if (!user) {
+      if (this.type === 'view') {
+        return res.redirect('/login')
+      }
       return res.status(401).json({
         status: 'fail',
         message: 'Anda tidak terautentikasi'
@@ -42,6 +49,9 @@ class AuthMiddleware {
 
       next()
     } catch (error) {
+      if (this.type === 'view') {
+        return res.render('login')
+      }
       return res.status(400).json({
         status: 'fail',
         message: `Auth validation : ${error.message}`

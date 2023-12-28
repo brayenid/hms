@@ -4,6 +4,7 @@ const config = require('./globals/config')
 const router = require('./routes')
 const app = express()
 const { Pool } = require('pg')
+const expressEjsLayouts = require('express-ejs-layouts')
 const PgSession = require('connect-pg-simple')(session)
 
 const pgPool = new Pool()
@@ -23,10 +24,12 @@ app.use(
     })
   })
 )
+app.set('view engine', 'ejs')
+app.use(express.static('public'))
+app.use(expressEjsLayouts)
+app.set('layout', 'partials/layout')
 app.use(express.json())
-
 app.use('/', router)
-
 app.use((req, res) => {
   return res.status(404).json({
     status: 'fail',
@@ -35,5 +38,5 @@ app.use((req, res) => {
 })
 
 app.listen(config.port, () => {
-  console.log(`server is running on http://${config.host}/${config.port}`)
+  console.log(`server is running on http://${config.host}:${config.port}`)
 })

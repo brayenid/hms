@@ -14,6 +14,7 @@ const { validateRoomCatBody } = require('../middlewares/Validator/RoomCat')
 const { validateRoomBody, validateRoomGet } = require('../middlewares/Validator/Rooms')
 const BookingController = require('../controllers/bookings')
 const { validateBookingBody } = require('../middlewares/Validator/Bookings')
+const Dashboard = require('../controllers/views/main')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -28,6 +29,10 @@ const bookingController = new BookingController()
 const authMiddleware = new AuthMiddleware()
 const authMiddlewareSudo = new AuthMiddleware('sudo')
 const authMiddlewareFD = new AuthMiddleware('frontdesk')
+const authMiddlewareFDView = new AuthMiddleware('frontdesk', 'view')
+
+// VIEWS
+const dashboard = new Dashboard()
 
 // ACCOUNTS
 router.get('/sudo/create', sudoController.addAccount)
@@ -66,5 +71,14 @@ router.delete('/bookings/:bookId', authMiddlewareFD.validate, bookingController.
 router.get('/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
 router.get('/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
 router.get('/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
+
+// VIEWS
+router.get('/', authMiddlewareFDView.validate, dashboard.main)
+router.get('/login', dashboard.login)
+router.get('/category', authMiddlewareFDView.validate, dashboard.roomCategory)
+router.get('/category/:roomId', authMiddlewareFDView.validate, dashboard.roomCategoryDetail)
+
+router.get('/room', authMiddlewareFDView.validate, dashboard.room)
+router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
 
 module.exports = router

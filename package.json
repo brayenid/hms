@@ -4,8 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "tailwind": "npx tailwindcss -i ./src/main.css -o ./public/style/main.css --watch",
     "start": "node index.js",
-    "dev": "set NODE_ENV=dev&& nodemon index.js",
+    "serve": "set NODE_ENV=dev&& nodemon -e js,ejs index.js",
+    "dev": "concurrently \"npm run serve\" \"npm run tailwind\" ",
     "migrate": "node-pg-migrate"
   },
   "keywords": [],
@@ -15,18 +17,23 @@
     "auto-bind": "^4.0.0",
     "bcrypt": "^5.1.1",
     "connect-pg-simple": "^9.0.1",
+    "ejs": "^3.1.9",
     "express": "^4.18.2",
+    "express-ejs-layouts": "^2.5.1",
     "express-session": "^1.17.3",
+    "flowbite": "^2.2.1",
     "nanoid": "^3.3.6",
     "pg": "^8.11.3"
   },
   "devDependencies": {
+    "concurrently": "^8.2.2",
     "dotenv": "^16.3.1",
     "eslint": "^8.55.0",
     "eslint-config-standard": "^17.1.0",
     "eslint-plugin-import": "^2.29.0",
     "eslint-plugin-n": "^16.3.1",
     "eslint-plugin-promise": "^6.1.1",
-    "node-pg-migrate": "^6.2.2"
+    "node-pg-migrate": "^6.2.2",
+    "tailwindcss": "^3.4.0"
   }
 }
