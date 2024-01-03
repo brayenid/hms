@@ -7,15 +7,16 @@ class BookingService {
   }
 
   async addBooking(payload) {
-    const { startDate, endDate, guest, room, deposit, admin } = payload
+    const { startDate, endDate, guest, room, checkedIn, paid, deposit, bookedBy, admin } = payload
     const id = generateId(40, '1234567890qwertyuiopasdfghjklzxcvbnm')
     try {
       const query = {
         text: `
-        INSERT INTO bookings (id, guest, room, start_date, end_date, deposit, created_by, updated_by) 
-        VALUES($1, $2, $3, $4, $5, $6, $7, $7)
+        INSERT INTO 
+        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, created_by, updated_by) 
+        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)
         `,
-        values: [id, guest, room, startDate, endDate, deposit, admin]
+        values: [id, guest, room, startDate, endDate, deposit, checkedIn, paid, bookedBy, admin]
       }
 
       await this._pool.query(query)

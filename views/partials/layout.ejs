@@ -9,7 +9,7 @@
     <script src="/scripts/axios.min.js"></script>
     <script src="/scripts/sweetalert.min.js"></script>
   </head>
-  <body>
+  <body class="dark:bg-gray-800">
     <div class="antialiased bg-gray-50 dark:bg-gray-900">
       <%- include('main-layout-nav.ejs') %> <%- include('main-layout-aside.ejs') %>
       <main class="p-4 md:ml-64 h-auto pt-20"><%- body %></main>
@@ -17,7 +17,7 @@
     <script src="/scripts/flowbite.min.js"></script>
     <script>
       const logOut = async () => {
-        await axios.delete('/auth')
+        await axios.delete('/api/auth')
 
         try {
           await Swal.fire({

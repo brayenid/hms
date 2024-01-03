@@ -30,6 +30,10 @@ exports.up = (pgm) => {
       type: bed_enums,
       notNull: true
     },
+    cleaned: {
+      type: 'BOOLEAN',
+      default: true
+    },
     created_by: {
       type: 'VARCHAR(32)',
       references: '"accounts"',

@@ -428,6 +428,22 @@
       </div>
       <button
         type="button"
+        class="flex mx-3 text-sm rounded-full focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+        id="user-menu-button"
+        onClick="changeTheme()"
+        aria-expanded="false">
+        <span class="sr-only">Theme</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-6 h-6 text-gray-500 dark:!text-fuchsia-600 dark:hover:!text-fuchsia-400"
+          viewBox="0 0 256 256">
+          <path
+            fill="currentColor"
+            d="M235.54 150.21a104.84 104.84 0 0 1-37 52.91A104 104 0 0 1 32 120a103.09 103.09 0 0 1 20.88-62.52a104.84 104.84 0 0 1 52.91-37a8 8 0 0 1 10 10a88.08 88.08 0 0 0 109.8 109.8a8 8 0 0 1 10 10Z" />
+        </svg>
+      </button>
+      <button
+        type="button"
         class="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
         id="user-menu-button"
         aria-expanded="false"
@@ -541,3 +557,29 @@
     </div>
   </div>
 </nav>
+<script>
+  const htmlEl = document.querySelector('html')
+  const isThemeSet = localStorage.getItem('theme')
+  if (!isThemeSet) {
+    localStorage.setItem('theme', null)
+  }
+  const setTheme = () => {
+    const getThemeInfo = localStorage.getItem('theme')
+
+    if (getThemeInfo === 'dark') {
+      htmlEl.classList.add('dark')
+    } else {
+      htmlEl.classList.remove('dark')
+    }
+  }
+  setTheme()
+  const changeTheme = () => {
+    const themeInfo = localStorage.getItem('theme')
+    if (themeInfo !== 'dark') {
+      localStorage.setItem('theme', 'dark')
+    } else {
+      localStorage.setItem('theme', null)
+    }
+    setTheme()
+  }
+</script>

@@ -1,5 +1,5 @@
 const validateBookingBody = (req, res, next) => {
-  const { startDate, endDate, guest, room, deposit } = req.body
+  const { startDate, endDate, bookedBy, room } = req.body
 
   try {
     if (!startDate) {
@@ -11,14 +11,11 @@ const validateBookingBody = (req, res, next) => {
     if (startDate > endDate) {
       throw new Error('Tanggal check-in tidak boleh lebih besar dari tanggal checkout dan sebaliknya')
     }
-    if (!guest) {
-      throw new Error('Tamu tidak boleh kosong')
+    if (!bookedBy) {
+      throw new Error('Nama pemesan tidak boleh kosong')
     }
     if (!room) {
       throw new Error('Kamar tidak boleh kosong')
-    }
-    if (!deposit) {
-      throw new Error('Deposit tidak boleh kosong, jika belum ada deposit masukan 0')
     }
 
     next()

@@ -17,7 +17,7 @@ class Dashboard {
 
   roomCategory(req, res) {
     res.render('room-cat.ejs', {
-      title: 'Tambahkan kategori kamar'
+      title: 'Tambahkan Kategori Kamar'
     })
   }
 
@@ -56,6 +56,12 @@ class Dashboard {
     } catch (error) {
       res.redirect('/category')
     }
+  }
+
+  booking(req, res) {
+    res.render('booking.ejs', {
+      title: 'Tambahkan Data Booking Baru'
+    })
   }
 }
 

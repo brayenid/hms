@@ -13,22 +13,36 @@ class BookingController {
   }
 
   async addBooking(req, res) {
-    const { startDate, endDate, guest, room, deposit } = req.body
+    const { startDate, endDate, guest, room, checkedIn, paid, deposit, bookedBy, totalPrice } = req.body
     const { id } = req.session.user
 
     const payload = {
       admin: id,
       guest,
       room,
+      checkedIn,
+      paid,
       deposit,
+      bookedBy,
       startDate,
       endDate
     }
 
     try {
-      await this.guestService.getGuestById(guest)
+      if (checkedIn) {
+        if (paid < totalPrice && deposit < 100000) {
+          throw new Error('Pembayaran wajib lunas untuk dapat langsung check-in, termasuk deposit Rp.100.000')
+        }
+        if (guest === '0') {
+          throw new Error('Data tamu wajib dimasukan untuk dapat langsung check-in')
+        }
+      }
+      if (guest && guest !== '0') {
+        await this.guestService.getGuestById(guest)
+      }
       await this.roomService.getRoomById(room)
       await this.service.getBookInfo({ startDate, endDate, room })
+      await this.roomService.checkRoomCleanliness(room)
       await this.service.addBooking(payload)
 
       return res.status(201).json({

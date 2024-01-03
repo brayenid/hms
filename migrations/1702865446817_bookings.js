@@ -8,9 +8,11 @@ exports.up = (pgm) => {
     },
     guest: {
       type: 'VARCHAR(32)',
-      notNull: true,
-      references: '"guests"',
-      onDelete: 'cascade'
+      default: '0'
+    },
+    booked_by: {
+      type: 'TEXT',
+      notNull: true
     },
     room: {
       type: 'VARCHAR(32)',
@@ -29,6 +31,18 @@ exports.up = (pgm) => {
     deposit: {
       type: 'INTEGER',
       notNull: true
+    },
+    checked_in: {
+      type: 'BOOLEAN',
+      default: false
+    },
+    checked_out: {
+      type: 'BOOLEAN',
+      default: false
+    },
+    paid: {
+      type: 'INTEGER',
+      default: 0
     },
     created_by: {
       type: 'VARCHAR(32)',

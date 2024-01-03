@@ -57,28 +57,28 @@ class RoomService {
   }
 
   async getRooms(search = '', smoking, bed) {
-    const query = {
-      text: `
-      SELECT rooms.id, rooms.number, rooms_cat.category, rooms.smoking, rooms.bed, rooms_cat.price 
-      FROM rooms 
-      JOIN rooms_cat
-      ON rooms.category = rooms_cat.id
-      WHERE rooms.number::text ILIKE $1`,
-      values: [`%${search}%`]
-    }
-
-    if (smoking === 'true') {
-      query.text += ' AND rooms.smoking = true'
-    } else if (smoking === 'false') {
-      query.text += ' AND rooms.smoking = false'
-    }
-
-    if (bed) {
-      query.text += ' AND rooms.bed = $2'
-      query.values.push(bed)
-    }
-
     try {
+      const query = {
+        text: `
+        SELECT rooms.id, rooms.number, rooms_cat.category, rooms.smoking, rooms.bed, rooms.cleaned, rooms_cat.price 
+        FROM rooms 
+        JOIN rooms_cat
+        ON rooms.category = rooms_cat.id
+        WHERE rooms.number::text ILIKE $1 OR rooms_cat.category ILIKE $1
+        ORDER BY rooms.number ASC`,
+        values: [`%${search}%`]
+      }
+
+      if (smoking === 'true') {
+        query.text += ' AND rooms.smoking = true'
+      } else if (smoking === 'false') {
+        query.text += ' AND rooms.smoking = false'
+      }
+
+      if (bed) {
+        query.text += ' AND rooms.bed = $2'
+        query.values.push(bed)
+      }
       const { rows, rowCount } = await this._pool.query(query)
       return {
         total: rowCount,
@@ -102,6 +102,21 @@ class RoomService {
       return rows[0]
     } catch (error) {
       throw new Error(error.message)
+    }
+  }
+
+  async checkRoomCleanliness(id) {
+    try {
+      const query = {
+        text: 'SELECT cleaned FROM rooms WHERE id = $1 LIMIT 1',
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      if (!rows[0].cleaned) throw new Error('Kamar belum dibersihkan')
+    } catch (error) {
+      throw new Error(`Get cleanliness by id : ${error.message}`)
     }
   }
 

@@ -1,44 +1,27 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="p-8 mx-auto w-full bg-white border border-gray-200">
-    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Edit/hapus kategori kamar</h2>
-    <form id="form-category">
+  <div class="content_container">
+    <h2 class="subhead">Edit/hapus kategori kamar</h2>
+    <form id="form-category" class="main_form">
       <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div class="sm:col-span-1">
-          <label for="name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nama Kategori</label>
+          <label for="name">Nama Kategori</label>
           <input
             type="text"
             name="category"
             id="name"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
             placeholder="Masukan kategori kamar"
-            required=""
+            required
             value="<%= data.category %>" />
         </div>
         <div class="sm:col-span-1">
-          <label for="price" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Harga Kategori</label>
-          <input
-            type="text"
-            name="price"
-            id="price"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-            placeholder="Masukan harga kategori kamar dalam angka"
-            required=""
-            value="<%= data.price  %>" />
+          <label for="price">Harga Kategori</label>
+          <input type="text" name="price" id="price" required value="<%= data.price  %>" />
         </div>
       </div>
-      <button
-        type="submit"
-        class="inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-blue-700 rounded-lg focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900 hover:bg-blue-800">
-        Ubah
-      </button>
-      <button
-        type="button"
-        id="delete-btn"
-        onClick="deleteRoomCat()"
-        class="inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-red-700 rounded-lg focus:ring-4 focus:ring-red-200 dark:focus:ring-red-900 hover:bg-red-800">
-        Hapus
-      </button>
+      <button type="submit">Ubah</button>
+      <button type="button" id="delete-btn" onClick="deleteRoomCat()" class="red">Hapus</button>
     </form>
+    <div class="mt-4 text-right text-xs">Terakhir diubah : <%= data.updated_at %></div>
   </div>
 </section>
 <script>
@@ -90,7 +73,7 @@
 
       if (isConfirmed) {
         try {
-          await axios.put('/rooms/category/<%= data.id%>', payload)
+          await axios.put('/api/rooms/category/<%= data.id%>', payload)
           await Swal.fire({
             title: 'Berhasil!',
             text: 'Anda berhasil mengubah kategori',
@@ -124,7 +107,7 @@
 
     if (isConfirmed) {
       try {
-        await axios.delete('/rooms/category/<%=data.id%>')
+        await axios.delete('/api/rooms/category/<%=data.id%>')
         await Swal.fire({
           title: 'Berhasil!',
           text: 'Anda berhasil menghapus kategori',

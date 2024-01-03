@@ -35,42 +35,47 @@ const authMiddlewareFDView = new AuthMiddleware('frontdesk', 'view')
 const dashboard = new Dashboard()
 
 // ACCOUNTS
-router.get('/sudo/create', sudoController.addAccount)
-router.patch('/sudo/credential', authMiddlewareSudo.validate, validatePatchBody, sudoController.patchPassword)
-router.post('/sudo/admin', authMiddlewareSudo.validate, validateAdminBody, sudoController.addAdmin)
-router.delete('/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.removeAdmin)
+router.get('/api/sudo/create', sudoController.addAccount)
+router.patch('/api/sudo/credential', authMiddlewareSudo.validate, validatePatchBody, sudoController.patchPassword)
+router.post('/api/sudo/admin', authMiddlewareSudo.validate, validateAdminBody, sudoController.addAdmin)
+router.delete('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.removeAdmin)
 
-router.post('/auth', authenticationController.addSession)
-router.delete('/auth', authenticationController.removeSession)
+router.post('/api/auth', authenticationController.addSession)
+router.delete('/api/auth', authenticationController.removeSession)
 
-router.patch('/admin/credential', authMiddleware.validateSession, validatePatchBody, adminController.patchPassword)
+router.patch('/api/admin/credential', authMiddleware.validateSession, validatePatchBody, adminController.patchPassword)
 
 // ROOMS CATEGORY
-router.post('/rooms/category', authMiddlewareFD.validate, validateRoomCatBody, roomCatController.addRoomCategory)
-router.put('/rooms/category/:catId', authMiddlewareFD.validate, validateRoomCatBody, roomCatController.putRoomCategory)
-router.delete('/rooms/category/:catId', authMiddlewareFD.validate, roomCatController.removeRoomCategory)
-router.get('/rooms/category', authMiddlewareFD.validate, roomCatController.getCategories)
-router.get('/rooms/category/:catId', authMiddlewareFD.validate, roomCatController.getCategoryById)
+router.post('/api/rooms/category', authMiddlewareFD.validate, validateRoomCatBody, roomCatController.addRoomCategory)
+router.put(
+  '/api/rooms/category/:catId',
+  authMiddlewareFD.validate,
+  validateRoomCatBody,
+  roomCatController.putRoomCategory
+)
+router.delete('/api/rooms/category/:catId', authMiddlewareFD.validate, roomCatController.removeRoomCategory)
+router.get('/api/rooms/category', authMiddlewareFD.validate, roomCatController.getCategories)
+router.get('/api/rooms/category/:catId', authMiddlewareFD.validate, roomCatController.getCategoryById)
 
 // ROOMS
-router.post('/rooms', authMiddlewareFD.validate, validateRoomBody, roomController.addRoom)
-router.put('/rooms/:roomId', authMiddlewareFD.validate, validateRoomBody, roomController.putRoom)
-router.delete('/rooms/:roomId', authMiddlewareFD.validate, roomController.removeRoom)
-router.get('/rooms', authMiddlewareFD.validate, validateRoomGet, roomController.getRooms)
-router.get('/rooms/:roomId', authMiddlewareFD.validate, roomController.getRoomById)
+router.post('/api/rooms', authMiddlewareFD.validate, validateRoomBody, roomController.addRoom)
+router.put('/api/rooms/:roomId', authMiddlewareFD.validate, validateRoomBody, roomController.putRoom)
+router.delete('/api/rooms/:roomId', authMiddlewareFD.validate, roomController.removeRoom)
+router.get('/api/rooms', authMiddlewareFD.validate, validateRoomGet, roomController.getRooms)
+router.get('/api/rooms/:roomId', authMiddlewareFD.validate, roomController.getRoomById)
 
 // GUESTS
-router.post('/guests', authMiddlewareFD.validate, guestController.addGuest)
-router.get('/guests', authMiddlewareFD.validate, guestController.getGuests)
-router.delete('/guests/:guestId', authMiddlewareFD.validate, guestController.removeGuest)
+router.post('/api/guests', authMiddlewareFD.validate, guestController.addGuest)
+router.get('/api/guests', authMiddlewareFD.validate, guestController.getGuests)
+router.delete('/api/guests/:guestId', authMiddlewareFD.validate, guestController.removeGuest)
 
 // BOOKINGS
-router.post('/bookings', authMiddlewareFD.validate, validateBookingBody, bookingController.addBooking)
-router.patch('/bookings/:bookId', authMiddlewareFD.validate, bookingController.patchBooking)
-router.delete('/bookings/:bookId', authMiddlewareFD.validate, bookingController.removeBooking)
-router.get('/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
-router.get('/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
-router.get('/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
+router.post('/api/bookings', authMiddlewareFD.validate, validateBookingBody, bookingController.addBooking)
+router.patch('/api/bookings/:bookId', authMiddlewareFD.validate, bookingController.patchBooking)
+router.delete('/api/bookings/:bookId', authMiddlewareFD.validate, bookingController.removeBooking)
+router.get('/api/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
+router.get('/api/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
+router.get('/api/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
 
 // VIEWS
 router.get('/', authMiddlewareFDView.validate, dashboard.main)
@@ -81,4 +86,5 @@ router.get('/category/:roomId', authMiddlewareFDView.validate, dashboard.roomCat
 router.get('/room', authMiddlewareFDView.validate, dashboard.room)
 router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
 
+router.get('/booking', authMiddlewareFDView.validate, dashboard.booking)
 module.exports = router
