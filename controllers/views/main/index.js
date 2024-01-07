@@ -3,11 +3,13 @@ const RoomService = require('../../../services/RoomService')
 const nationalities = require('../../../globals/nationalities')
 const BookingService = require('../../../services/BookService')
 const ExtraPriceService = require('../../../services/ExtraPriceService')
+const DepositService = require('../../../services/DepositService')
 
 const bookingService = new BookingService()
 const roomService = new RoomService()
 const roomCatService = new RoomCatService()
 const extraPriceService = new ExtraPriceService()
+const depositService = new DepositService()
 
 class Dashboard {
   main(req, res) {
@@ -161,6 +163,14 @@ class Dashboard {
     res.render('extra-price.ejs', {
       title: 'Atur Harga Ekstra Kamar',
       extraPrice
+    })
+  }
+
+  async deposit(req, res) {
+    const currentDeposit = await depositService.getDeposit()
+    res.render('deposit.ejs', {
+      title: 'Atur Harga Deposit',
+      currentDeposit
     })
   }
 }

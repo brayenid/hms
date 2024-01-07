@@ -16,6 +16,7 @@ const BookingController = require('../controllers/bookings')
 const { validateBookingBody } = require('../middlewares/Validator/Bookings')
 const Dashboard = require('../controllers/views/main')
 const ExtraPriceController = require('../controllers/extra-price')
+const DepositController = require('../controllers/deposit')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -26,6 +27,7 @@ const roomController = new RoomController()
 const guestController = new GuestController()
 const bookingController = new BookingController()
 const extraPriceController = new ExtraPriceController()
+const depositController = new DepositController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -86,6 +88,9 @@ router.get('/api/bookings/checkin', authMiddlewareFD.validate, bookingController
 router.put('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.putExtraPrice)
 router.get('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.getExtraPrice)
 
+// DEPOSIT
+router.put('/api/deposit', authMiddlewareSudoView.validate, depositController.putDeposit)
+
 // VIEWS
 router.get('/', authMiddlewareFDView.validate, dashboard.main)
 router.get('/login', dashboard.login)
@@ -103,5 +108,7 @@ router.get('/checkin', authMiddlewareFDView.validate, dashboard.checkIn)
 router.get('/checkin/:id', authMiddlewareFDView.validate, dashboard.checkInDetail)
 
 router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
+
+router.get('/deposit', authMiddlewareSudoView.validate, dashboard.deposit)
 
 module.exports = router

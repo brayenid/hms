@@ -65,9 +65,9 @@ class BookingService {
         text: `
         SELECT id, start_date AS "startDate", end_date AS "endDate" FROM bookings
         WHERE (
-          ($1 >= start_date AND $1 <= end_date) OR
-          ($2 >= start_date AND $2 <= end_date) OR
-          (start_date >= $1 AND end_date <= $2)
+          ($1 >= start_date AND $1 < end_date) OR
+          ($2 >= start_date AND $2 < end_date) OR
+          (start_date >= $1 AND end_date < $2)
           ) AND room = $3
         LIMIT 1
         `,
@@ -114,9 +114,9 @@ class BookingService {
           SELECT room
           FROM bookings
           WHERE (
-              ($1 >= start_date AND $1 <= end_date) OR
-              ($2 >= start_date AND $2 <= end_date) OR
-              (start_date >= $1 AND end_date <= $2)
+              ($1 >= start_date AND $1 < end_date) OR
+              ($2 >= start_date AND $2 < end_date) OR
+              (start_date >= $1 AND end_date < $2)
           )
         )
         `,

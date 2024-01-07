@@ -106,6 +106,7 @@
           <div>
             <span class="font-medium">Info!</span> Harga yang tercatat (harga, sudah terbayar, sisa pembayaran) tidak
             termasuk deposit, hanya harga kamar dan harga ekstra.
+            <strong>Harga kamar menggunakan harga kamar saat check-in (bukan harga baru jika ada perubahan)</strong>
           </div>
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
@@ -149,6 +150,11 @@
         <h2 class="mb-3">Keterangan pemesanan :</h2>
         <table class="w-full text-sm">
           <tr class="border-b border-gray-300 h-2">
+            <td class="py-2 w-40">Jumlah Malam</td>
+            <td class="py-2 px-4">:</td>
+            <td class="py-2"><span class="room-night"></span></td>
+          </tr>
+          <tr class="border-b border-gray-300 h-2">
             <td class="py-2 w-40">Tipe Kamar</td>
             <td class="py-2 px-4">:</td>
             <td class="py-2"><span class="room-type"></span></td>
@@ -176,6 +182,19 @@
   </div>
 </section>
 <script>
+  // NIGHT INFO STUFF
+  const calculateNights = () => {
+    const startDate = new Date('<%= detail.startDate %>')
+    const endDate = new Date('<%= detail.endDate %>')
+    // Calculate the time difference in milliseconds, convert to days, and display the result
+    const nightDifference = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
+
+    return nightDifference
+  }
+
+  // CONSTANT VALUE
+  const nightCount = calculateNights()
+
   // INIT VALUE WHEN INC/DEC EXTRA
   const initAddPerson = Number('<%= person %>')
   const initAddBed = Number('<%= bed %>')
@@ -209,23 +228,6 @@
     document.dispatchEvent(new Event('update-info'))
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    const response = (await axios.get(`/api/bookings/detail/${bookingId}`)).data.data
-    // ROOM INFO
-    const roomTypEl = document.querySelector('.room-type')
-    const roomSmokingEl = document.querySelector('.room-smoking')
-    const roomBedEl = document.querySelector('.room-bed')
-    const roomDetailEl = document.querySelector('.room-detail')
-    const { category: categoryId, smoking, bed } = (await axios.get(`/api/rooms/${response.room}`)).data.data
-
-    const { category, detail } = (await axios.get(`/api/rooms/category/${categoryId}`)).data.data
-
-    roomTypEl.innerHTML = category
-    roomSmokingEl.innerHTML = smoking ? 'Smoking' : 'Non-Smoking'
-    roomBedEl.innerHTML = bed
-    roomDetailEl.innerHTML = detail
-  })
-
   const roomPaidEl = document.querySelector('#room-paid')
   const roomPayEl = document.querySelector('#room-pay')
   const roomPersonEl = document.querySelector('#room-person')
@@ -235,6 +237,7 @@
   const roomTotalEl = document.querySelector('#room-total')
   const roomDepositEl = document.querySelector('#room-deposit')
 
+  // OPTION STUFF
   roomPersonEl.innerHTML = `
     <option value="0" ${initPersonQty === 0 ? 'selected' : ''}>0</option>
     <option value="1" ${initPersonQty === 1 ? 'selected' : ''}>1</option>
@@ -329,7 +332,8 @@
     e.target.value = addCurrency(e.target.value)
   })
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    // SET BOOKING DOM STATE
     roomTotalEl.value = addSeparator(totalPrice)
     roomPaidEl.value = addSeparator(paid)
     roomPayEl.value = addSeparator(pay)
@@ -343,6 +347,24 @@
     addPersonInitEl.innerHTML = addSeparator(initAddPerson)
     addBedInitEl.innerHTML = addSeparator(initAddBed)
     addBreakfastInitEl.innerHTML = addSeparator(initAddBreakfast)
+
+    // SET ROOM INFO
+    const response = (await axios.get(`/api/bookings/detail/${bookingId}`)).data.data
+
+    const roomTypEl = document.querySelector('.room-type')
+    const roomSmokingEl = document.querySelector('.room-smoking')
+    const roomBedEl = document.querySelector('.room-bed')
+    const roomDetailEl = document.querySelector('.room-detail')
+    const roomNightEl = document.querySelector('.room-night')
+    const { category: categoryId, smoking, bed } = (await axios.get(`/api/rooms/${response.room}`)).data.data
+
+    const { category, detail } = (await axios.get(`/api/rooms/category/${categoryId}`)).data.data
+
+    roomTypEl.innerHTML = category
+    roomSmokingEl.innerHTML = smoking ? 'Smoking' : 'Non-Smoking'
+    roomBedEl.innerHTML = bed
+    roomDetailEl.innerHTML = detail
+    roomNightEl.innerHTML = nightCount
   })
 
   document.addEventListener('update-info', () => {
@@ -417,11 +439,18 @@
     const id = '<%= params %>'
 
     const payload = {
+      id,
       guest,
       deposit,
-      id
+      person: initPersonQty,
+      bed: initBedQty,
+      breakfast: initBreakfastQty,
+      decor: extraDecor,
+      totalExtra
     }
 
     console.log(payload)
   })
+
+  // NOTE : EXTRA_TOTAL YANG TELAH ADA DI DB AKAN DI PATCH DENGAN EXTRA TOTAL YANG ADA DI SINI.
 </script>
