@@ -7,13 +7,13 @@ class RoomCatService {
   }
 
   async addRoomCategory(payload) {
-    const { category, price, creator } = payload
+    const { category, price, creator, detail } = payload
     const id = `CAT-${generateId(12)}`
     const query = {
       text: `
-      INSERT INTO rooms_cat (id, category, price, created_by, updated_by) 
-      VALUES($1, $2, $3, $4, $4)`,
-      values: [id, category, price, creator]
+      INSERT INTO rooms_cat (id, category, price, detail, created_by, updated_by) 
+      VALUES($1, $2, $3, $4, $5, $5)`,
+      values: [id, category, price, detail, creator]
     }
     try {
       await this._pool.query(query)
@@ -23,15 +23,15 @@ class RoomCatService {
   }
 
   async putRoomCategory(payload) {
-    const { id, category, price, updater } = payload
+    const { id, category, price, updater, detail } = payload
     const currentTime = new Date()
 
     const query = {
       text: `
       UPDATE rooms_cat 
-      SET category = $1, price = $2, updated_by = $3, updated_at = $4 
-      WHERE id = $5`,
-      values: [category, price, updater, currentTime, id]
+      SET category = $1, price = $2, updated_by = $3, detail = $4, updated_at = $5 
+      WHERE id = $6`,
+      values: [category, price, updater, detail, currentTime, id]
     }
 
     try {
@@ -57,7 +57,7 @@ class RoomCatService {
 
   async getCategories(search = '') {
     const query = {
-      text: 'SELECT id, category, price FROM rooms_cat WHERE category ILIKE $1',
+      text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1',
       values: [`%${search}%`]
     }
 

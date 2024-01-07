@@ -17,6 +17,16 @@
           <label for="price">Harga Kategori</label>
           <input type="text" name="price" id="price" required value="<%= data.price  %>" />
         </div>
+        <div class="sm:col-span-2">
+          <label for="detail" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Keterangan</label>
+          <textarea
+            id="detail"
+            rows="4"
+            class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+            placeholder="Masukan keterangan kategori...">
+<%= data.detail %></textarea
+          >
+        </div>
       </div>
       <button type="submit">Ubah</button>
       <button type="button" id="delete-btn" onClick="deleteRoomCat()" class="red">Hapus</button>
@@ -56,10 +66,12 @@
       e.preventDefault()
       const categoryName = formCategory.querySelector('#name').value
       const categoryPrice = removeCurrency(formCategory.querySelector('#price').value)
+      const categoryDetail = formCategory.querySelector('#detail').value
 
       const payload = {
         category: categoryName,
-        price: categoryPrice
+        price: categoryPrice,
+        detail: categoryDetail
       }
 
       const { isConfirmed } = await Swal.fire({

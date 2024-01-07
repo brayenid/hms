@@ -44,6 +44,30 @@ exports.up = (pgm) => {
       type: 'INTEGER',
       default: 0
     },
+    extra_person: {
+      type: 'INTEGER',
+      default: 0
+    },
+    extra_bed: {
+      type: 'INTEGER',
+      default: 0
+    },
+    extra_decor: {
+      type: 'INTEGER',
+      default: 0
+    },
+    extra_breakfast: {
+      type: 'INTEGER',
+      default: 0
+    },
+    total_room: {
+      type: 'INTEGER',
+      notNull: true
+    },
+    total_extra: {
+      type: 'INTEGER',
+      notNull: true
+    },
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,

@@ -8,13 +8,13 @@ class GuestService {
 
   async addGuest(payload) {
     const id = `GUEST-${idgenerator(26)}`
-    const { idType, idNumber, name, gender, address } = payload
+    const { idType, idNumber, name, gender, address, city, nationality, admin } = payload
     try {
       const query = {
         text: `
-        INSERT INTO guests (id, identity_type, identity_number, name, gender, address) 
-        VALUES($1, $2, $3, $4, $5, $6)`,
-        values: [id, idType, idNumber, name, gender, address]
+        INSERT INTO guests (id, identity_type, identity_number, name, gender, address, city, nationality, created_by, updated_by) 
+        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)`,
+        values: [id, idType, idNumber, name, gender, address, city, nationality, admin]
       }
 
       await this._pool.query(query)
@@ -28,7 +28,7 @@ class GuestService {
     if (length === 'full') {
       query = {
         text: `
-        SELECT id, identity_type AS "idType", identity_number AS "idNumber", name, gender, address, created_at AS "createdAt"
+        SELECT id, identity_type AS "idType", identity_number AS "idNumber", name, gender, address, city, nationality, created_at AS "createdAt"
         FROM guests 
         WHERE identity_number ILIKE $1 OR name ILIKE $1
         LIMIT $2`,
@@ -37,7 +37,7 @@ class GuestService {
     } else {
       query = {
         text: `
-        SELECT id, name, address
+        SELECT id, name, address, city
         FROM guests
         WHERE name ILIKE $1
         LIMIT 10`,

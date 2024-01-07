@@ -2,7 +2,7 @@
   <div class="content_container">
     <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Tambahkan data booking baru</h2>
     <div class="flex flex-col lg:flex-row gap-4">
-      <form id="form-booking" class="main_form flex-[2.5]">
+      <form id="form-booking" class="main_form flex-[2]">
         <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
           <div class="lg:col-span-2">
             <label for="check-in">Tanggal Check-In</label>
@@ -13,7 +13,7 @@
             <input type="date" id="check-out" placeholder="Masukan tanggal Check-Out" required="" />
           </div>
           <div class="lg:col-span-2">
-            <label for="room-number">Kamar Tersedia</label>
+            <label for="room-number">Kamar Tersedia </label>
             <select id="room-number">
               <option>-- Pilih Kamar Tersedia --</option>
             </select>
@@ -23,7 +23,14 @@
             <input type="text" id="room-booker" placeholder="Masukan nama pemesan" required="" />
           </div>
           <div class="lg:col-span-2 relative">
-            <label for="room-guest">Tamu (0 jika tidak ada)</label>
+            <label for="room-guest"
+              >Tamu (0 jika tidak ada) -
+              <a
+                class="text-blue-500 hover:underline cursor-pointer"
+                onClick="javascript:window.open('/popup/guest','Tambah Tamu Baru','width=600,height=500')"
+                >Tambah Tamu</a
+              ></label
+            >
             <input type="text" id="room-guest" placeholder="Masukan nama tamu terdaftar" required="" />
             <div
               class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 border border-gray-300 hide cursor-pointer"
@@ -42,44 +49,43 @@
               <option value="1">Ya</option>
             </select>
           </div>
-          <div class="lg:col-span-4">
-            <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
-          </div>
-          <div class="lg:col-span-4">
-            <h2 class="my-2 text-xl font-bold text-gray-900 dark:text-white">Ekstra :</h2>
-          </div>
-          <div class="lg:col-span-1">
-            <label for="room-person">Orang</label>
-            <select id="room-person">
-              <option value="0">0</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-            </select>
-          </div>
-          <div class="lg:col-span-1">
-            <label for="room-bed">Bed</label>
-            <select id="room-bed">
-              <option value="0">0</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-            </select>
-          </div>
-          <div class="lg:col-span-1">
-            <label for="room-decor">Dekorasi</label>
-            <input type="text" id="room-decor" value="0" />
-          </div>
-          <div class="lg:col-span-1">
-            <label for="room-breakfast">Sarapan</label>
-            <select id="room-breakfast">
-              <option value="0">Tidak</option>
-              <option value="1">Ya</option>
-            </select>
+          <div class="extra-container lg:col-span-4 gap-4 lg:grid-cols-4 lg:gap-6 hidden">
+            <div class="lg:col-span-4">
+              <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
+            </div>
+            <div class="lg:col-span-4">
+              <h2 class="my-2 text-xl font-bold text-gray-900 dark:text-white">Ekstra :</h2>
+            </div>
+            <div class="lg:col-span-1">
+              <label for="room-person">Orang (<span class="add-person-init"></span>)</label>
+              <select id="room-person">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label for="room-bed">Bed (<span class="add-bed-init"></span>)</label>
+              <select id="room-bed">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label for="room-breakfast">Sarapan (<span class="add-breakfast-init"></span>)</label>
+              <select id="room-breakfast"></select>
+            </div>
+            <div class="lg:col-span-1">
+              <label for="room-decor">Dekorasi</label>
+              <input type="text" id="room-decor" value="0" />
+            </div>
           </div>
           <div class="lg:col-span-4">
             <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
@@ -94,49 +100,77 @@
               class="flex-[6]" />
           </div>
         </div>
-
         <button type="submit">Tambah</button>
         <button type="button" class="purple" id="fifty-percent">Bayar 50%</button>
         <button type="button" class="green" id="hundred-percent">Bayar 100%</button>
       </form>
-
-      <div
-        id="form-info-acc"
-        class="flex-1 bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-800 dark:text-gray-200">
-        <h2 class="mb-3">Keterangan pemesanan :</h2>
-        <div>
-          <table class="w-full text-sm">
-            <tr class="border-b border-gray-300 h-2">
-              <td class="py-2 w-40">Jumlah Malam</td>
-              <td class="py-2">:</td>
-              <td class="py-2"><span class="night-result">0</span></td>
-            </tr>
-            <tr class="border-b border-gray-300 h-2">
-              <td class="py-2 w-40">Harga Kamar</td>
-              <td class="py-2">:</td>
-              <td class="py-2"><span class="room-price">0</span></td>
-            </tr>
-            <tr class="border-b border-gray-300 y-2">
-              <td class="py-2">Total Harga Kamar</td>
-              <td class="py-2">:</td>
-              <td class="py-2"><span class="total-price">0</span></td>
-            </tr>
-            <tr class="border-b border-gray-300 y-2">
-              <td class="py-2">Total Harga Ekstra</td>
-              <td class="py-2">:</td>
-              <td class="py-2"><span class="total-extra">0</span></td>
-            </tr>
-            <tr class="border-b border-gray-300 y-2">
-              <td class="py-2 font-bold">Total Pembayaran</td>
-              <td class="py-2">:</td>
-              <td class="py-2 font-bold"><span class="total-pay">0</span></td>
-            </tr>
-            <tr class="border-b border-gray-300 y-2">
-              <td class="py-2">Terbayar</td>
-              <td class="py-2">:</td>
-              <td class="py-2"><span class="paid-to-price-result">0.00</span> %</td>
-            </tr>
-          </table>
+      <div class="flex-1 flex flex-col gap-4">
+        <div class="room-cleaniness" role="alert"></div>
+        <div
+          id="form-info-acc"
+          class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-800 dark:text-gray-200 sticky self-start top-24 w-full">
+          <h2 class="mb-3">Keterangan pemesanan :</h2>
+          <div>
+            <table class="w-full text-sm">
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2 w-40">Tipe Kamar</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="room-type">-</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2 w-40">Tipe Smoking</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="room-smoking">-</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2">Tipe Bed</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="room-bed">-</span></td>
+              </tr>
+              <tr class="h-2">
+                <td class="py-2 align-top">Keterangan</td>
+                <td class="py-2 align-top">:</td>
+                <td class="py-2">
+                  <span class="room-detail"></span>
+                </td>
+              </tr>
+              <tr class="h-2">
+                <td colspan="3">
+                  <hr class="h-1 my-4 bg-gray-200 border-0 dark:bg-gray-700" />
+                </td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2 w-40">Jumlah Malam</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="night-result">0</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2 w-40">Harga Kamar</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="room-price">0</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2">Total Harga Kamar</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="total-price">0</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2">Total Harga Ekstra</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="total-extra">0</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2">
+                <td class="py-2 font-bold">Total Pembayaran</td>
+                <td class="py-2">:</td>
+                <td class="py-2 font-bold"><span class="total-pay">0</span></td>
+              </tr>
+              <tr class="h-2">
+                <td class="py-2">Terbayar</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="paid-to-price-result">0.00</span> %</td>
+              </tr>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -144,9 +178,9 @@
 </section>
 <script>
   // INIT VALUE
-  const initAddPerson = 80000
-  const initAddBed = 80000
-  const initAddBreakfast = 50000
+  const initAddPerson = Number('<%= person %>')
+  const initAddBed = Number('<%= bed %>')
+  const initAddBreakfast = Number('<%= breakfast %>')
 
   // GLOBAL VALUE
   let roomPrice = 0
@@ -159,7 +193,43 @@
   let extraBreakfast = 0
   let totalExtra = 0
   let totalPriceAll = 0
+  let isRoomCleaned = true
 
+  let extraPersonQty = 0
+  let extraBedQty = 0
+  let extraBreakfastQty = 1
+
+  let roomType = '-'
+  let roomSmoking = '-'
+  let roomBed = '-'
+  let roomDetail = '-'
+
+  const triggerUpdateEvent = () => {
+    document.dispatchEvent(new Event('update-info'))
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const breakfastInput = document.querySelector('#room-breakfast')
+    breakfastInput.innerHTML = `
+    <option value="1" ${extraBreakfastQty === 1 ? 'selected' : ''}>Ya</option>
+    <option value="0" ${extraBreakfastQty === 0 ? 'selected' : ''}>Tidak</option>
+    `
+
+    if (Number(breakfastInput.value)) {
+      extraBreakfast = initAddBreakfast
+      triggerUpdateEvent()
+    }
+    const addPersonInitEl = document.querySelector('.add-person-init')
+    const addBedInitEl = document.querySelector('.add-bed-init')
+    const addBreakfastInitEl = document.querySelector('.add-breakfast-init')
+
+    addPersonInitEl.innerHTML = addSeparator(initAddPerson)
+    addBedInitEl.innerHTML = addSeparator(initAddBed)
+    addBreakfastInitEl.innerHTML = addSeparator(initAddBreakfast)
+  })
+
+  // GUEST STUFF
+  const guestInputEl = document.querySelector('#room-guest')
   const guestListEl = document.querySelector('#guests-list')
   const addHideClass = () => {
     guestListEl.classList.add('hide')
@@ -174,60 +244,6 @@
     guestInputValue.value = value
 
     addHideClass()
-  }
-
-  const calculateNights = () => {
-    const startDate = new Date(document.getElementById('check-in').value)
-    const endDate = new Date(document.getElementById('check-out').value)
-    const nightResult = document.querySelector('.night-result')
-
-    // Calculate the time difference in milliseconds, convert to days, and display the result
-    const nightDifference = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
-    nightResult.classList.remove('hide')
-
-    if (nightDifference > 0) {
-      nightResult.innerHTML = nightDifference
-      nightCount = nightDifference
-    } else {
-      nightResult.textContent = 0
-    }
-    roomPrice = 0
-    document.dispatchEvent(new Event('update-info'))
-  }
-
-  const fetchRoomInfoByDate = async () => {
-    const startDate = document.querySelector('#check-in').value
-    const endDate = document.querySelector('#check-out').value
-    const roomNumbelEl = document.querySelector('#room-number')
-    const response = (await axios.get(`/api/bookings/date?start=${startDate}&end=${endDate}`)).data.data
-
-    roomNumbelEl.innerHTML = '<option>-- Pilih Kamar Tersedia --</option>'
-
-    response.forEach((data) => {
-      roomNumbelEl.innerHTML += `
-      <option value="${data.id}" data-price="${data.price}">${data.number}_${data.category}</option>
-      `
-    })
-  }
-
-  // CALCULATE PERCENTAGE
-  const roomNumbelEl = document.querySelector('#room-number')
-  roomNumbelEl.addEventListener('change', (e) => {
-    const selectedOption = e.target.options[e.target.selectedIndex]
-    const dataPrice = selectedOption.getAttribute('data-price')
-
-    roomPrice = Number(dataPrice)
-    document.dispatchEvent(new Event('update-info'))
-  })
-
-  const noOldDate = (e) => {
-    const inputDate = e.target.value
-    const currentDate = new Date().toISOString().split('T')[0]
-
-    if (inputDate < currentDate) {
-      e.target.value = ''
-      throw new Error('Tanggal tidak boleh sebelum tanggal hari ini. Silakan pilih tanggal lain.')
-    }
   }
 
   const checkIsGuestAvailable = (arr) => {
@@ -248,11 +264,92 @@
     guestListEl.innerHTML = ''
     response.forEach((data) => {
       guestListEl.innerHTML += `
-      <li onClick="clickToFillGuestElValue('${data.id}')" class="suggestions_list">${data.name}_${data.address}</li>
+      <li onClick="clickToFillGuestElValue('${data.id}')" class="suggestions_list">${data.name}_${data.city}</li>
         `
     })
   }
 
+  guestInputEl.addEventListener('input', () => {
+    guestsBySearch()
+  })
+
+  // CLOSE GUEST LIST OUTSIDE CLICK
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#guests-list') && !e.target.closest('#room-guest')) {
+      addHideClass()
+    }
+  })
+
+  // NIGHT INFO STUFF
+  const calculateNights = () => {
+    const startDate = new Date(document.getElementById('check-in').value)
+    const endDate = new Date(document.getElementById('check-out').value)
+    const nightResult = document.querySelector('.night-result')
+
+    // Calculate the time difference in milliseconds, convert to days, and display the result
+    const nightDifference = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
+    nightResult.classList.remove('hide')
+
+    if (nightDifference > 0) {
+      nightResult.innerHTML = nightDifference
+      nightCount = nightDifference
+    } else {
+      nightResult.textContent = 0
+    }
+    roomPrice = 0
+    triggerUpdateEvent()
+  }
+
+  const fetchRoomInfoByDate = async () => {
+    const startDate = document.querySelector('#check-in').value
+    const endDate = document.querySelector('#check-out').value
+    const roomNumbelEl = document.querySelector('#room-number')
+    const response = (await axios.get(`/api/bookings/date?start=${startDate}&end=${endDate}`)).data.data
+    roomNumbelEl.innerHTML = '<option>-- Pilih Kamar Tersedia --</option>'
+    response.forEach((data) => {
+      roomNumbelEl.innerHTML += `
+      <option value="${data.id}" data-price="${data.price}" data-clean="${data.cleaned}" data-category="${data.categoryId}">${data.number}_${data.category}</option>
+      `
+    })
+  }
+
+  // CALCULATE PERCENTAGE
+  const roomNumbelEl = document.querySelector('#room-number')
+  roomNumbelEl.addEventListener('change', async (e) => {
+    const roomId = e.target.value
+    const selectedOption = e.target.options[e.target.selectedIndex]
+    const dataPrice = selectedOption.getAttribute('data-price')
+    const dataClean = selectedOption.getAttribute('data-clean')
+    const dataCategory = selectedOption.getAttribute('data-category')
+
+    roomPrice = Number(dataPrice)
+    if (dataClean === 'true' && !null) {
+      isRoomCleaned = true
+    } else if (dataClean === 'false' && !null) {
+      isRoomCleaned = false
+    }
+    const responseCat = (await axios.get(`/api/rooms/category/${dataCategory}`)).data.data
+    const responseRoom = (await axios.get(`/api/rooms/${roomId}`)).data.data
+
+    roomType = responseCat.category
+    roomSmoking = responseRoom.smoking ? 'Smoking' : 'Non-Smoking'
+    roomBed = responseRoom.bed
+    roomDetail = responseCat.detail
+
+    triggerUpdateEvent()
+  })
+
+  const noOldDate = (e) => {
+    const inputDate = e.target.value
+    const currentDate = new Date().toISOString().split('T')[0]
+
+    if (inputDate < currentDate) {
+      e.target.value = ''
+      throw new Error('Tanggal tidak boleh sebelum tanggal hari ini. Silakan pilih tanggal lain.')
+    }
+  }
+
+  // MAKE SURE START-END DATE FILLED
   const isDatesFilled = () => {
     const startDate = document.querySelector('#check-in').value
     const endDate = document.querySelector('#check-out').value
@@ -263,11 +360,13 @@
   const mainForm = document.querySelector('.main_form')
   const startDate = document.querySelector('#check-in')
   const endDate = document.querySelector('#check-out')
-  const guestInputEl = document.querySelector('#room-guest')
 
   startDate.addEventListener('change', async (e) => {
     try {
+      isRoomCleaned = true
+      triggerUpdateEvent()
       noOldDate(e)
+
       if (isDatesFilled()) {
         calculateNights()
         await fetchRoomInfoByDate()
@@ -284,6 +383,8 @@
 
   endDate.addEventListener('change', async (e) => {
     try {
+      isRoomCleaned = true
+      triggerUpdateEvent()
       noOldDate(e)
       if (isDatesFilled()) {
         calculateNights()
@@ -296,17 +397,6 @@
         icon: 'error',
         confirmButtonText: 'Tutup'
       })
-    }
-  })
-
-  guestInputEl.addEventListener('input', () => {
-    guestsBySearch()
-  })
-
-  // CLOSE GUEST LIST OUTSIDE CLICK
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#guests-list') && !e.target.closest('#room-guest')) {
-      addHideClass()
     }
   })
 
@@ -348,6 +438,7 @@
   })
 
   // EXTRA STUFF
+  const extraContainer = document.querySelector('.extra-container')
   const personInput = document.querySelector('#room-person')
   const bedInput = document.querySelector('#room-bed')
   const decorInput = document.querySelector('#room-decor')
@@ -356,15 +447,15 @@
   personInput.addEventListener('change', (e) => {
     const price = initAddPerson * Number(e.target.value)
     extraPerson = price
-
-    document.dispatchEvent(new Event('update-info'))
+    extraPersonQty = Number(e.target.value)
+    triggerUpdateEvent()
   })
 
   bedInput.addEventListener('change', (e) => {
     const price = initAddBed * Number(e.target.value)
     extraBed = price
-
-    document.dispatchEvent(new Event('update-info'))
+    extraBedQty = Number(e.target.value)
+    triggerUpdateEvent()
   })
 
   decorInput.addEventListener('input', (e) => {
@@ -376,14 +467,38 @@
     const price = Number(removeCurrency(e.target.value))
     extraDecor = price
 
-    document.dispatchEvent(new Event('update-info'))
+    triggerUpdateEvent()
   })
 
   breakfastInput.addEventListener('change', (e) => {
     const price = initAddBreakfast * Number(e.target.value)
     extraBreakfast = price
+    extraBreakfastQty = Number(e.target.value)
+    triggerUpdateEvent()
+  })
 
-    document.dispatchEvent(new Event('update-info'))
+  // DIRECT CHECK IN CHECK
+  const roomCheckEl = document.querySelector('#room-check')
+  roomCheckEl.addEventListener('change', (e) => {
+    const value = Number(e.target.value)
+    extraBreakfast = initAddBreakfast
+    if (value) {
+      extraContainer.classList.remove('hidden')
+      extraContainer.classList.add('grid')
+    } else {
+      extraContainer.classList.add('hidden')
+      extraContainer.classList.remove('grid')
+      personInput.selectedIndex = 0
+      bedInput.selectedIndex = 0
+      breakfastInput.selectedIndex = 0
+      decorInput.value = 0
+
+      extraPerson = 0
+      extraBed = 0
+      extraDecor = 0
+
+      triggerUpdateEvent()
+    }
   })
 
   // PAID
@@ -394,7 +509,7 @@
     totalPrice = roomPrice * nightCount
     const countPercentage = (userPaid / totalPrice) * 100
     paidPercentResult.innerHTML = countPercentage.toFixed(2)
-    document.dispatchEvent(new Event('update-info'))
+    triggerUpdateEvent()
   })
 
   // SET PERCENTAGE PAID
@@ -404,7 +519,7 @@
 
     roomPaid.value = addSeparator(percent)
     userPaid = percent
-    document.dispatchEvent(new Event('update-info'))
+    triggerUpdateEvent()
   }
 
   const setHundredPercentOfTotalPrice = () => {
@@ -413,7 +528,7 @@
 
     roomPaid.value = addSeparator(percent)
     userPaid = percent
-    document.dispatchEvent(new Event('update-info'))
+    triggerUpdateEvent()
   }
 
   const fiftyPercentBtn = document.querySelector('#fifty-percent')
@@ -446,6 +561,28 @@
     const totalPriceAllEl = document.querySelector('.total-pay')
     totalPriceAll = totalExtra + totalPrice
     totalPriceAllEl.innerHTML = addSeparator(totalPriceAll)
+
+    // ROOM CLEANINESS
+    const roomCleaninessEl = document.querySelector('.room-cleaniness')
+    if (!isRoomCleaned) {
+      roomCleaninessEl.innerHTML = 'Kamar ini belum dibersihkan! Hanya dapat dipesan namun tidak bisa langsung check-in'
+      roomCleaninessEl.classList.add('alert-warning')
+      roomCleaninessEl.classList.add('maximum-h')
+    } else {
+      roomCleaninessEl.innerHTML = ''
+      roomCleaninessEl.classList.remove('alert-warning')
+      roomCleaninessEl.classList.remove('maximum-h')
+    }
+
+    // ROOM INFO
+    const roomTypEl = document.querySelector('.room-type')
+    const roomSmokingEl = document.querySelector('.room-smoking')
+    const roomBedEl = document.querySelector('.room-bed')
+    const roomDetailEl = document.querySelector('.room-detail')
+    roomTypEl.innerHTML = roomType
+    roomSmokingEl.innerHTML = roomSmoking
+    roomBedEl.innerHTML = roomBed
+    roomDetailEl.innerHTML = roomDetail
   })
 
   // SUBMIT STUFF
@@ -460,6 +597,7 @@
     const deposit = removeCurrency(document.querySelector('#room-deposit').value)
     const roomPaid = removeCurrency(document.querySelector('#room-paid').value)
     const directCheckIn = Boolean(Number(document.querySelector('#room-check').value))
+
     const payload = {
       guest,
       bookedBy,
@@ -470,29 +608,46 @@
       paid: roomPaid,
       checkedIn: directCheckIn,
       nights: nightCount,
-      totalPrice
+      totalPrice: totalPriceAll,
+      totalRoom: totalPrice,
+      totalExtra,
+      extraPerson: extraPersonQty,
+      extraBed: extraBedQty,
+      extraBreakfast: extraBreakfastQty,
+      extraDecor
     }
     e.preventDefault()
 
-    try {
-      await axios.post('/api/bookings', payload)
-      await Swal.fire({
-        title: 'Berhasil!',
-        text: 'Data booking baru berhasil ditambahkan',
-        icon: 'success',
-        confirmButtonText: 'Oke!',
-        timer: 2000,
-        timerProgressBar: true
-      })
-    } catch (error) {
-      const errMessage = error.response.data.message
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin menambahkan data booking baru?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Tambahkan'
+    })
 
-      await Swal.fire({
-        title: 'Error!',
-        text: errMessage,
-        icon: 'error',
-        confirmButtonText: 'Tutup'
-      })
+    if (isConfirmed) {
+      try {
+        await axios.post('/api/bookings', payload)
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Data booking baru berhasil ditambahkan, untuk melakukan check-in masuk ke halaman check-in',
+          icon: 'success',
+          confirmButtonText: 'Oke!'
+        })
+
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response.data.message
+
+        await Swal.fire({
+          title: 'Error!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
     }
   })
 </script>

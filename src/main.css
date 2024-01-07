@@ -81,3 +81,19 @@
 .suggestions_list {
   @apply p-2 border-b border-gray-200 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 dark:text-white;
 }
+
+.room-cleaniness {
+  @apply transition-all;
+}
+
+.alert-warning {
+  @apply text-sm text-red-800 rounded-lg bg-red-50 p-4 my-4 max-h-0 overflow-hidden;
+}
+
+.maximum-h {
+  @apply max-h-full;
+}
+
+.custom_label {
+  @apply block  text-sm font-medium text-gray-900 dark:text-white;
+}

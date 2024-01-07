@@ -15,6 +15,7 @@ const { validateRoomBody, validateRoomGet } = require('../middlewares/Validator/
 const BookingController = require('../controllers/bookings')
 const { validateBookingBody } = require('../middlewares/Validator/Bookings')
 const Dashboard = require('../controllers/views/main')
+const ExtraPriceController = require('../controllers/extra-price')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -24,10 +25,12 @@ const roomCatController = new RoomCatController()
 const roomController = new RoomController()
 const guestController = new GuestController()
 const bookingController = new BookingController()
+const extraPriceController = new ExtraPriceController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
 const authMiddlewareSudo = new AuthMiddleware('sudo')
+const authMiddlewareSudoView = new AuthMiddleware('sudo', 'view')
 const authMiddlewareFD = new AuthMiddleware('frontdesk')
 const authMiddlewareFDView = new AuthMiddleware('frontdesk', 'view')
 
@@ -71,11 +74,17 @@ router.delete('/api/guests/:guestId', authMiddlewareFD.validate, guestController
 
 // BOOKINGS
 router.post('/api/bookings', authMiddlewareFD.validate, validateBookingBody, bookingController.addBooking)
+router.get('/api/bookings/detail/:bookId', authMiddlewareFD.validate, bookingController.getBookingById)
 router.patch('/api/bookings/:bookId', authMiddlewareFD.validate, bookingController.patchBooking)
 router.delete('/api/bookings/:bookId', authMiddlewareFD.validate, bookingController.removeBooking)
 router.get('/api/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
 router.get('/api/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
 router.get('/api/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
+router.get('/api/bookings/checkin', authMiddlewareFD.validate, bookingController.getBookInfoByCheckIn)
+
+// EXTRA PRICE
+router.put('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.putExtraPrice)
+router.get('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.getExtraPrice)
 
 // VIEWS
 router.get('/', authMiddlewareFDView.validate, dashboard.main)
@@ -87,4 +96,12 @@ router.get('/room', authMiddlewareFDView.validate, dashboard.room)
 router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
 
 router.get('/booking', authMiddlewareFDView.validate, dashboard.booking)
+
+router.get('/popup/guest', authMiddlewareFDView.validate, dashboard.guestsPopup)
+
+router.get('/checkin', authMiddlewareFDView.validate, dashboard.checkIn)
+router.get('/checkin/:id', authMiddlewareFDView.validate, dashboard.checkInDetail)
+
+router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
+
 module.exports = router

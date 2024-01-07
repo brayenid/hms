@@ -1,25 +1,29 @@
 const autoBind = require('auto-bind')
 const RoomCatService = require('../../services/RoomCatService')
+const LogService = require('../../services/LogService')
 
 class RoomCatController {
   constructor() {
     this.service = new RoomCatService()
+    this.logService = new LogService()
 
     autoBind(this)
   }
 
   async addRoomCategory(req, res) {
     const { id: adminId } = req.session.user
-    const { category, price } = req.body
+    const { category, price, detail } = req.body
 
     const payload = {
       creator: adminId,
       category,
+      detail,
       price
     }
 
     try {
       await this.service.addRoomCategory(payload)
+      await this.logService.addLog(`Penambahan kategori baru : ${category}`, adminId)
 
       return res.status(201).json({
         status: 'success',
@@ -35,18 +39,20 @@ class RoomCatController {
 
   async putRoomCategory(req, res) {
     const { id: adminId } = req.session.user
-    const { category, price } = req.body
+    const { category, price, detail } = req.body
     const { catId: categoryId } = req.params
 
     const payload = {
       id: categoryId,
       updater: adminId,
       category,
+      detail,
       price
     }
 
     try {
       await this.service.putRoomCategory(payload)
+      await this.logService.addLog(`Perubahan kategori : ${category}`, adminId)
 
       return res.status(200).json({
         status: 'success',
@@ -61,9 +67,11 @@ class RoomCatController {
   }
 
   async removeRoomCategory(req, res) {
+    const { id: adminId } = req.session.user
     const { catId } = req.params
     try {
       await this.service.deleteRoomCategory(catId)
+      await this.logService.addLog(`Penghapusan kategori : ${catId}`, adminId)
 
       return res.status(200).json({
         status: 'success',

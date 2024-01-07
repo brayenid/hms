@@ -85,7 +85,6 @@ class RoomService {
         categories: rows
       }
     } catch (error) {
-      console.log(error)
       throw new Error(`Get rooms : ${error.message}`)
     }
   }
@@ -105,7 +104,7 @@ class RoomService {
     }
   }
 
-  async checkRoomCleanliness(id) {
+  async checkRoomCleanliness(id, checkInStatus) {
     try {
       const query = {
         text: 'SELECT cleaned FROM rooms WHERE id = $1 LIMIT 1',
@@ -114,7 +113,7 @@ class RoomService {
 
       const { rows } = await this._pool.query(query)
 
-      if (!rows[0].cleaned) throw new Error('Kamar belum dibersihkan')
+      if (!rows[0].cleaned && checkInStatus) throw new Error('Kamar belum dibersihkan')
     } catch (error) {
       throw new Error(`Get cleanliness by id : ${error.message}`)
     }

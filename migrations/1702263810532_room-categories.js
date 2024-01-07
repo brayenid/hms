@@ -14,6 +14,10 @@ exports.up = (pgm) => {
       type: 'INTEGER',
       notNull: true
     },
+    detail: {
+      type: 'TEXT',
+      default: '-'
+    },
     created_by: {
       type: 'VARCHAR(32)',
       references: '"accounts"',

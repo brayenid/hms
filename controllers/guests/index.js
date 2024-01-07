@@ -9,13 +9,17 @@ class GuestController {
   }
 
   async addGuest(req, res) {
-    const { idType, idNumber, name, gender, address } = req.body
+    const { id: adminId } = req.session.user
+    const { idType, idNumber, name, gender, address, city, nationality } = req.body
     const payload = {
       idType,
       idNumber,
       name,
       gender,
-      address
+      address,
+      city,
+      nationality,
+      admin: adminId
     }
     try {
       await this.service.addGuest(payload)

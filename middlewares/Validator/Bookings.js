@@ -8,8 +8,11 @@ const validateBookingBody = (req, res, next) => {
     if (!endDate) {
       throw new Error('Tanggal akhir tidak boleh kosong')
     }
+    if (startDate === endDate) {
+      throw new Error('Tanggal check-in tidak boleh sama dengan tanggal check-out')
+    }
     if (startDate > endDate) {
-      throw new Error('Tanggal check-in tidak boleh lebih besar dari tanggal checkout dan sebaliknya')
+      throw new Error('Tanggal check-in tidak boleh lebih besar dari tanggal check-out')
     }
     if (!bookedBy) {
       throw new Error('Nama pemesan tidak boleh kosong')
