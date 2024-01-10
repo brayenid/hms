@@ -1,0 +1,133 @@
+const { nanoid } = require('nanoid')
+const { Pool } = require('pg')
+
+class GoodsService {
+  constructor() {
+    this._pool = new Pool()
+  }
+
+  async addGoods(payload) {
+    const id = nanoid(32)
+    const { name, price, stock, admin } = payload
+
+    try {
+      const query = {
+        text: `
+          INSERT INTO goods (id, name, price, stock, created_by, updated_by) 
+          VALUES ($1, $2, $3, $4, $5, $5)
+        `,
+        values: [id, name, price, stock, admin]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Add goods: ${error.message}`)
+    }
+  }
+
+  async updateGoods(payload) {
+    const { id, name, price, stock, admin } = payload
+    const currentTime = new Date()
+
+    try {
+      const query = {
+        text: `
+        UPDATE goods
+        SET name = $1, price = $2, stock = $3, updated_by = $4, updated_at = $5
+        WHERE id = $6
+        RETURNING (
+            SELECT name FROM goods WHERE id = $6
+        ) AS "oldName",
+        (
+            SELECT price FROM goods WHERE id = $6
+        ) AS "oldPrice",
+        (
+            SELECT stock FROM goods WHERE id = $6
+        ) AS "oldStock"`,
+        values: [name, price, stock, admin, currentTime, id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Update goods: ${error.message}`)
+    }
+  }
+
+  async goodsOperation(payload, type) {
+    try {
+      const typeArgs = ['min', 'add']
+
+      if (!type) throw new Error('MISSING_TYPE')
+      if (!typeArgs.includes(type)) throw new Error('TYPE_MUST_BE_MIN_OR_ADD')
+
+      const { goods, quantity } = payload
+
+      if (type === 'min') {
+        const query = {
+          text: `
+            UPDATE goods
+            SET stock = stock - $1,
+            WHERE id = $2
+            `,
+          values: [quantity, goods]
+        }
+
+        await this._pool.query(query)
+      } else if (type === 'add') {
+        const query = {
+          text: `
+              UPDATE goods
+              SET stock = stock + $1,
+              WHERE id = $2
+              `,
+          values: [quantity, goods]
+        }
+
+        await this._pool.query(query)
+      }
+    } catch (error) {
+      throw new Error(`Goods operation : ${error.message}`)
+    }
+  }
+
+  async getGoods() {
+    try {
+      const { rows } = await this._pool.query('SELECT id, name, price, stock FROM goods')
+      return rows
+    } catch (error) {
+      throw new Error(`Get goods : ${error.message}`)
+    }
+  }
+
+  async getGoodsById(id) {
+    try {
+      const query = {
+        text: 'SELECT id, name, price, stock, updated_at AS "updatedAt" FROM goods WHERE id = $1 LIMIT 1',
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Get goods by id: ${error.message}`)
+    }
+  }
+
+  async removeGoods(id) {
+    try {
+      const query = {
+        text: 'DELETE FROM goods WHERE id = $1 RETURNING name',
+        values: [id]
+      }
+      const { rows } = await this._pool.query(query)
+      return rows[0].name
+    } catch (error) {
+      throw new Error(`Remove goods: ${error.message}`)
+    }
+  }
+}
+
+module.exports = GoodsService

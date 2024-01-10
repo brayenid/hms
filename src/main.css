@@ -2,8 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #aaa;
+}
 * {
   @apply !box-border;
+}
+
+.nav_layout {
+  @apply bg-white border-b border-gray-200 px-4 py-2.5 dark:bg-gray-800 dark:border-gray-700 fixed left-0 right-0 top-0 z-50;
+}
+
+.aside_layout {
+  @apply fixed top-0 left-0 z-40 w-64 h-screen pt-14 transition-transform md:!translate-x-0 -translate-x-full bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700;
+}
+
+.aside_layout .admin_link a {
+  @apply flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700;
+}
+
+.aside_layout .sudo_link a {
+  @apply flex items-center p-2 text-base font-medium text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white;
+}
+
+.active_link {
+  @apply bg-gray-100 dark:bg-gray-900;
 }
 
 .subhead {
@@ -45,6 +72,9 @@
 .main_form button.red {
   @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-red-700 rounded-lg focus:ring-4 focus:ring-red-200 dark:focus:ring-red-900 hover:bg-red-800;
 }
+.main_form button.cyan {
+  @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-cyan-700 rounded-lg focus:ring-4 focus:ring-cyan-200 dark:focus:ring-cyan-900 hover:bg-cyan-800;
+}
 
 #form-booking button.purple {
   @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-purple-700 rounded-lg focus:ring-4 focus:ring-purple-200 dark:focus:ring-purple-900 hover:bg-purple-800;
@@ -66,8 +96,18 @@
   @apply block mb-2 text-sm font-medium text-gray-900 dark:text-white;
 }
 
+.checkbox_container {
+  @apply flex items-center p-2 gap-4 border border-gray-200 rounded dark:border-gray-700;
+}
+.checkbox_container input {
+  @apply w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600;
+}
+.checkbox_container label {
+  @apply w-full py-2 m-0 text-sm font-normal text-gray-900 dark:text-gray-300;
+}
+
 .content_container {
-  @apply p-8 mx-auto bg-white dark:bg-gray-800 w-full border border-gray-200 dark:border-gray-800;
+  @apply p-6 mx-auto bg-white border border-gray-200 dark:bg-gray-800 w-full rounded-md shadow-sm  dark:border-gray-800;
 }
 
 .hide {
@@ -96,4 +136,35 @@
 
 .custom_label {
   @apply block  text-sm font-medium text-gray-900 dark:text-white;
+}
+
+.indigo-pink {
+  background: rgb(141, 162, 251);
+  background: linear-gradient(
+    90deg,
+    rgba(141, 162, 251, 1) 0%,
+    rgba(141, 162, 251, 1) 43%,
+    rgba(241, 126, 184, 1) 57%,
+    rgba(241, 126, 184, 1) 100%
+  );
+}
+
+.timeline-h-low {
+  @apply h-72;
+}
+
+.timeline-h-mid {
+  @apply h-[25rem];
+}
+
+.timeline-h-mid-high {
+  @apply h-[35rem];
+}
+
+.timeline-h-high {
+  @apply h-[50rem];
+}
+
+.input-disable {
+  @apply !bg-gray-200 !text-gray-500 dark:!bg-gray-900;
 }

@@ -23,15 +23,15 @@ class RoomService {
   }
 
   async putRoom(payload) {
-    const { id, number, category, smoking, bed, updater } = payload
+    const { id, number, category, smoking, bed, updater, available } = payload
     const currentTime = new Date()
 
     const query = {
       text: `
       UPDATE rooms 
-      SET number = $1, category = $2, smoking = $3, bed = $4, updated_by = $5, updated_at = $6
-      WHERE id = $7`,
-      values: [number, category, smoking, bed, updater, currentTime, id]
+      SET number = $1, category = $2, smoking = $3, bed = $4, updated_by = $5, updated_at = $6, available = $7
+      WHERE id = $8`,
+      values: [number, category, smoking, bed, updater, currentTime, available, id]
     }
 
     try {
@@ -43,7 +43,6 @@ class RoomService {
   }
 
   async deleteRoom(id) {
-    console.log(id)
     try {
       const query = {
         text: 'DELETE FROM rooms WHERE id = $1',
@@ -60,7 +59,15 @@ class RoomService {
     try {
       const query = {
         text: `
-        SELECT rooms.id, rooms.number, rooms_cat.category, rooms.smoking, rooms.bed, rooms.cleaned, rooms_cat.price 
+        SELECT 
+        rooms.id, 
+        rooms.number, 
+        rooms_cat.category, 
+        rooms.available,
+        rooms.smoking, 
+        rooms.bed, 
+        rooms.cleaned, 
+        rooms_cat.price 
         FROM rooms 
         JOIN rooms_cat
         ON rooms.category = rooms_cat.id
@@ -116,6 +123,21 @@ class RoomService {
       if (!rows[0].cleaned && checkInStatus) throw new Error('Kamar belum dibersihkan')
     } catch (error) {
       throw new Error(`Get cleanliness by id : ${error.message}`)
+    }
+  }
+
+  async checkRoomAvailability(id) {
+    try {
+      const query = {
+        text: 'SELECT available FROM rooms WHERE id = $1 LIMIT 1',
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      if (!rows[0].available) throw new Error('Kamar tidak tersedia untuk dipesan')
+    } catch (error) {
+      throw new Error(`Get room availability: ${error.message}`)
     }
   }
 

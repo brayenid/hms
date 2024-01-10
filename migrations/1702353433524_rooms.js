@@ -34,6 +34,10 @@ exports.up = (pgm) => {
       type: 'BOOLEAN',
       default: true
     },
+    available: {
+      type: 'BOOLEAN',
+      default: true
+    },
     created_by: {
       type: 'VARCHAR(32)',
       references: '"accounts"',

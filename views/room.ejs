@@ -5,7 +5,13 @@
       <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div class="sm:col-span-1">
           <label for="room-number">Nomor Kamar</label>
-          <input type="number" name="room-number" id="room-number" placeholder="Masukan nomor kamar" required="" />
+          <input
+            type="number"
+            autofocus
+            name="room-number"
+            id="room-number"
+            placeholder="Masukan nomor kamar"
+            required="" />
         </div>
         <div class="sm:col-span-1">
           <label for="room-cats">Kategori Kamar</label>
@@ -44,12 +50,13 @@
             <th scope="col">Jenis Kamar</th>
             <th scope="col">Jenis Tempat Tidur</th>
             <th scope="col">Kondisi Kamar</th>
+            <th scope="col">Ketersediaan</th>
             <th scope="col">Aksi</th>
           </tr>
         </thead>
         <tbody class="table_fb__body">
           <tr>
-            <td colspan="6">Memuat...</td>
+            <td colspan="7">Memuat...</td>
           </tr>
         </tbody>
       </table>
@@ -99,6 +106,7 @@
           <td class="px-6 py-4">${isSmoking}</td>
           <td class="px-6 py-4">${data.bed}</td>
           <td class="px-6 py-4">${data.cleaned ? 'Bersih' : 'Kotor'}</td>
+          <td class="px-6 py-4">${data.available ? 'Tersedia' : 'Tidak'}</td>
           <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/room/${data.id}">Edit</a></td>
         </tr>
         `
@@ -107,7 +115,7 @@
     } else {
       const element = `
         <tr class="bg-white border-b text-center dark:bg-gray-800 dark:border-gray-700">
-          <td class="px-6 py-4" colspan="6">Tidak ada data !</td>
+          <td class="px-6 py-4" colspan="7">Tidak ada data !</td>
         </tr>
         `
       tableBody.innerHTML = element

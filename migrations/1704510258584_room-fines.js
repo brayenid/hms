@@ -2,7 +2,10 @@
 
 exports.up = (pgm) => {
   pgm.createTable('room_fines', {
-    id: 'SERIAL PRIMARY KEY',
+    id: {
+      type: 'VARCHAR(12)',
+      primaryKey: true
+    },
     fine: {
       type: 'TEXT',
       notNull: true

@@ -3,6 +3,7 @@ const BookingService = require('../../services/BookService')
 const GuestService = require('../../services/GuestService')
 const RoomService = require('../../services/RoomService')
 const LogService = require('../../services/LogService')
+const DepositService = require('../../services/DepositService')
 
 class BookingController {
   constructor() {
@@ -10,11 +11,13 @@ class BookingController {
     this.guestService = new GuestService()
     this.roomService = new RoomService()
     this.logService = new LogService()
+    this.depositService = new DepositService()
 
     autoBind(this)
   }
 
   async addBooking(req, res) {
+    const initialDeposit = await this.depositService.getDeposit()
     const {
       startDate,
       endDate,
@@ -54,8 +57,12 @@ class BookingController {
 
     try {
       if (checkedIn) {
-        if (paid < totalPrice || Number(deposit) < 100000) {
-          throw new Error('Pembayaran wajib lunas untuk dapat langsung check-in, termasuk deposit Rp.100.000')
+        if (paid < totalPrice || Number(deposit) < initialDeposit) {
+          throw new Error(
+            `Pembayaran wajib lunas untuk dapat langsung check-in, termasuk deposit Rp. ${this._addSeparator(
+              initialDeposit
+            )}`
+          )
         }
         if (guest === '0') {
           throw new Error('Data nama tamu yang langsung check-in wajib diisi dengan tamu terdaftar')
@@ -66,6 +73,7 @@ class BookingController {
       }
       await this.roomService.getRoomById(room)
       await this.service.getBookInfo({ startDate, endDate, room })
+      await this.roomService.checkRoomAvailability(room)
       await this.roomService.checkRoomCleanliness(room, checkedIn)
       await this.service.addBooking(payload)
       if (checkedIn) {
@@ -178,6 +186,23 @@ class BookingController {
     }
   }
 
+  async getBookInfoByCheckOut(req, res) {
+    const { limit, start, end, search } = req.query
+    try {
+      const response = await this.service.getBookInfoByCheckOut(limit, start, end, search)
+
+      return res.status(200).json({
+        status: 'success',
+        data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
   async patchBooking(req, res) {
     const { deposit } = req.body
     const { id: adminId } = req.session.user
@@ -209,6 +234,7 @@ class BookingController {
 
     try {
       const { bookedBy } = await this.service.getBookInfoById(bookId)
+      await this.service.validateBookingBeforeRemove(bookId)
       await this.service.removeBooking(bookId)
       await this.logService.addLog(`Penghapusan booking : ${bookedBy}`, id)
 
@@ -222,6 +248,79 @@ class BookingController {
         message: error.message
       })
     }
+  }
+
+  async checkInBooking(req, res) {
+    const { bed, breakfast, person, decor, deposit, guest, totalExtra, paid } = req.body
+    const { bookId } = req.params
+    const { id: admin } = req.session.user
+    const initialDeposit = await this.depositService.getDeposit()
+
+    const payload = {
+      bed,
+      breakfast,
+      person,
+      decor,
+      deposit,
+      guest,
+      totalExtra,
+      id: bookId,
+      admin,
+      paid
+    }
+
+    try {
+      if (Number(deposit) < initialDeposit) {
+        throw new Error(`Deposit wajib lunas, sebesar Rp. ${this._addSeparator(initialDeposit)}`)
+      }
+
+      if (guest === '0') {
+        throw new Error('Data nama tamu yang langsung check-in wajib diisi dengan tamu terdaftar')
+      }
+
+      if (guest && guest !== '0') {
+        await this.guestService.getGuestById(guest)
+      }
+
+      await this.service.checkInBooking(payload)
+      await this.logService.addLog(`Checkin baru : ${bookId}`, admin)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Tamu berhasil check-in'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async bookingStatistic(req, res) {
+    try {
+      const { limit } = req.query
+      const response = await this.service.bookingStatistic(limit)
+
+      return res.status(200).json({
+        status: 'success',
+        data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  _addSeparator(number) {
+    const numString = number.toString()
+    const parts = numString.split('.')
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    const formattedNumber = parts.join('.')
+
+    return formattedNumber
   }
 }
 

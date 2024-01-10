@@ -1,0 +1,71 @@
+const { nanoid } = require('nanoid')
+const { Pool } = require('pg')
+
+class GoodsSalesService {
+  constructor() {
+    this._pool = new Pool()
+  }
+
+  async addGoodsSales(payload) {
+    const { booking, goods, quantity, admin } = payload
+    const id = nanoid(32)
+
+    try {
+      const query = {
+        text: `
+        INSERT INTO goods_sales (id, booking, goods, quantity, created_by, updated_by)
+        VALUES ($1, $2, $3, $4, $5, $5)
+        `,
+        values: [id, booking, goods, quantity, admin]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Add goods sales : ${error.message}`)
+    }
+  }
+
+  async getGoodsSales(limit = 20) {
+    try {
+      const query = {
+        text: `
+        SELECT goods_sales.*, goods_sales.quantity * goods.price AS "totalSales"
+        FROM goods_sales
+        JOIN goods
+        ON goods_sales.goods = goods.id
+        LIMIT $1
+        `,
+        values: [limit]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get goods sales : ${error.message}`)
+    }
+  }
+
+  async getGoodsSalesByBooking(bookingId) {
+    try {
+      const query = {
+        text: `
+        SELECT goods_sales.*, goods_sales.quantity * goods.price AS "totalSales"
+        FROM goods_sales
+        JOIN goods
+        ON goods_sales.goods = goods.id
+        WHERE booking = $1
+        `,
+        values: [bookingId]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get goods sales : ${error.message}`)
+    }
+  }
+}
+
+module.exports = GoodsSalesService

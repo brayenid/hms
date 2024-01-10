@@ -46,8 +46,8 @@
           <tr>
             <td>${data.bookedBy}</td>
             <td>${data.room}</td>
-            <td>${data.startDate}</td>
-            <td>${data.endDate}</td>
+            <td>${data.startDate.split('-').reverse().join('-')}</td>
+            <td>${data.endDate.split('-').reverse().join('-')}</td>
             <td>${isSettled(data.paid, data.totalRoom + data.totalExtra) ? 'Lunas' : 'Belum Lunas'}</td>
             <td><a class="text-blue-500 hover:underline" href="/checkin/${data.id}">Check-In</a></td>
           </tr>

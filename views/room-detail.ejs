@@ -20,8 +20,8 @@
         <div class="sm:col-span-1">
           <label for="room-smoke">Jenis Kamar</label>
           <select id="room-smoke">
-            <option <%= data.smoking === false ? 'selected' : '' %> value="0" >Non-Smoking</option>
-            <option <%= data.smoking === true ? 'selected' : '' %> value="1" >Smoking</option>
+            <option <%= !data.smoking ? 'selected' : '' %> value="0" >Non-Smoking</option>
+            <option <%= data.smoking ? 'selected' : '' %> value="1" >Smoking</option>
           </select>
         </div>
         <div class="sm:col-span-1">
@@ -29,6 +29,13 @@
           <select id="room-bed">
             <option <%= data.bed === 'double' ? 'selected' : '' %> value="double" >Double</option>
             <option <%= data.bed === 'twin' ? 'selected' : '' %> value="twin" >Twin</option>
+          </select>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="room-availability">Ketersediaan Kamar</label>
+          <select id="room-availability">
+            <option <%= data.available ? 'selected' : '' %> value="true" >Tersedia</option>
+            <option <%= !data.available ? 'selected' : '' %> value="false" >Tidak Tersedia</option>
           </select>
         </div>
       </div>
@@ -68,12 +75,14 @@
       const roomCats = formRooms.querySelector('#room-cats').value
       const roomSmoke = formRooms.querySelector('#room-smoke').value
       const roomBed = formRooms.querySelector('#room-bed').value
+      const roomAvailable = formRooms.querySelector('#room-availability').value
 
       const payload = {
         number: roomNumber,
         category: roomCats,
         smoking: Boolean(Number(roomSmoke)),
-        bed: roomBed
+        bed: roomBed,
+        available :roomAvailable
       }
 
       const { isConfirmed } = await Swal.fire({

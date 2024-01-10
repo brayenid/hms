@@ -37,7 +37,7 @@ class RoomController {
 
   async putRoom(req, res) {
     const { id: adminId } = req.session.user
-    const { number, category, smoking, bed } = req.body
+    const { number, category, smoking, bed, available } = req.body
     const { roomId } = req.params
 
     const payload = {
@@ -46,7 +46,8 @@ class RoomController {
       category,
       smoking,
       bed,
-      updater: adminId
+      updater: adminId,
+      available
     }
 
     try {

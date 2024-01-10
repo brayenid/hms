@@ -130,7 +130,7 @@ class BookingService {
     }
   }
 
-  async getBookInfoByCheckIn(limit = 20, startDate, endDate, search = '') {
+  async getBookInfoByCheckIn(limit = 15, startDate, endDate, search = '') {
     try {
       const query = {
         text: `
@@ -163,13 +163,56 @@ class BookingService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ' ORDER BY created_at DESC LIMIT $1'
+      query.text += ' ORDER BY start_date ASC LIMIT $1'
 
       const { rows } = await this._pool.query(query)
 
       return rows
     } catch (error) {
       throw new Error(`Get book info by check-in : ${error.message}`)
+    }
+  }
+
+  async getBookInfoByCheckOut(limit = 15, startDate, endDate, search = '') {
+    try {
+      const query = {
+        text: `
+        SELECT 
+        bookings.id,
+        bookings.guest,
+        bookings.room,
+        bookings.booked_by AS "bookedBy",
+        bookings.start_date AS "startDate",
+        bookings.end_date AS "endDate",
+        bookings.deposit,
+        bookings.paid,
+        bookings.extra_person AS "extraPerson",
+        bookings.extra_bed AS "extraBed",
+        bookings.extra_decor AS "extraDecor",
+        bookings.extra_breakfast AS "extraBreakfast",
+        bookings.total_room AS "totalRoom",
+        bookings.total_extra AS "totalExtra",
+        bookings.created_by AS "receivedBy",
+        bookings.created_at AS "createdAt"
+        FROM bookings
+        WHERE checked_out = false AND checked_in = true AND booked_by ILIKE $2
+        `,
+        values: [limit, `%${search}%`]
+      }
+      if (startDate || endDate) {
+        query.text += `
+         AND start_date >= $3 AND end_date <= $4
+        `
+        query.values.push(startDate, endDate)
+      }
+
+      query.text += ' ORDER BY end_date ASC LIMIT $1'
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by check-out : ${error.message}`)
     }
   }
 
@@ -209,22 +252,24 @@ class BookingService {
       const query = {
         text: `
         SELECT 
-        bookings.id,
-        bookings.guest,
-        bookings.room,
-        bookings.booked_by AS "bookedBy",
-        bookings.start_date AS "startDate",
-        bookings.end_date AS "endDate",
-        bookings.deposit,
-        bookings.paid,
-        bookings.extra_person AS "extraPerson",
-        bookings.extra_bed AS "extraBed",
-        bookings.extra_decor AS "extraDecor",
-        bookings.extra_breakfast AS "extraBreakfast",
-        bookings.total_room AS "totalRoom",
-        bookings.total_extra AS "totalExtra",
-        bookings.created_by AS "receivedBy",
-        bookings.created_at AS "createdAt"
+        id,
+        guest,
+        room,
+        booked_by AS "bookedBy",
+        start_date AS "startDate",
+        end_date AS "endDate",
+        deposit,
+        paid,
+        checked_in AS "checkedIn",
+        checked_out AS "checkedOut",
+        extra_person AS "extraPerson",
+        extra_bed AS "extraBed",
+        extra_decor AS "extraDecor",
+        extra_breakfast AS "extraBreakfast",
+        total_room AS "totalRoom",
+        total_extra AS "totalExtra",
+        created_by AS "receivedBy",
+        created_at AS "createdAt"
         FROM bookings WHERE id = $1 LIMIT 1
         `,
         values: [id]
@@ -233,6 +278,84 @@ class BookingService {
       const { rowCount, rows } = await this._pool.query(query)
 
       if (!rowCount) throw new Error('Data booking tidak ditemukan')
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Get book info by id : ${error.message}`)
+    }
+  }
+
+  async checkInBooking(payload) {
+    const { bed, breakfast, person, decor, deposit, guest, totalExtra, admin, paid, id } = payload
+    const currentTime = new Date()
+
+    try {
+      const query = {
+        text: `
+        UPDATE bookings 
+        SET 
+        extra_bed = $1, 
+        extra_breakfast = $2, 
+        extra_person = $3, 
+        extra_decor = $4, 
+        deposit = $5, 
+        guest = $6, 
+        total_extra = $7,
+        paid = $8,
+        checked_in = true,
+        updated_at = $9,
+        updated_by = $10
+        WHERE id = $11
+        `,
+        values: [bed, breakfast, person, decor, deposit, guest, totalExtra, paid, currentTime, admin, id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Check in booking : ${error.message}`)
+    }
+  }
+
+  async bookingStatistic(limit = 15) {
+    try {
+      const query = {
+        text: `
+        SELECT 
+        bookings.start_date AS "startDate", 
+        bookings.end_date AS "endDate", 
+        rooms.number, 
+        bookings.checked_in AS "checkIn", 
+        bookings.checked_out AS "checkOut"
+        FROM bookings
+        JOIN rooms
+        ON bookings.room = rooms.id
+        ORDER BY bookings.start_date ASC
+        LIMIT $1
+        `,
+        values: [limit]
+      }
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Booking statistic : ${error.message}`)
+    }
+  }
+
+  async validateBookingBeforeRemove(id) {
+    try {
+      const query = {
+        text: `
+        SELECT id, checked_in AS "checkedIn"
+        FROM bookings WHERE id = $1 LIMIT 1
+        `,
+        values: [id]
+      }
+
+      const { rowCount, rows } = await this._pool.query(query)
+
+      if (!rowCount) throw new Error('Data booking tidak ditemukan')
+      if (rows[0].checkedIn) throw new Error('Booking yang telah check-in tidak dapat dihapus')
 
       return rows[0]
     } catch (error) {

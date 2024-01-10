@@ -17,6 +17,8 @@ const { validateBookingBody } = require('../middlewares/Validator/Bookings')
 const Dashboard = require('../controllers/views/main')
 const ExtraPriceController = require('../controllers/extra-price')
 const DepositController = require('../controllers/deposit')
+const FinesController = require('../controllers/fines')
+const GoodsController = require('../controllers/goods')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -28,6 +30,8 @@ const guestController = new GuestController()
 const bookingController = new BookingController()
 const extraPriceController = new ExtraPriceController()
 const depositController = new DepositController()
+const finesController = new FinesController()
+const goodsController = new GoodsController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -83,6 +87,9 @@ router.get('/api/bookings/validate', authMiddlewareFD.validate, bookingControlle
 router.get('/api/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
 router.get('/api/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
 router.get('/api/bookings/checkin', authMiddlewareFD.validate, bookingController.getBookInfoByCheckIn)
+router.patch('/api/bookings/checkin/:bookId', authMiddlewareFD.validate, bookingController.checkInBooking)
+router.get('/api/bookings/statistic', authMiddlewareFD.validate, bookingController.bookingStatistic)
+router.get('/api/bookings/checkout', authMiddlewareFD.validate, bookingController.getBookInfoByCheckOut)
 
 // EXTRA PRICE
 router.put('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.putExtraPrice)
@@ -91,24 +98,64 @@ router.get('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.
 // DEPOSIT
 router.put('/api/deposit', authMiddlewareSudoView.validate, depositController.putDeposit)
 
+// FINES
+router.post('/api/fines', authMiddlewareSudo.validate, finesController.addFine)
+router.put('/api/fines/:id', authMiddlewareSudo.validate, finesController.putFine)
+router.get('/api/fines', authMiddlewareSudo.validate, finesController.getFines)
+router.get('/api/fines/:id', authMiddlewareSudo.validate, finesController.getFineById)
+router.delete('/api/fines/:id', authMiddlewareSudo.validate, finesController.removeFine)
+
+// GOODS
+router.post('/api/goods', authMiddlewareFD.validate, goodsController.addGoods)
+router.put('/api/goods/:id', authMiddlewareFD.validate, goodsController.putGoods)
+router.get('/api/goods', authMiddlewareFD.validate, goodsController.getGoodsList)
+router.get('/api/goods/:id', authMiddlewareFD.validate, goodsController.getGoodsById)
+router.delete('/api/goods/:id', authMiddlewareFD.validate, goodsController.removeGoods)
+
 // VIEWS
+
+// MAIN
 router.get('/', authMiddlewareFDView.validate, dashboard.main)
+
+// AUTH
 router.get('/login', dashboard.login)
+
+// ROOM CATS
 router.get('/category', authMiddlewareFDView.validate, dashboard.roomCategory)
 router.get('/category/:roomId', authMiddlewareFDView.validate, dashboard.roomCategoryDetail)
 
+// ROOM
 router.get('/room', authMiddlewareFDView.validate, dashboard.room)
 router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
 
+// BOOKING
 router.get('/booking', authMiddlewareFDView.validate, dashboard.booking)
 
+// GUEST
 router.get('/popup/guest', authMiddlewareFDView.validate, dashboard.guestsPopup)
 
+// CHECK IN
 router.get('/checkin', authMiddlewareFDView.validate, dashboard.checkIn)
 router.get('/checkin/:id', authMiddlewareFDView.validate, dashboard.checkInDetail)
 
+// CHECK OUT
+router.get('/checkout', authMiddlewareFDView.validate, dashboard.checkOut)
+router.get('/checkout/:id', authMiddlewareFDView.validate, dashboard.checkOutDetail)
+
+// EXTRA
 router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
 
+// DEPOSIT
 router.get('/deposit', authMiddlewareSudoView.validate, dashboard.deposit)
+
+// FINES
+router.get('/fine', authMiddlewareSudoView.validate, dashboard.fines)
+
+// GOODS
+router.get('/goods', authMiddlewareFDView.validate, dashboard.goods)
+router.get('/goods/:id', authMiddlewareFDView.validate, dashboard.goodsDetail)
+
+// GOODS SALES (POS)
+router.get('/pos', authMiddlewareFDView.validate, dashboard.goodsSales)
 
 module.exports = router

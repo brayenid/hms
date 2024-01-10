@@ -1,19 +1,19 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <h2 class="text-lg">Detail Check-In Pada :</h2>
+  <h2 class="text-lg dark:text-white">Detail Check-In Pada :</h2>
   <div class="content_container !p-0 !border-0">
-    <div class="flex justify-between items-center">
-      <h3 class="text-2xl text-center w-full bg-blue-100 py-10 text-blue-700 font-extrabold">
-        <%= detail.startDateReverse %>
+    <div class="flex justify-between items-center indigo-pink rounded-lg">
+      <h3 class="text-lg sm:text-2xl text-center w-full py-10 text-white font-extrabold">
+        <span class="text-white/50">IN : </span> <%= detail.startDateReverse %>
       </h3>
       <p>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 256 256">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" viewBox="0 0 256 256">
           <path
             fill="currentColor"
             d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32" />
         </svg>
       </p>
-      <h3 class="text-2xl text-center w-full bg-red-100 py-10 text-red-700 font-extrabold">
-        <%= detail.endDateReverse %>
+      <h3 class="text-lg sm:text-2xl text-center w-full ] py-10 text-white font-extrabold">
+        <span class="text-white/50">OUT : </span> <%= detail.endDateReverse %>
       </h3>
     </div>
   </div>
@@ -23,7 +23,7 @@
       <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
         <div class="lg:col-span-2">
           <label for="room-number">Nomor Kamar </label>
-          <input id="room-number" disabled value="<%= detail.room %>" class="!bg-gray-300 dark:!bg-gray-900" />
+          <input id="room-number" disabled value="<%= detail.room %>" class="input-disable" />
         </div>
         <div class="lg:col-span-2">
           <label for="room-booker">Pemesan</label>
@@ -33,7 +33,7 @@
             required=""
             value="<%= detail.bookedBy %>"
             disabled
-            class="!bg-gray-300 dark:!bg-gray-900" />
+            class="input-disable" />
         </div>
         <div class="lg:col-span-2 relative">
           <label for="room-guest"
@@ -111,23 +111,11 @@
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-total" class="flex-[1]">Harga</label>
-          <input
-            type="text"
-            id="room-total"
-            required=""
-            class="flex-[6] !bg-gray-300 dark:!bg-gray-900"
-            value="0"
-            disabled />
+          <input type="text" id="room-total" required="" class="flex-[6] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-paid" class="flex-[1]">Sudah Terbayar</label>
-          <input
-            type="text"
-            id="room-paid"
-            required=""
-            class="flex-[6] !bg-gray-300 dark:!bg-gray-900"
-            value="0"
-            disabled />
+          <input type="text" id="room-paid" required="" class="flex-[6] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-pay" class="flex-[1]">Sisa Pembayaran</label>
@@ -142,11 +130,13 @@
       </div>
 
       <button type="submit">Check-In</button>
+      <button type="button" class="cyan" onClick="setDepositFull()">100% Deposit</button>
+      <button type="button" class="red" onClick="deleteBooking()">Hapus</button>
     </form>
     <div class="flex-1">
       <div
         id="form-info-acc"
-        class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-800 dark:text-gray-200 sticky self-start top-24 w-full">
+        class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-500 dark:text-gray-200 sticky self-start top-24 w-full">
         <h2 class="mb-3">Keterangan pemesanan :</h2>
         <table class="w-full text-sm">
           <tr class="border-b border-gray-300 h-2">
@@ -177,6 +167,7 @@
             </td>
           </tr>
         </table>
+        <p class="text-right text-xs mt-4 text-gray-500">Dibuat pada : <%= detail.createdAt %></p>
       </div>
     </div>
   </div>
@@ -193,6 +184,7 @@
   }
 
   // CONSTANT VALUE
+  const bookingId = '<%= params %>'
   const nightCount = calculateNights()
 
   // INIT VALUE WHEN INC/DEC EXTRA
@@ -213,7 +205,6 @@
   let extraDecor = initDecor
 
   // TOTAL AND AMOUNT OF PAY
-  const bookingId = '<%= params %>'
   let totalRoom = Number('<%= detail.totalRoom %>')
   let totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
   let paid = Number('<%= detail.paid %>')
@@ -376,6 +367,12 @@
     roomPayEl.value = addSeparator(pay)
   })
 
+  // SET DEPOSIT
+  const setDepositFull = () => {
+    const roomPaid = document.querySelector('#room-deposit')
+    roomPaid.value = addSeparator('<%= deposit %>')
+  }
+
   // GUEST STUFF
   const guestInputEl = document.querySelector('#room-guest')
   const guestListEl = document.querySelector('#guests-list')
@@ -446,11 +443,71 @@
       bed: initBedQty,
       breakfast: initBreakfastQty,
       decor: extraDecor,
-      totalExtra
+      totalExtra,
+      paid: totalPrice
     }
 
-    console.log(payload)
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin menambah check-in?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Tambahkan'
+    })
+
+    if (isConfirmed) {
+      try {
+        await axios.patch(`/api/bookings/checkin/${bookingId}`, payload)
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Anda berhasil menambahkan check-in baru. Data akan tersedia pada halaman check-out',
+          icon: 'success',
+          confirmButtonText: 'Oke!'
+        })
+        location.replace('/checkin')
+      } catch (error) {
+        const errMessage = error.response.data.message
+        await Swal.fire({
+          title: 'Error!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    }
   })
 
-  // NOTE : EXTRA_TOTAL YANG TELAH ADA DI DB AKAN DI PATCH DENGAN EXTRA TOTAL YANG ADA DI SINI.
+  const deleteBooking = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin menghapus booking?',
+      text: 'Berhati-hati dalam penghapusan booking, karena tindakan ini tidak dapat dikembalikan, pastikan penghapusan dilakukan dengan tujuan yang tepat.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Hapus'
+    })
+
+    if (isConfirmed) {
+      try {
+        await axios.delete(`/api/bookings/${bookingId}`)
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Anda berhasil menghapus booking',
+          icon: 'success',
+          confirmButtonText: 'Oke!'
+        })
+        location.replace('/checkin')
+      } catch (error) {
+        const errMessage = error.response.data.message
+        await Swal.fire({
+          title: 'Error!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    }
+  }
 </script>

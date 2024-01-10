@@ -1,36 +1,8 @@
-<aside
-  class="fixed top-0 left-0 z-40 w-64 h-screen pt-14 transition-transform md:!translate-x-0 -translate-x-full bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700"
-  aria-label="Sidenav"
-  id="drawer-navigation">
+<aside class="aside_layout" aria-label="Sidenav" id="drawer-navigation">
   <div class="overflow-y-auto py-5 px-3 h-full bg-white dark:bg-gray-800">
-    <form action="#" method="GET" class="md:hidden mb-2">
-      <label for="sidebar-search" class="sr-only">Search</label>
-      <div class="relative">
-        <div class="flex absolute inset-y-0 left-0 items-center pl-3 pointer-events-none">
-          <svg
-            class="w-5 h-5 text-gray-500 dark:text-gray-400"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg">
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"></path>
-          </svg>
-        </div>
-        <input
-          type="text"
-          name="search"
-          id="sidebar-search"
-          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-          placeholder="Search" />
-      </div>
-    </form>
-    <ul class="space-y-2">
+    <ul class="space-y-2 admin_link">
       <li>
-        <a
-          href="/"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+        <a href="/" class="home_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -45,9 +17,7 @@
         </a>
       </li>
       <li>
-        <a
-          href="/category"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+        <a href="/category" class="category_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -62,9 +32,7 @@
         </a>
       </li>
       <li>
-        <a
-          href="/room"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+        <a href="/room" class="room_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -79,9 +47,7 @@
         </a>
       </li>
       <li>
-        <a
-          href="/booking"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+        <a href="/booking" class="booking_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -96,9 +62,7 @@
         </a>
       </li>
       <li>
-        <a
-          href="/checkin"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+        <a href="/checkin" class="checkin_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -113,12 +77,27 @@
           <span class="ml-3">Check In</span>
         </a>
       </li>
-    </ul>
-    <ul class="pt-5 mt-5 space-y-2 border-t border-gray-200 dark:border-gray-700">
       <li>
-        <a
-          href="/extraprice"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white group">
+        <a href="/checkout" class="checkout_link">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+            viewBox="0 0 256 256">
+            <g fill="currentColor">
+              <path d="M184 80v128a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V80a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8" opacity=".2" />
+              <path
+                d="M224 104a8 8 0 0 1-16 0V59.32l-66.33 66.34a8 8 0 0 1-11.32-11.32L196.68 48H152a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm-40 24a8 8 0 0 0-8 8v72H48V80h72a8 8 0 0 0 0-16H48a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16v-72a8 8 0 0 0-8-8" />
+            </g>
+          </svg>
+
+          <span class="ml-3">Check-Out</span>
+        </a>
+      </li>
+    </ul>
+    <% if (role === 'sudo') { %>
+    <ul class="pt-5 mt-5 space-y-2 border-t border-gray-200 dark:border-gray-700 sudo_link">
+      <li>
+        <a href="/extraprice" class="extraprice_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -135,9 +114,7 @@
         </a>
       </li>
       <li>
-        <a
-          href="/deposit"
-          class="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg transition duration-75 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-white group">
+        <a href="/deposit" class="deposit_link">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
@@ -153,7 +130,23 @@
           <span class="ml-3">Harga Deposit</span>
         </a>
       </li>
+      <li>
+        <a href="/fine" class="fine_link">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+            viewBox="0 0 256 256">
+            <g fill="currentColor">
+              <path d="m159.46 53l-17.78 83h-27.36L96.54 53A24 24 0 0 1 120 24h16a24 24 0 0 1 23.46 29" opacity=".2" />
+              <path
+                d="M224 224a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8m0-80v40a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-40a16 16 0 0 1 16-16h56.43L88.72 54.71A32 32 0 0 1 120 16h16a32 32 0 0 1 31.29 38.71L151.57 128H208a16 16 0 0 1 16 16m-103.21-16h14.42l16.43-76.65A16 16 0 0 0 136 32h-16a16 16 0 0 0-15.65 19.35ZM208 184v-40H48v40z" />
+            </g>
+          </svg>
+          <span class="ml-3">Denda</span>
+        </a>
+      </li>
     </ul>
+    <% } %>
   </div>
   <div
     class="hidden absolute bottom-0 left-0 justify-center p-4 space-x-4 w-full lg:flex bg-white dark:bg-gray-800 z-20">
@@ -195,3 +188,14 @@
     </div>
   </div>
 </aside>
+<script>
+  const currentLink = location.pathname.split('/')[1]
+  let currentPage
+  if (currentLink === '') {
+    currentPage = '.home_link'
+  } else {
+    currentPage = `.${currentLink}_link`
+  }
+
+  document.querySelector(currentPage).classList.add('active_link')
+</script>

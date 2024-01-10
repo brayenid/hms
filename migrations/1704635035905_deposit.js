@@ -28,5 +28,4 @@ exports.up = (pgm) => {
 
 exports.down = (pgm) => {
   pgm.dropTable('deposit')
-  pgm.sql('DELETE FROM deposit WHERE 1 = 1')
 }

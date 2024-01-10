@@ -1,0 +1,32 @@
+<div class="text-sm">
+  <div class="flex flex-col gap-2">
+    <% upcomingCheckIn.forEach(checkin => { %>
+    <a href="/checkin/<%= checkin.id %>" title="Klik untuk melihat selengkapnya">
+      <div
+        class="border bg-indigo-50 hover:bg-indigo-100 dark:bg-gray-800 border-indigo-300 dark:border-gray-600 dark:text-white p-3 rounded flex flex-col gap-1">
+        <div class="flex justify-between items-center">
+          <p><%= (checkin.startDate).split('-').reverse().join('-') %></p>
+          <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 256 256">
+              <path
+                fill="currentColor"
+                d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32" />
+            </svg>
+          </div>
+          <p><%= (checkin.endDate).split('-').reverse().join('-') %></p>
+        </div>
+        <div class="flex items-center gap-2 justify-end">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 256 256">
+            <g fill="currentColor">
+              <path d="M192 96a64 64 0 1 1-64-64a64 64 0 0 1 64 64" opacity=".2" />
+              <path
+                d="M230.92 212c-15.23-26.33-38.7-45.21-66.09-54.16a72 72 0 1 0-73.66 0c-27.39 8.94-50.86 27.82-66.09 54.16a8 8 0 1 0 13.85 8c18.84-32.56 52.14-52 89.07-52s70.23 19.44 89.07 52a8 8 0 1 0 13.85-8M72 96a56 56 0 1 1 56 56a56.06 56.06 0 0 1-56-56" />
+            </g>
+          </svg>
+          <p><%= checkin.bookedBy %></p>
+        </div>
+      </div></a
+    >
+    <% }) %>
+  </div>
+</div>
