@@ -33,7 +33,6 @@ class GoodSalesController {
         message: 'Barang berhasil dibeli'
       })
     } catch (error) {
-      console.log(error)
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -67,6 +66,23 @@ class GoodSalesController {
       return res.status(200).json({
         status: 'success',
         data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async removeGoodsSales(req, res) {
+    const { salesId } = req.params
+    try {
+      await this.service.removeGoodsSales(salesId)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Pembelian barang berhasil dihapus'
       })
     } catch (error) {
       return res.status(400).json({

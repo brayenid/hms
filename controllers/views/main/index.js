@@ -74,7 +74,6 @@ class Dashboard {
 
     try {
       const data = await roomService.getRoomById(roomId)
-      console.log(typeof data.available)
       res.render('room-detail.ejs', {
         title: 'Edit Kamar',
         data,

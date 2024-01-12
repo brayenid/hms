@@ -4,6 +4,7 @@ const GuestService = require('../../services/GuestService')
 const RoomService = require('../../services/RoomService')
 const LogService = require('../../services/LogService')
 const DepositService = require('../../services/DepositService')
+const TransactionService = require('../../services/TransactionService')
 
 class BookingController {
   constructor() {
@@ -12,6 +13,7 @@ class BookingController {
     this.roomService = new RoomService()
     this.logService = new LogService()
     this.depositService = new DepositService()
+    this.transactionService = new TransactionService()
 
     autoBind(this)
   }
@@ -312,11 +314,13 @@ class BookingController {
     try {
       const roomId = await this.service.checkOutBooking(payload)
       await this.roomService.patchRoomCleaniness(roomId, 'dirty')
+      const invoiceNumber = await this.transactionService.addTransaction({ bookingId: bookId, admin })
       await this.logService.addLog(`Checkout baru : ${bookId}`, admin)
 
       return res.status(200).json({
         status: 'success',
-        message: 'Tamu berhasil check-out'
+        message: 'Tamu berhasil check-out',
+        data: invoiceNumber
       })
     } catch (error) {
       return res.status(400).json({

@@ -1426,10 +1426,6 @@ input:checked + .toggle-bg {
   flex: 2;
 }
 
-.flex-\[3\] {
-  flex: 3;
-}
-
 .flex-\[6\] {
   flex: 6;
 }
@@ -1720,6 +1716,10 @@ input:checked + .toggle-bg {
 
 .border-t {
   border-top-width: 1px;
+}
+
+.border-t-0 {
+  border-top-width: 0px;
 }
 
 .\!border-blue-600 {

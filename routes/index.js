@@ -108,8 +108,8 @@ router.put('/api/deposit', authMiddlewareSudoView.validate, depositController.pu
 // FINES
 router.post('/api/fines', authMiddlewareSudo.validate, finesController.addFine)
 router.put('/api/fines/:id', authMiddlewareSudo.validate, finesController.putFine)
-router.get('/api/fines', authMiddlewareSudo.validate, finesController.getFines)
-router.get('/api/fines/:id', authMiddlewareSudo.validate, finesController.getFineById)
+router.get('/api/fines', authMiddlewareFD.validate, finesController.getFines)
+router.get('/api/fines/:id', authMiddlewareFD.validate, finesController.getFineById)
 router.delete('/api/fines/:id', authMiddlewareSudo.validate, finesController.removeFine)
 
 // GOODS
@@ -123,6 +123,7 @@ router.delete('/api/goods/:id', authMiddlewareFD.validate, goodsController.remov
 router.post('/api/sales', authMiddlewareFD.validate, goodsSalesController.addGoodsSales)
 router.get('/api/sales', authMiddlewareFD.validate, goodsSalesController.getGoodsSales)
 router.get('/api/sales/:bookingId', authMiddlewareFD.validate, goodsSalesController.getGoodsSalesByBooking)
+router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesController.removeGoodsSales)
 
 // VIEWS
 

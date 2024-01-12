@@ -50,7 +50,7 @@ class GoodsSalesService {
     try {
       const query = {
         text: `
-        SELECT goods.name, goods.price, goods_sales.quantity, goods_sales.quantity * goods.price AS "total"
+        SELECT goods_sales.id, goods.name, goods.price, goods_sales.quantity, goods_sales.quantity * goods.price AS "total"
         FROM goods_sales
         JOIN goods
         ON goods_sales.goods = goods.id
@@ -64,6 +64,21 @@ class GoodsSalesService {
       return rows
     } catch (error) {
       throw new Error(`Get goods sales : ${error.message}`)
+    }
+  }
+
+  async removeGoodsSales(id) {
+    const query = {
+      text: `
+      DELETE FROM goods_sales WHERE id = $1
+      `,
+      values: [id]
+    }
+
+    try {
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Remove goods sales : ${error.message}`)
     }
   }
 }

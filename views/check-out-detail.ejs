@@ -147,12 +147,12 @@
           </div>
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-          <label for="room-total" class="flex-[1]">Harga</label>
-          <input type="text" id="room-total" required="" class="flex-[3] input-disable" value="0" disabled />
+          <label for="room-total" class="flex-[1]">Harga (Kamar + Ekstra)</label>
+          <input type="text" id="room-total" required="" class="flex-[2] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-paid" class="flex-[1]">Sudah Terbayar</label>
-          <input type="text" id="room-paid" required="" class="flex-[3] input-disable" value="0" disabled />
+          <input type="text" id="room-paid" required="" class="flex-[2] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-fines" class="flex-[1]">Denda</label>
@@ -160,7 +160,7 @@
             type="text"
             id="room-fines"
             required=""
-            class="flex-[3] !bg-gray-50 !border-red-600 !text-red-600 dark:!text-white dark:!bg-gray-700"
+            class="flex-[2] !bg-gray-50 !border-red-600 !text-red-600 dark:!text-white dark:!bg-gray-700"
             value="0"
             disabled />
         </div>
@@ -170,7 +170,7 @@
             type="text"
             id="room-sales"
             required=""
-            class="flex-[3] !bg-gray-50 !border-fuchsia-600 !text-fuchsia-600 dark:!text-white dark:!bg-gray-700"
+            class="flex-[2] !bg-gray-50 !border-fuchsia-600 !text-fuchsia-600 dark:!text-white dark:!bg-gray-700"
             value="0"
             disabled />
         </div>
@@ -183,7 +183,7 @@
             type="text"
             id="room-co-total"
             required=""
-            class="flex-[3] !bg-gray-50 !border-green-600 !text-green-600 dark:!text-white dark:!bg-gray-700"
+            class="flex-[2] !bg-gray-50 !border-green-600 !text-green-600 dark:!text-white dark:!bg-gray-700"
             value="0"
             disabled />
         </div>
@@ -192,7 +192,7 @@
         </div>
       </div>
       <button type="submit">Check-Out</button>
-      <button type="button" class="cyan" onClick="updateRoom()">Ubah Ruangan</button>
+      <button type="button" class="cyan" onClick="updateRoom()">Ubah Kamar</button>
     </form>
     <div class="flex-1 flex flex-col gap-4">
       <div
@@ -265,18 +265,19 @@
             </button>
           </h2>
           <div id="acc-sales-body" class="hidden" aria-labelledby="acc-sales-heading">
-            <div class="table_container rounded-b-lg">
+            <div class="table_container rounded-b-lg border-t-0">
               <table id="table-goods" class="table_fb">
                 <thead class="table_fb__head">
                   <tr>
                     <th scope="col">Nama Barang</th>
                     <th scope="col">Harga (Rp)</th>
-                    <th scope="col">Kuantitas</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="table_fb__body">
                   <tr>
-                    <td class="px-6 py-4" colspan="4">Tidak ada barang yang dibeli</td>
+                    <td class="px-6 py-4" colspan="5">Tidak ada barang yang dibeli</td>
                   </tr>
                 </tbody>
               </table>
@@ -458,6 +459,40 @@
     }
   })
 
+  // CART SALES STUFF
+  const deleteCartItem = async (id) => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin menghapus item belanja ini?',
+      text: 'Pastikan keputusan ini atas pertimbangan yang tepat',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Hapus'
+    })
+
+    if (isConfirmed) {
+      try {
+        await axios.delete(`/api/sales/${id}`)
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Item belanja berhasil dihapus',
+          icon: 'success',
+          confirmButtonText: 'Oke!'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response.data.message
+        await Swal.fire({
+          title: 'Error!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     // SALES STUFF
     const salesTableBody = document.querySelector('.table_fb__body')
@@ -473,9 +508,16 @@
         salesTotal += sale.total
         salesTableBody.innerHTML += `
         <tr>
-          <td class="px-6 py-4">${sale.name}</td>
-          <td class="px-6 py-4">${addSeparator(sale.price)}</td>
-          <td class="px-6 py-4">${sale.quantity}</td>
+          <td class="px-2 py-4">${sale.name}</td>
+          <td class="px-2 py-4">${addSeparator(sale.price)}</td>
+          <td class="px-2 py-4">${sale.quantity}</td>
+          <td class="px-2 py-4">
+            <a class="cursor-pointer flex justify-center" onClick="deleteCartItem('${sale.id}')">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" viewBox="0 0 256 256">
+                <g fill="currentColor"><path d="M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56Z" opacity=".2"/><path d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0"/></g>
+              </svg>
+            </a>
+          </td>
         </tr>
       `
       })
@@ -631,7 +673,11 @@
 
     if (isConfirmed) {
       try {
-        await axios.patch(`/api/bookings/checkout/${bookingId}`, { fines: finesTotal, paid: totalPrice })
+        const payload = {
+          fines: finesTotal,
+          paid: totalPrice + finesTotal
+        }
+        const response = (await axios.patch(`/api/bookings/checkout/${bookingId}`, payload)).data.data
         await Swal.fire({
           title: 'Berhasil!',
           text: 'Anda berhasil menambahkan check-out baru',
