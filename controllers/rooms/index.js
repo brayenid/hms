@@ -114,6 +114,25 @@ class RoomController {
       })
     }
   }
+
+  async setRoomCleaniness(req, res) {
+    const { cleaniness } = req.body
+    const { roomId } = req.params
+
+    try {
+      await this.service.patchRoomCleaniness(roomId, cleaniness)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Kamar berhasil dibersihkan'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = RoomController

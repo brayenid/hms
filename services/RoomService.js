@@ -126,6 +126,23 @@ class RoomService {
     }
   }
 
+  async patchRoomCleaniness(id, cleanliness) {
+    const query = {
+      text: 'UPDATE rooms SET cleaned = $1 WHERE id = $2'
+    }
+    if (cleanliness === 'clean') {
+      query.values = [true, id]
+    } else if (cleanliness === 'dirty') {
+      query.values = [false, id]
+    }
+
+    try {
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Room cleaniness update : ${error.message}`)
+    }
+  }
+
   async checkRoomAvailability(id) {
     try {
       const query = {

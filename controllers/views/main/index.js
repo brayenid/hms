@@ -4,12 +4,14 @@ const nationalities = require('../../../globals/nationalities')
 const BookingService = require('../../../services/BookService')
 const ExtraPriceService = require('../../../services/ExtraPriceService')
 const DepositService = require('../../../services/DepositService')
+const GuestService = require('../../../services/GuestService')
 
 const bookingService = new BookingService()
 const roomService = new RoomService()
 const roomCatService = new RoomCatService()
 const extraPriceService = new ExtraPriceService()
 const depositService = new DepositService()
+const guestService = new GuestService()
 
 class Dashboard {
   async main(req, res) {
@@ -121,6 +123,31 @@ class Dashboard {
     })
   }
 
+  guest(req, res) {
+    const { role } = req.session.user
+
+    res.render('guest.ejs', {
+      title: 'Daftar Tamu',
+      query: req.query,
+      role,
+      nationalities
+    })
+  }
+
+  async guestDetail(req, res) {
+    const { role } = req.session.user
+    const { guestId } = req.params
+
+    const guestDetail = await guestService.getGuestById(guestId)
+    res.render('guest-detail.ejs', {
+      title: 'Detail Tamu',
+      query: req.query,
+      role,
+      nationalities,
+      guestDetail
+    })
+  }
+
   checkIn(req, res) {
     const { role } = req.session.user
     res.render('check-in', {
@@ -161,7 +188,7 @@ class Dashboard {
 
       detail.startDateReverse = setIDDatestyle(detail.startDate)
       detail.endDateReverse = setIDDatestyle(detail.endDate)
-      detail.room = number
+      detail.roomNumber = number
       detail.bed = bed
       detail.smoking = smoking
       detail.roomCat = category
@@ -225,7 +252,7 @@ class Dashboard {
 
       detail.startDateReverse = setIDDatestyle(detail.startDate)
       detail.endDateReverse = setIDDatestyle(detail.endDate)
-      detail.room = number
+      detail.roomNumber = number
       detail.bed = bed
       detail.smoking = smoking
       detail.roomCat = category
@@ -285,7 +312,8 @@ class Dashboard {
 
     res.render('goods.ejs', {
       title: 'Atur Barang Penjualan',
-      role
+      role,
+      query: req.query
     })
   }
 

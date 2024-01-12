@@ -1,48 +1,51 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Tambahkan barang penjualan</h2>
-    <form id="form-goods" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-3 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="goods">Nama Barang</label>
-          <input type="text" name="goods" id="goods" placeholder="Masukan nama barang" required="" />
+  <div class="flex gap-4">
+    <div class="content_container">
+      <h2 class="subhead">Tambahkan barang penjualan</h2>
+      <form id="form-goods" class="main_form">
+        <div class="flex flex-col gap-4">
+          <div>
+            <label for="goods">Nama Barang</label>
+            <input type="text" name="goods" id="goods" placeholder="Masukan nama barang" required="" />
+          </div>
+          <div>
+            <label for="price">Harga Barang</label>
+            <input type="text" name="price" id="price" placeholder="Masukan harga barang dalam angka" required="" />
+          </div>
+          <div>
+            <label for="stock">Stok Barang</label>
+            <input
+              type="number"
+              name="stock"
+              id="stock"
+              min="0"
+              placeholder="Masukan stok barang dalam angka"
+              required="" />
+          </div>
         </div>
-        <div class="sm:col-span-1">
-          <label for="price">Harga Barang</label>
-          <input type="text" name="price" id="price" placeholder="Masukan harga barang dalam angka" required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="stock">Stok Barang</label>
-          <input
-            type="number"
-            name="stock"
-            id="stock"
-            min="0"
-            placeholder="Masukan stok barang dalam angka"
-            required="" />
-        </div>
+        <button type="submit">Tambah</button>
+      </form>
+    </div>
+    <div class="content_container">
+      <h2 class="subhead">Daftar barang penjualan</h2>
+      <%- include('partials/goods-table-header.ejs') %>
+      <div class="table_container h-80 overflow-auto">
+        <table id="table-goods" class="table_fb">
+          <thead class="table_fb__head">
+            <tr>
+              <th scope="col">Nama</th>
+              <th scope="col">Harga (Rp)</th>
+              <th scope="col">Stok</th>
+              <th scope="col">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="table_fb__body">
+            <tr>
+              <td class="px-6 py-4" colspan="4">Memuat...</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <button type="submit">Tambah</button>
-    </form>
-  </div>
-  <div class="content_container">
-    <h2 class="subhead">Daftar barang penjualan</h2>
-    <div class="table_container">
-      <table id="table-goods" class="table_fb">
-        <thead class="table_fb__head">
-          <tr>
-            <th scope="col">Nama</th>
-            <th scope="col">Harga (Rp)</th>
-            <th scope="col">Stok</th>
-            <th scope="col">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="table_fb__body">
-          <tr>
-            <td class="px-6 py-4" colspan="4">Memuat...</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
 </section>
@@ -80,9 +83,9 @@
       e.target.value = addCurrency(e.target.value)
     })
 
-    // LOAD ROOM GOODS
+    // LOAD GOODS
     let goods = []
-    const response = await axios.get('/api/goods')
+    const response = await axios.get('/api/goods?search=<%= query.search %>')
 
     goods = response.data.data
     const tableBody = document.querySelector('#table-goods tbody')

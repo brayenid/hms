@@ -50,7 +50,7 @@ class GoodsSalesService {
     try {
       const query = {
         text: `
-        SELECT goods_sales.*, goods_sales.quantity * goods.price AS "totalSales"
+        SELECT goods.name, goods.price, goods_sales.quantity, goods_sales.quantity * goods.price AS "total"
         FROM goods_sales
         JOIN goods
         ON goods_sales.goods = goods.id

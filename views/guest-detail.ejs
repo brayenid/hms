@@ -1,0 +1,130 @@
+<section class="dark:bg-gray-900 flex flex-col gap-4">
+  <div class="content_container">
+    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Detail Tamu</h2>
+    <form id="form-guest" class="main_form">
+      <div class="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <div class="sm:col-span-1">
+          <label for="guest-identity-type">Tipe Identitas</label>
+          <select id="guest-identity-type" required>
+            <option <%= guestDetail.idType === 'KTP' ? 'selected' : '' %> value="KTP">KTP</option>
+            <option <%= guestDetail.idType === 'SIM' ? 'selected' : '' %> value="SIM">SIM</option>
+            <option <%= guestDetail.idType === 'Kartu Pelajar' ? 'selected' : '' %> value="Kartu Pelajar">Kartu Pelajar</option>
+          </select>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-identity-number">Nomor Identitas</label>
+          <input type="text" id="guest-identity-number" placeholder="Masukan nomor identitas" required="" value="<%= guestDetail.idNumber %>"/>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-name">Nama Tamu</label>
+          <input type="text" id="guest-name" placeholder="Masukan nama tamu" required="" value="<%= guestDetail.name %>" />
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-gender">Gender</label>
+          <select id="guest-gender" required>
+            <option <%= guestDetail.gender === 'male' ? 'selected' : '' %> value="male" >Laki-laki</option>
+            <option <%= guestDetail.gender === 'female' ? 'selected' : '' %> value="female">Perempuan</option>
+          </select>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-address">Alamat</label>
+          <input type="text" id="guest-address" placeholder="Masukan alamat tamu" required="" value="<%= guestDetail.address %>"/>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-city">Kota Asal</label>
+          <input type="text" id="guest-city" placeholder="Masukan kota asal tamu" required="" value="<%= guestDetail.city %>"/>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="guest-nationality">Kebangsaan</label>
+          <select id="guest-nationality">
+            <% nationalities.forEach(nationality => { %> <% if (nationality === guestDetail.nationality) { %>
+            <option value="<%= nationality %>" selected><%= nationality %></option>
+            <% } else { %>
+            <option value="<%= nationality %>"><%= nationality %></option>
+            <% }%> <% }) %>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Tambah</button>
+      <button type="button" class="red" onClick="deleteGuest()">Hapus</button>
+    </form>
+  </div>
+</section>
+<script>
+  const deleteGuest = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin menghapus tamu ini?',
+      text: 'Tindakan penghapusan ini tidak dapat dikembalikan',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Hapus'
+    })
+    if (isConfirmed) {
+      await axios.delete('/api/guests/<%= guestDetail.id %>')
+      await Swal.fire({
+        title: 'Berhasil!',
+        text: 'Anda berhasil menghapus tamu',
+        icon: 'success',
+        confirmButtonText: 'Oke!'
+      })
+      location.replace('/guest')
+    }
+  }
+  document.addEventListener('DOMContentLoaded', async () => {
+    const addSeparator = (number) => {
+      const numString = number.toString()
+      const parts = numString.split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      const formattedNumber = parts.join('.')
+
+      return formattedNumber
+    }
+    // FORM STUFF
+    const formGuestEl = document.querySelector('#form-guest')
+    formGuestEl.addEventListener('submit', async (e) => {
+      e.preventDefault()
+
+      const idType = document.querySelector('#guest-identity-type').value
+      const idNumber = document.querySelector('#guest-identity-number').value
+      const name = document.querySelector('#guest-name').value
+      const gender = document.querySelector('#guest-gender').value
+      const address = document.querySelector('#guest-address').value
+      const city = document.querySelector('#guest-city').value
+      const nationality = document.querySelector('#guest-nationality').value
+
+      const payload = { idType, idNumber, name, gender, address, city, nationality }
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Yakin menambahkan tamu baru?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Tambahkan'
+      })
+
+      if (isConfirmed) {
+        try {
+          await axios.put('/api/guests/<%= guestDetail.id %>', payload)
+          await Swal.fire({
+            title: 'Berhasil!',
+            text: 'Anda berhasil menambahkan tamu baru',
+            icon: 'success',
+            confirmButtonText: 'Oke!'
+          })
+          location.reload()
+        } catch (error) {
+          const errMessage = error.response.data.message
+          await Swal.fire({
+            title: 'Error!',
+            text: errMessage,
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+      }
+    })
+  })
+</script>

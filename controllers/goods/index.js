@@ -70,8 +70,9 @@ class GoodsController {
   }
 
   async getGoodsList(req, res) {
+    const { limit, search } = req.query
     try {
-      const goodsList = await this.service.getGoods()
+      const goodsList = await this.service.getGoods(search, limit)
 
       return res.status(200).json({
         status: 'success',

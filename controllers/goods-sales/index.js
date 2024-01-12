@@ -11,22 +11,29 @@ class GoodSalesController {
   }
 
   async addGoodsSales(req, res) {
-    const { booking, goods, quantity } = req.body
+    const { sales } = req.body
     const { id: admin } = req.session.user
 
     try {
-      const goodsDetail = await this.goodsService.getGoodsById(goods)
-      if (goodsDetail.stock < 1) {
-        throw new Error('Stok barang habis')
+      if (!sales.length) {
+        throw new Error('Tidak ada barang yang ingin dibeli')
       }
-      await this.service.addGoodsSales({ booking, goods, quantity, admin })
-      await this.goodsService.goodsOperation({ goods, quantity }, 'min')
-
+      sales.forEach(async (sale) => {
+        const payload = {
+          booking: sale.booking,
+          goods: sale.goods,
+          quantity: sale.quantity,
+          admin
+        }
+        await this.service.addGoodsSales(payload)
+        await this.goodsService.goodsOperation({ goods: sale.goods, quantity: sale.quantity }, 'min')
+      })
       return res.status(201).json({
         status: 'success',
         message: 'Barang berhasil dibeli'
       })
     } catch (error) {
+      console.log(error)
       return res.status(400).json({
         status: 'fail',
         message: error.message

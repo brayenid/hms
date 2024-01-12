@@ -23,6 +23,34 @@ class GuestService {
     }
   }
 
+  async updateGuest(payload) {
+    const { id, idType, idNumber, name, gender, address, city, nationality, admin } = payload
+    const currentTime = new Date()
+
+    try {
+      const query = {
+        text: `
+          UPDATE guests
+          SET 
+            identity_type = $1,
+            identity_number = $2,
+            name = $3,
+            gender = $4,
+            address = $5,
+            city = $6,
+            nationality = $7,
+            updated_by = $8,
+            updated_at = $9
+          WHERE id = $10`,
+        values: [idType, idNumber, name, gender, address, city, nationality, admin, currentTime, id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Update guest: ${error.message}`)
+    }
+  }
+
   async getGuests(search = '', length, limit = 20) {
     let query
     if (length === 'full') {
@@ -70,7 +98,19 @@ class GuestService {
   async getGuestById(id) {
     const query = {
       text: `
-      SELECT *
+      SELECT
+      id,
+      identity_type AS "idType",
+      identity_number AS "idNumber",
+      name,
+      gender,
+      address,
+      city,
+      nationality,
+      created_at AS "createdAt",
+      updated_at AS "updatedAt",
+      created_by AS "createdBy",
+      updated_by AS "updatedBy"
       FROM guests
       WHERE id = $1
       LIMIT 1`,

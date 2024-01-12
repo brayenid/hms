@@ -297,10 +297,84 @@ class BookingController {
     }
   }
 
+  async checkOutBooking(req, res) {
+    const { fines, paid } = req.body
+    const { bookId } = req.params
+    const { id: admin } = req.session.user
+
+    const payload = {
+      fines,
+      paid,
+      admin,
+      id: bookId
+    }
+
+    try {
+      const roomId = await this.service.checkOutBooking(payload)
+      await this.roomService.patchRoomCleaniness(roomId, 'dirty')
+      await this.logService.addLog(`Checkout baru : ${bookId}`, admin)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Tamu berhasil check-out'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async patchCheckOutRoom(req, res) {
+    const { room, totalRoom, oldRoom } = req.body
+    const { bookId } = req.params
+    const { id: adminId } = req.session.user
+
+    try {
+      await this.roomService.checkRoomAvailability(room)
+      await this.roomService.checkRoomCleanliness(room, true)
+      await this.service.patchCheckOutRoom({ room, totalRoom, id: bookId })
+
+      const oldRoomNumber = (await this.roomService.getRoomById(oldRoom)).number
+      const newRoomNumber = (await this.roomService.getRoomById(room)).number
+
+      await this.logService.addLog(`Perubahan kamar pada booking : ${oldRoomNumber} > ${newRoomNumber}`, adminId)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Perubahan kamar berhasil'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
   async bookingStatistic(req, res) {
     try {
       const { limit } = req.query
       const response = await this.service.bookingStatistic(limit)
+
+      return res.status(200).json({
+        status: 'success',
+        data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async getActiveBookings(req, res) {
+    const { search, limit } = req.query
+
+    try {
+      const response = await this.service.getActiveBookings(search, limit)
 
       return res.status(200).json({
         status: 'success',

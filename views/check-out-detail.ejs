@@ -20,9 +20,14 @@
   <div class="content_container flex flex-col lg:flex-row gap-4">
     <form id="form-checkin" class="main_form flex-[2]">
       <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
-        <div class="lg:col-span-2">
-          <label for="room-number">Nomor Kamar </label>
-          <input id="room-number" disabled value="<%= detail.room %>" class="input-disable" />
+        <div class="lg:col-span-2 relative">
+          <label for="room-list">ID Kamar</label>
+          <input type="text" id="room-list" placeholder="Masukan kamar" required="" value="<%= detail.room %>" />
+          <div
+            class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 border border-gray-300 hide cursor-pointer"
+            id="rooms-list-suggestion">
+            <ul></ul>
+          </div>
         </div>
         <div class="lg:col-span-2">
           <label for="room-booker">Pemesan</label>
@@ -84,13 +89,43 @@
           <label for="room-decor">Dekorasi</label>
           <input type="text" id="room-decor" value="0" disabled class="input-disable" />
         </div>
-        <div class="lg:col-span-4">
-          <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
-        </div>
+        <div class="lg:col-span-4 border-b border-gray-200 dark:border-gray-700 pb-4"></div>
         <!-- FINES -->
-        <div class="lg:col-span-4 fines-input-container">
-          <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Denda-denda :</h2>
-          <div class="grid gap-4 sm:grid-cols-3 sm:gap-6 fines-container"></div>
+        <div class="lg:col-span-4 fines-input-container border-b border-gray-200 dark:border-gray-700 pb-4">
+          <div id="accordion-fines" data-accordion="collapse" data-active-classes="text-gray-900 dark:text-white">
+            <h2 id="accordion-fines-heading">
+              <button
+                type="button"
+                class="flex items-center justify-between w-full font-medium rtl:text-right text-gray-900 dark:text-white gap-3"
+                data-accordion-target="#accordion-fines-body"
+                aria-expanded="false"
+                aria-controls="accordion-fines-body">
+                <span class="my-2 text-xl font-bold text-gray-900 dark:text-white flex items-center gap-3"
+                  >Denda-denda :
+                  <span class="text-xs p-1 font-normal rounded bg-indigo-400 dark:bg-gray-700 text-white"
+                    >Klik untuk buka</span
+                  ></span
+                >
+                <svg
+                  data-accordion-icon
+                  class="w-3 h-3 rotate-180 shrink-0"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 10 6">
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5 5 1 1 5" />
+                </svg>
+              </button>
+            </h2>
+            <div id="accordion-fines-body" class="hidden border-0" aria-labelledby="accordion-fines-heading">
+              <div class="grid gap-4 sm:grid-cols-3 mt-4 sm:gap-6 fines-container"></div>
+            </div>
+          </div>
         </div>
         <!-- TOTAL -->
         <div
@@ -113,17 +148,11 @@
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-total" class="flex-[1]">Harga</label>
-          <input type="text" id="room-total" required="" class="flex-[6] input-disable" value="0" disabled />
+          <input type="text" id="room-total" required="" class="flex-[3] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-paid" class="flex-[1]">Sudah Terbayar</label>
-          <input
-            type="text"
-            id="room-paid"
-            required=""
-            class="flex-[6] !bg-gray-50 !border-blue-600 !text-blue-600 dark:!text-white dark:!bg-gray-700"
-            value="0"
-            disabled />
+          <input type="text" id="room-paid" required="" class="flex-[3] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-fines" class="flex-[1]">Denda</label>
@@ -131,7 +160,30 @@
             type="text"
             id="room-fines"
             required=""
-            class="flex-[6] !bg-gray-50 !border-blue-600 !text-blue-600 dark:!text-white dark:!bg-gray-700"
+            class="flex-[3] !bg-gray-50 !border-red-600 !text-red-600 dark:!text-white dark:!bg-gray-700"
+            value="0"
+            disabled />
+        </div>
+        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+          <label for="room-sales" class="flex-[1]">Pembelian Tambahan</label>
+          <input
+            type="text"
+            id="room-sales"
+            required=""
+            class="flex-[3] !bg-gray-50 !border-fuchsia-600 !text-fuchsia-600 dark:!text-white dark:!bg-gray-700"
+            value="0"
+            disabled />
+        </div>
+        <div class="lg:col-span-4">
+          <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
+        </div>
+        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+          <label for="room-co-total" class="flex-[1]">Total Pembayaran Tambahan</label>
+          <input
+            type="text"
+            id="room-co-total"
+            required=""
+            class="flex-[3] !bg-gray-50 !border-green-600 !text-green-600 dark:!text-white dark:!bg-gray-700"
             value="0"
             disabled />
         </div>
@@ -140,13 +192,19 @@
         </div>
       </div>
       <button type="submit">Check-Out</button>
+      <button type="button" class="cyan" onClick="updateRoom()">Ubah Ruangan</button>
     </form>
-    <div class="flex-1">
+    <div class="flex-1 flex flex-col gap-4">
       <div
         id="form-info-acc"
-        class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-500 dark:text-gray-200 sticky self-start top-24 w-full">
+        class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-500 dark:text-gray-200">
         <h2 class="mb-3">Keterangan pemesanan :</h2>
         <table class="w-full text-sm">
+          <tr class="border-b border-gray-300 h-2">
+            <td class="py-2 w-40">Nomor Kamar</td>
+            <td class="py-2 px-4">:</td>
+            <td class="py-2"><span class="room-number"></span></td>
+          </tr>
           <tr class="border-b border-gray-300 h-2">
             <td class="py-2 w-40">Jumlah Malam</td>
             <td class="py-2 px-4">:</td>
@@ -177,6 +235,55 @@
         </table>
         <p class="text-right text-xs mt-4 text-gray-500">Dibuat pada : <%= detail.createdAt %></p>
       </div>
+      <div>
+        <div
+          id="acc-sales"
+          data-accordion="collapse"
+          data-active-classes="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-white">
+          <h2 id="acc-sales-heading">
+            <button
+              type="button"
+              class="bg-blue-50 dark:bg-gray-900 flex items-center justify-between w-full p-4 rtl:text-right text-gray-500 border border-gray-200 rounded-t-xl dark:border-gray-700 dark:text-gray-400 hover:bg-blue-100 dark:hover:bg-gray-800 gap-3"
+              data-accordion-target="#acc-sales-body"
+              aria-expanded="false"
+              aria-controls="acc-sales-body">
+              <span>Daftar Pembelian Tambahan</span>
+              <svg
+                data-accordion-icon
+                class="w-3 h-3 rotate-180 shrink-0"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 10 6">
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5 5 1 1 5" />
+              </svg>
+            </button>
+          </h2>
+          <div id="acc-sales-body" class="hidden" aria-labelledby="acc-sales-heading">
+            <div class="table_container rounded-b-lg">
+              <table id="table-goods" class="table_fb">
+                <thead class="table_fb__head">
+                  <tr>
+                    <th scope="col">Nama Barang</th>
+                    <th scope="col">Harga (Rp)</th>
+                    <th scope="col">Kuantitas</th>
+                  </tr>
+                </thead>
+                <tbody class="table_fb__body">
+                  <tr>
+                    <td class="px-6 py-4" colspan="4">Tidak ada barang yang dibeli</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -190,8 +297,10 @@
 
     return nightDifference
   }
-  // INIT FINES VALUE
+  // INIT VALUE
   let finesTotal = 0
+  let salesTotal = 0
+  let totalCheckOutPrice = 0
 
   // CONSTANT VALUE
   const bookingId = '<%= params %>'
@@ -215,6 +324,15 @@
   let extraBreakfast = initAddBreakfast * initBreakfastQty
   let extraDecor = initDecor
 
+  // ROOM VALUE (ROOM CHANGING MITIGATION)
+  const currentRoomId = '<%= detail.room %>'
+  let roomId = '<%= detail.room %>'
+  let roomNumber = '<%= detail.roomNumber %>'
+  let roomCat = '<%= detail.roomCat %>'
+  let roomSmoking = '<%= detail.smoking %>'
+  let roomBedType = '<%= detail.bed %>'
+  let roomCatDetail = ''
+
   // TOTAL AND AMOUNT OF PAY
   let totalRoom = Number('<%= detail.totalRoom %>')
   let totalExtra = Number('<%= detail.totalExtra %>')
@@ -226,6 +344,10 @@
     document.dispatchEvent(new Event('update-info'))
   }
 
+  const triggerFinesEvent = () => {
+    document.dispatchEvent(new Event('update-fines'))
+  }
+
   const roomPaidEl = document.querySelector('#room-paid')
   const roomPayEl = document.querySelector('#room-pay')
   const roomPersonEl = document.querySelector('#room-person')
@@ -234,7 +356,9 @@
   const roomDecorEl = document.querySelector('#room-decor')
   const roomTotalEl = document.querySelector('#room-total')
   const roomDepositEl = document.querySelector('#room-deposit')
+  const roomCOTotal = document.querySelector('#room-co-total')
 
+  // CURRENCY STUFF
   const addCurrency = (number, currency) => {
     const processed = number
       .split('.')
@@ -262,7 +386,101 @@
     return value.replace(/[^0-9.]/g, '')
   }
 
+  // ROOM SUGGESTION STUFF
+  const roomListInputEl = document.querySelector('#room-list')
+  const roomSuggestion = document.querySelector('#rooms-list-suggestion')
+
+  const addHideClass = (el) => {
+    const element = document.querySelector(el)
+    element.classList.add('hide')
+  }
+  const removeHideClass = (el) => {
+    const element = document.querySelector(el)
+    element.classList.remove('hide')
+  }
+
+  const clickToFillRoomElValue = async (value) => {
+    const roomListInput = document.querySelector('#room-list')
+    const getRoomDetail = (await axios.get(`/api/rooms/${value}`)).data.data
+    const getRoomCatDetail = (await axios.get(`/api/rooms/category/${getRoomDetail.category}`)).data.data
+
+    totalRoom = getRoomCatDetail.price * nightCount
+    totalPrice = totalRoom + totalExtra
+    roomId = value
+
+    roomNumber = getRoomDetail.number
+    roomCat = getRoomCatDetail.category
+    roomSmoking = getRoomDetail.smoking
+    roomBedType = getRoomDetail.bed
+    roomCatDetail = getRoomCatDetail.detail
+
+    roomListInput.value = value
+
+    addHideClass('#rooms-list-suggestion')
+    roomTotalEl.value = addSeparator(totalPrice)
+
+    triggerUpdateEvent()
+  }
+
+  const checkIsRoomAvailable = (arr) => {
+    if (!arr.length) {
+      addHideClass('#rooms-list-suggestion')
+    } else {
+      removeHideClass('#rooms-list-suggestion')
+    }
+  }
+
+  const roomBySearch = async () => {
+    const roomInputValue = document.querySelector('#room-list').value
+    const roomSuggestion = document.querySelector('#rooms-list-suggestion ul')
+    const response = (
+      await axios.get(
+        `/api/bookings/date?start=<%= detail.startDate %>&end=<%= detail.endDate %>&search=${roomInputValue}`
+      )
+    ).data.data
+    checkIsRoomAvailable(response)
+    roomSuggestion.innerHTML = ''
+    response.forEach((data) => {
+      roomSuggestion.innerHTML += `
+      <li onClick="clickToFillRoomElValue('${data.id}')" class="suggestions_list">${data.number} - ${data.category}</li>
+        `
+    })
+  }
+
+  roomListInputEl.addEventListener('input', (e) => {
+    roomBySearch()
+  })
+
+  // CLOSE ROOM LIST OUTSIDE CLICK
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#rooms-list-suggestion') && !e.target.closest('#room-list')) {
+      addHideClass('#rooms-list-suggestion')
+    }
+  })
+
   document.addEventListener('DOMContentLoaded', async () => {
+    // SALES STUFF
+    const salesTableBody = document.querySelector('.table_fb__body')
+    const totalSalesInputEl = document.querySelector('#room-sales')
+    const bookingSales = (await axios.get(`/api/sales/${bookingId}`)).data.data
+    const roomNumberEl = document.querySelector('.room-number')
+
+    roomNumberEl.innerHTML = roomNumber
+
+    if (bookingSales.length) {
+      salesTableBody.innerHTML = ''
+      bookingSales.forEach((sale) => {
+        salesTotal += sale.total
+        salesTableBody.innerHTML += `
+        <tr>
+          <td class="px-6 py-4">${sale.name}</td>
+          <td class="px-6 py-4">${addSeparator(sale.price)}</td>
+          <td class="px-6 py-4">${sale.quantity}</td>
+        </tr>
+      `
+      })
+      totalSalesInputEl.value = addSeparator(salesTotal)
+    }
     // FINES STUFF
     const fines = (await axios.get('/api/fines')).data.data
     const finesContainerEl = document.querySelector('.fines-container')
@@ -276,7 +494,7 @@
       finesContainerEl.innerHTML += `
       <div class="checkbox_container">
         <input id="${fine.id}" type="checkbox" value="${fine.price}"/>
-        <label for="${fine.id}">${fine.fine}</label>
+        <label for="${fine.id}">${fine.fine} (${addSeparator(fine.price)})</label>
       </div>
       `
     })
@@ -287,10 +505,10 @@
         const value = Number(e.target.value)
         if (checkbox.checked) {
           finesTotal += value
-          triggerUpdateEvent()
+          triggerFinesEvent()
         } else {
           finesTotal -= value
-          triggerUpdateEvent()
+          triggerFinesEvent()
         }
       })
     })
@@ -327,35 +545,80 @@
     roomBedEl.innerHTML = bed
     roomDetailEl.innerHTML = detail
     roomNightEl.innerHTML = nightCount
+
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
   })
 
-  document.addEventListener('update-info', () => {
+  document.addEventListener('update-fines', () => {
     // FINES
     const finesTotalEl = document.querySelector('#room-fines')
     finesTotalEl.value = addSeparator(finesTotal)
+
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
   })
+
+  document.addEventListener('update-info', () => {
+    // CO TOTAL
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+
+    const roomNumberEl = document.querySelector('.room-number')
+    const roomCatEl = document.querySelector('.room-type')
+    const roomSmokingEl = document.querySelector('.room-smoking')
+    const roomBedTypeEl = document.querySelector('.room-bed')
+    const roomCatDetailEl = document.querySelector('.room-detail')
+
+    roomNumberEl.innerHTML = roomNumber
+    roomCatEl.innerHTML = roomCat
+    roomSmokingEl.innerHTML = roomSmoking ? 'Smoking' : 'Non-Smoking'
+    roomBedTypeEl.innerHTML = roomBedType
+    roomCatDetailEl.innerHTML = roomCatDetail
+
+    roomTotalEl.value = addSeparator(totalPrice)
+  })
+
+  // UPDATE ROOM
+  const updateRoom = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin mengubah kamar untuk booking ini?',
+      text: 'Pastikan keputusan ini atas pertimbangan yang tepat',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Ubah'
+    })
+
+    if (isConfirmed) {
+      try {
+        await axios.patch(`/api/bookings/checkout/room/${bookingId}`, {
+          room: roomId,
+          totalRoom,
+          oldRoom: currentRoomId
+        })
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Anda berhasil mengubah kamar booking',
+          icon: 'success',
+          confirmButtonText: 'Oke!'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response.data.message
+        await Swal.fire({
+          title: 'Error!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    }
+  }
 
   // SUBMIT STUFF
   const formSubmit = document.querySelector('#form-checkin')
 
   formSubmit.addEventListener('submit', async (e) => {
     e.preventDefault()
-
-    const guest = document.querySelector('#room-guest').value
-    const deposit = Number(removeCurrency(document.querySelector('#room-deposit').value))
-    const id = '<%= params %>'
-
-    const payload = {
-      id,
-      guest,
-      deposit,
-      person: initPersonQty,
-      bed: initBedQty,
-      breakfast: initBreakfastQty,
-      decor: extraDecor,
-      totalExtra,
-      paid: totalPrice
-    }
 
     const { isConfirmed } = await Swal.fire({
       title: 'Yakin mengubah status booking menjadi check-out?',
@@ -368,10 +631,10 @@
 
     if (isConfirmed) {
       try {
-        await axios.patch(`/api/bookings/checkout/${bookingId}`, payload)
+        await axios.patch(`/api/bookings/checkout/${bookingId}`, { fines: finesTotal, paid: totalPrice })
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Anda berhasil menambahkan check-in baru. Data akan tersedia pada halaman check-out',
+          text: 'Anda berhasil menambahkan check-out baru',
           icon: 'success',
           confirmButtonText: 'Oke!'
         })

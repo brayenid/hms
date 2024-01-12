@@ -17,13 +17,21 @@
       </h3>
     </div>
   </div>
-
   <div class="content_container flex flex-col lg:flex-row gap-4">
     <form id="form-checkin" class="main_form flex-[2]">
       <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
         <div class="lg:col-span-2">
-          <label for="room-number">Nomor Kamar </label>
-          <input id="room-number" disabled value="<%= detail.room %>" class="input-disable" />
+          <div class="lg:col-span-2">
+            <label for="room-list">ID Kamar</label>
+            <input
+              type="text"
+              id="room-list"
+              placeholder="Masukan kamar"
+              required=""
+              value="<%= detail.room %>"
+              disabled
+              class="input-disable" />
+          </div>
         </div>
         <div class="lg:col-span-2">
           <label for="room-booker">Pemesan</label>
@@ -140,6 +148,11 @@
         <h2 class="mb-3">Keterangan pemesanan :</h2>
         <table class="w-full text-sm">
           <tr class="border-b border-gray-300 h-2">
+            <td class="py-2 w-40">Nomor Kamar</td>
+            <td class="py-2 px-4">:</td>
+            <td class="py-2"><span class="room-number"></span></td>
+          </tr>
+          <tr class="border-b border-gray-300 h-2">
             <td class="py-2 w-40">Jumlah Malam</td>
             <td class="py-2 px-4">:</td>
             <td class="py-2"><span class="room-night"></span></td>
@@ -227,6 +240,7 @@
   const roomDecorEl = document.querySelector('#room-decor')
   const roomTotalEl = document.querySelector('#room-total')
   const roomDepositEl = document.querySelector('#room-deposit')
+  const roomListEl = document.querySelector('#room-list')
 
   // OPTION STUFF
   roomPersonEl.innerHTML = `
@@ -342,7 +356,8 @@
     // SET ROOM INFO
     const response = (await axios.get(`/api/bookings/detail/${bookingId}`)).data.data
 
-    const roomTypEl = document.querySelector('.room-type')
+    const roomNumberEl = document.querySelector('.room-number')
+    const roomTypeEl = document.querySelector('.room-type')
     const roomSmokingEl = document.querySelector('.room-smoking')
     const roomBedEl = document.querySelector('.room-bed')
     const roomDetailEl = document.querySelector('.room-detail')
@@ -351,7 +366,8 @@
 
     const { category, detail } = (await axios.get(`/api/rooms/category/${categoryId}`)).data.data
 
-    roomTypEl.innerHTML = category
+    roomNumberEl.innerHTML = '<%= detail.roomNumber %>'
+    roomTypeEl.innerHTML = category
     roomSmokingEl.innerHTML = smoking ? 'Smoking' : 'Non-Smoking'
     roomBedEl.innerHTML = bed
     roomDetailEl.innerHTML = detail
@@ -376,26 +392,28 @@
   // GUEST STUFF
   const guestInputEl = document.querySelector('#room-guest')
   const guestListEl = document.querySelector('#guests-list')
-  const addHideClass = () => {
-    guestListEl.classList.add('hide')
+
+  const addHideClass = (el) => {
+    const element = document.querySelector(el)
+    element.classList.add('hide')
   }
-  const removeHideClass = () => {
-    guestListEl.classList.remove('hide')
+  const removeHideClass = (el) => {
+    const element = document.querySelector(el)
+    element.classList.remove('hide')
   }
 
   const clickToFillGuestElValue = (value) => {
     const guestInputValue = document.querySelector('#room-guest')
 
     guestInputValue.value = value
-
-    addHideClass()
+    addHideClass('#guests-list')
   }
 
   const checkIsGuestAvailable = (arr) => {
     if (!arr.length) {
-      addHideClass()
+      addHideClass('#guests-list')
     } else {
-      removeHideClass()
+      removeHideClass('#guests-list')
     }
   }
 
@@ -421,7 +439,7 @@
   // CLOSE GUEST LIST OUTSIDE CLICK
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#guests-list') && !e.target.closest('#room-guest')) {
-      addHideClass()
+      addHideClass('#guests-list')
     }
   })
 

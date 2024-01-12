@@ -285,6 +285,32 @@ class BookingService {
     }
   }
 
+  async getActiveBookings(search = '', limit = 15) {
+    try {
+      const query = {
+        text: `
+        SELECT 
+        bookings.id, 
+        rooms.number, 
+        bookings.start_date AS "startDate",
+        bookings.end_date AS "endDate"
+        FROM bookings
+        JOIN rooms
+        ON bookings.room = rooms.id
+        WHERE bookings.checked_in = true AND bookings.checked_out = false AND CAST(rooms.number AS TEXT) ILIKE $1
+        LIMIT $2
+        `,
+        values: [`%${search}%`, limit]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get active booking : ${error.message}`)
+    }
+  }
+
   async checkInBooking(payload) {
     const { bed, breakfast, person, decor, deposit, guest, totalExtra, admin, paid, id } = payload
     const currentTime = new Date()
@@ -313,6 +339,49 @@ class BookingService {
       await this._pool.query(query)
     } catch (error) {
       throw new Error(`Check in booking : ${error.message}`)
+    }
+  }
+
+  async checkOutBooking(payload) {
+    const { fines, admin, paid, id } = payload
+    const currentTime = new Date()
+
+    try {
+      const query = {
+        text: `
+        UPDATE bookings 
+        SET 
+        total_fines = $1,
+        paid = $2,
+        checked_out = true,
+        updated_at = $3,
+        updated_by = $4
+        WHERE id = $5
+        RETURNING room
+        `,
+        values: [fines, paid, currentTime, admin, id]
+      }
+
+      const { rows } = await this._pool.query(query)
+      return rows[0].room
+    } catch (error) {
+      throw new Error(`Check out booking : ${error.message}`)
+    }
+  }
+
+  async patchCheckOutRoom(payload) {
+    const { room, totalRoom, id } = payload
+    try {
+      const query = {
+        text: `
+        UPDATE bookings SET room = $1, total_room = $2 WHERE id = $3
+        `,
+        values: [room, totalRoom, id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Put check out room : ${error.message}`)
     }
   }
 
