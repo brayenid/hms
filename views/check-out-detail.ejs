@@ -70,24 +70,19 @@
         </div>
         <div class="lg:col-span-1">
           <label for="room-person">Orang (<span class="add-person-init"></span>)</label>
-          <input id="room-person" type="text" class="input-disable" disabled value="<%= detail.extraPerson %>" />
+          <select id="room-person"></select>
         </div>
         <div class="lg:col-span-1">
           <label for="room-bed">Bed (<span class="add-bed-init"></span>)</label>
-          <input id="room-bed" type="text" class="input-disable" disabled value="<%= detail.extraBed %>" />
+          <select id="room-bed"></select>
         </div>
         <div class="lg:col-span-1">
           <label for="room-breakfast">Sarapan (<span class="add-breakfast-init"></span>)</label>
-          <input
-            id="room-breakfast"
-            type="text"
-            class="input-disable"
-            disabled
-            value="<%= detail.extraBreakfast === 0 ? 'Tidak' : 'Ya' %>" />
+          <select id="room-breakfast"></select>
         </div>
         <div class="lg:col-span-1">
           <label for="room-decor">Dekorasi</label>
-          <input type="text" id="room-decor" value="0" disabled class="input-disable" />
+          <input type="text" id="room-decor" value="<%= addSeparator(detail.extraDecor) %>" />
         </div>
         <div class="lg:col-span-4 border-b border-gray-200 dark:border-gray-700 pb-4"></div>
         <!-- FINES -->
@@ -192,7 +187,7 @@
         </div>
       </div>
       <button type="submit">Check-Out</button>
-      <button type="button" class="cyan" onClick="updateRoom()">Ubah Kamar</button>
+      <button type="button" class="cyan" onClick="updateRoom()">Simpan Perubahan</button>
     </form>
     <div class="flex-1 flex flex-col gap-4">
       <div
@@ -211,12 +206,12 @@
             <td class="py-2"><span class="room-night"></span></td>
           </tr>
           <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Tipe Kamar</td>
+            <td class="py-2 w-40">Kategori Kamar</td>
             <td class="py-2 px-4">:</td>
             <td class="py-2"><span class="room-type"></span></td>
           </tr>
           <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Tipe Smoking</td>
+            <td class="py-2 w-40">Tipe Kamar</td>
             <td class="py-2 px-4">:</td>
             <td class="py-2"><span class="room-smoking"></span></td>
           </tr>
@@ -332,7 +327,79 @@
   let roomCat = '<%= detail.roomCat %>'
   let roomSmoking = '<%= detail.smoking %>'
   let roomBedType = '<%= detail.bed %>'
-  let roomCatDetail = ''
+  let roomCatDetail = '<%= detail.roomDetail %>'
+
+  // EXTRA STUFF
+  const roomBedEl = document.querySelector('#room-bed')
+  const roomPersonEl = document.querySelector('#room-person')
+  const roomBreakfastEl = document.querySelector('#room-breakfast')
+  const roomDecorEl = document.querySelector('#room-decor')
+  const roomDepositEl = document.querySelector('#room-deposit')
+
+  // OPTION STUFF
+  roomPersonEl.innerHTML = `
+    <option value="0" ${initPersonQty === 0 ? 'selected' : ''}>0</option>
+    <option value="1" ${initPersonQty === 1 ? 'selected' : ''}>1</option>
+    <option value="2" ${initPersonQty === 2 ? 'selected' : ''}>2</option>
+    <option value="3" ${initPersonQty === 3 ? 'selected' : ''}>3</option>
+    <option value="4" ${initPersonQty === 4 ? 'selected' : ''}>4</option>
+    <option value="5" ${initPersonQty === 5 ? 'selected' : ''}>5</option>
+  `
+  roomPersonEl.addEventListener('change', (e) => {
+    const price = initAddPerson * Number(e.target.value)
+    extraPerson = price
+    initPersonQty = Number(e.target.value)
+
+    triggerUpdateEvent()
+  })
+
+  roomBedEl.addEventListener('change', (e) => {
+    const price = initAddBed * Number(e.target.value)
+    extraBed = price
+    initBedQty = Number(e.target.value)
+
+    triggerUpdateEvent()
+  })
+
+  roomBreakfastEl.addEventListener('change', (e) => {
+    const price = initAddBreakfast * Number(e.target.value)
+    extraBreakfast = price
+    initBreakfastQty = Number(e.target.value)
+
+    triggerUpdateEvent()
+  })
+
+  roomDecorEl.addEventListener('change', (e) => {
+    if (e.target.value === '') {
+      e.target.value = 0
+    }
+    extraDecor = Number(removeCurrency(e.target.value))
+    triggerUpdateEvent()
+  })
+
+  roomDepositEl.addEventListener('change', (e) => {
+    if (e.target.value === '') {
+      e.target.value = 0
+    }
+  })
+
+  roomDecorEl.addEventListener('input', (e) => {
+    e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
+    e.target.value = addCurrency(e.target.value)
+  })
+
+  roomBedEl.innerHTML = `
+    <option value="0" ${initBedQty === 0 ? 'selected' : ''}>0</option>
+    <option value="1" ${initBedQty === 1 ? 'selected' : ''}>1</option>
+    <option value="2" ${initBedQty === 2 ? 'selected' : ''}>2</option>
+    <option value="3" ${initBedQty === 3 ? 'selected' : ''}>3</option>
+    <option value="4" ${initBedQty === 4 ? 'selected' : ''}>4</option>
+    <option value="5" ${initBedQty === 5 ? 'selected' : ''}>5</option>
+  `
+  roomBreakfastEl.innerHTML = `
+    <option value="0" ${initBreakfastQty === 0 ? 'selected' : ''}>Tidak</option>
+    <option value="1" ${initBreakfastQty === 1 ? 'selected' : ''}>Ya</option>
+  `
 
   // TOTAL AND AMOUNT OF PAY
   let totalRoom = Number('<%= detail.totalRoom %>')
@@ -351,12 +418,7 @@
 
   const roomPaidEl = document.querySelector('#room-paid')
   const roomPayEl = document.querySelector('#room-pay')
-  const roomPersonEl = document.querySelector('#room-person')
-  const roomBedEl = document.querySelector('#room-bed')
-  const roomBreakfastEl = document.querySelector('#room-breakfast')
-  const roomDecorEl = document.querySelector('#room-decor')
   const roomTotalEl = document.querySelector('#room-total')
-  const roomDepositEl = document.querySelector('#room-deposit')
   const roomCOTotal = document.querySelector('#room-co-total')
 
   // CURRENCY STUFF
@@ -601,7 +663,6 @@
 
   document.addEventListener('update-info', () => {
     // CO TOTAL
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
 
     const roomNumberEl = document.querySelector('.room-number')
     const roomCatEl = document.querySelector('.room-type')
@@ -611,11 +672,16 @@
 
     roomNumberEl.innerHTML = roomNumber
     roomCatEl.innerHTML = roomCat
-    roomSmokingEl.innerHTML = roomSmoking ? 'Smoking' : 'Non-Smoking'
+    roomSmokingEl.innerHTML = JSON.parse(roomSmoking) ? 'Smoking' : 'Non-Smoking'
     roomBedTypeEl.innerHTML = roomBedType
     roomCatDetailEl.innerHTML = roomCatDetail
 
+    totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
+    totalPrice = totalExtra + totalRoom
+    pay = totalPrice - paid
+
     roomTotalEl.value = addSeparator(totalPrice)
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
   })
 
   // UPDATE ROOM
@@ -632,11 +698,18 @@
 
     if (isConfirmed) {
       try {
-        await axios.patch(`/api/bookings/checkout/room/${bookingId}`, {
+        const payload = {
           room: roomId,
           totalRoom,
-          oldRoom: currentRoomId
-        })
+          oldRoom: currentRoomId,
+          totalExtra,
+          extraPerson: initPersonQty,
+          extraBed: initBedQty,
+          extraBreakfast: initBreakfastQty,
+          extraDecor
+        }
+
+        await axios.patch(`/api/bookings/checkout/room/${bookingId}`, payload)
         await Swal.fire({
           title: 'Berhasil!',
           text: 'Anda berhasil mengubah kamar booking',
@@ -684,7 +757,7 @@
           icon: 'success',
           confirmButtonText: 'Oke!'
         })
-        location.replace('/checkout')
+        location.replace(`/transaction/${response}/print`)
       } catch (error) {
         const errMessage = error.response.data.message
         await Swal.fire({

@@ -20,6 +20,7 @@ const DepositController = require('../controllers/deposit')
 const FinesController = require('../controllers/fines')
 const GoodsController = require('../controllers/goods')
 const GoodSalesController = require('../controllers/goods-sales')
+const TransactionController = require('../controllers/transactions')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -34,6 +35,7 @@ const depositController = new DepositController()
 const finesController = new FinesController()
 const goodsController = new GoodsController()
 const goodsSalesController = new GoodSalesController()
+const transactionsController = new TransactionController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -125,6 +127,11 @@ router.get('/api/sales', authMiddlewareFD.validate, goodsSalesController.getGood
 router.get('/api/sales/:bookingId', authMiddlewareFD.validate, goodsSalesController.getGoodsSalesByBooking)
 router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesController.removeGoodsSales)
 
+// TRANSACTIONS
+router.get('/api/transactions', authMiddlewareSudo.validate, transactionsController.getTransactions)
+router.get('/api/transactions/:transactionId', authMiddlewareSudo.validate, transactionsController.getTransactionById)
+router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
+
 // VIEWS
 
 // MAIN
@@ -172,5 +179,11 @@ router.get('/goods/:id', authMiddlewareFDView.validate, dashboard.goodsDetail)
 
 // GOODS SALES (POS)
 router.get('/pos', authMiddlewareFDView.validate, dashboard.goodsSales)
+
+// TRANSACTIONS
+router.get('/transaction', authMiddlewareFDView.validate, dashboard.transactions)
+router.get('/transaction/:id', authMiddlewareFDView.validate, dashboard.transactionDetail)
+router.get('/transaction/:id/print/historic', authMiddlewareFDView.validate, dashboard.invoiceHistoric)
+router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.invoice)
 
 module.exports = router

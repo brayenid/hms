@@ -45,7 +45,7 @@
           </select>
         </div>
       </div>
-      <button type="submit">Tambah</button>
+      <button type="submit">Ubah</button>
       <button type="button" class="red" onClick="deleteGuest()">Hapus</button>
     </form>
   </div>
@@ -97,7 +97,7 @@
       const payload = { idType, idNumber, name, gender, address, city, nationality }
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin menambahkan tamu baru?',
+        title: 'Yakin memperbaharui data tamu?',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -110,7 +110,7 @@
           await axios.put('/api/guests/<%= guestDetail.id %>', payload)
           await Swal.fire({
             title: 'Berhasil!',
-            text: 'Anda berhasil menambahkan tamu baru',
+            text: 'Anda berhasil memperbaharui data tamu',
             icon: 'success',
             confirmButtonText: 'Oke!'
           })

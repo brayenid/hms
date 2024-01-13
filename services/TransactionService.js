@@ -7,17 +7,18 @@ class TransactionService {
   }
 
   async addTransaction(payload) {
-    const { bookingId, admin } = payload
+    const { bookingId, totalRoom, totalExtra, totalFines, totalSales, admin } = payload
     const latestInvoice = await this._getLatestInvoice()
     const invoiceNumber = invoiceNumberGenerator(latestInvoice)
 
     try {
       const query = {
         text: `
-        INSERT INTO settled_transactions (id, booking, created_by, updated_by)
-        VALUES ($1, $2, $3, $3)
+        INSERT INTO 
+        settled_transactions (id, booking, total_room, total_extra, total_fines, total_sales, created_by, updated_by)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
         `,
-        values: [invoiceNumber, bookingId, admin]
+        values: [invoiceNumber, bookingId, totalRoom, totalExtra, totalFines, totalSales, admin]
       }
 
       await this._pool.query(query)
@@ -27,7 +28,136 @@ class TransactionService {
     }
   }
 
-  // async get
+  async getTransactions(limit = 15, search = '', startDate, endDate) {
+    try {
+      const query = {
+        text: `
+        SELECT
+          t.id,
+          g.name,
+          b.booked_by AS "bookedBy",
+          b.start_date AS "startDate",
+          b.end_date AS "endDate",
+          t.created_at AS "settledDate"
+        FROM 
+          settled_transactions t
+        JOIN 
+          bookings b
+        ON 
+          t.booking = b.id
+        JOIN 
+          guests g
+        ON 
+          b.guest = g.id
+        WHERE
+          t.id ILIKE $1 OR g.name ILIKE $1
+        `,
+        values: [`%${search}%`, limit]
+      }
+
+      if (startDate && endDate) {
+        query.text += 'AND t.created_at >= $3 AND t.created_at <= $4'
+        query.values.push(startDate, endDate)
+      }
+
+      query.text += ' ORDER BY t.created_at DESC LIMIT $2'
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get transactions : ${error.message}`)
+    }
+  }
+
+  async getTransactionById(id) {
+    try {
+      const query = {
+        text: `
+        SELECT
+          t.id,
+          g.name,
+          g.address,
+          g.city,
+          b.id AS "bookingId",
+          b.booked_by AS "bookedBy",
+          b.start_date AS "startDate",
+          b.end_date AS "endDate",
+          t.total_fines AS "totalFines",
+          t.total_room AS "totalRoom",
+          t.total_extra AS "totalExtra",
+          t.total_sales AS "totalSales",
+          b.paid,
+          r.number,
+          r.bed,
+          r.smoking,
+          rc.category,
+          rc.price AS "roomPrice",
+          b.created_at AS "bookedAt",
+          t.created_at AS "settledDate",
+          a.name AS "adminName"
+        FROM 
+          settled_transactions t
+        JOIN 
+          bookings b
+        ON 
+          t.booking = b.id
+        JOIN 
+          guests g
+        ON 
+          b.guest = g.id
+        JOIN
+          rooms r
+        ON
+          b.room = r.id
+        JOIN
+          rooms_cat rc
+        ON
+          r.category = rc.id
+        JOIN
+          accounts a
+        ON
+          t.created_by = a.id
+        WHERE
+          t.id = $1
+        LIMIT 1
+        `,
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Get transaction by id : ${error.message}`)
+    }
+  }
+
+  async getTransactionsFreq(limit = 12) {
+    try {
+      const query = {
+        text: `
+        SELECT
+          TO_CHAR(created_at, 'mm') AS "month",
+          COUNT(*) AS "transaction_freq"
+        FROM
+          settled_transactions
+        GROUP BY
+          month
+        ORDER BY
+          month
+        LIMIT $1
+        `,
+        values: [limit]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get transaction freq : ${error.message}`)
+    }
+  }
 
   async _getLatestInvoice() {
     try {

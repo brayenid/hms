@@ -5,6 +5,9 @@ const BookingService = require('../../../services/BookService')
 const ExtraPriceService = require('../../../services/ExtraPriceService')
 const DepositService = require('../../../services/DepositService')
 const GuestService = require('../../../services/GuestService')
+const TransactionService = require('../../../services/TransactionService')
+const GoodsSalesService = require('../../../services/GoodsSalesService')
+const { addSeparator, calculateNights } = require('../../../globals/helper')
 
 const bookingService = new BookingService()
 const roomService = new RoomService()
@@ -12,16 +15,28 @@ const roomCatService = new RoomCatService()
 const extraPriceService = new ExtraPriceService()
 const depositService = new DepositService()
 const guestService = new GuestService()
+const transactionService = new TransactionService()
+const goodsSalesService = new GoodsSalesService()
+
+const moment = require('../../../public/scripts/moment.min.js')
 
 class Dashboard {
   async main(req, res) {
     const { role } = req.session.user
     const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
+    const upcomingCheckOut = await bookingService.getBookInfoByCheckOut(5)
+    const numberOfRooms = await roomService.getRoomFreqs()
+    const guestSleepIn = await bookingService.getGuestSleepIn()
+    const dirtyRooms = await roomService.getRoomsDirty()
 
     res.render('index.ejs', {
       title: 'Dashboard',
       role,
-      upcomingCheckIn
+      upcomingCheckIn,
+      upcomingCheckOut,
+      numberOfRooms,
+      guestSleepIn,
+      dirtyRooms
     })
   }
 
@@ -247,7 +262,7 @@ class Dashboard {
     try {
       const detail = await bookingService.getBookInfoById(id)
       const { number, bed, smoking, category: roomCat } = await roomService.getRoomById(detail.room)
-      const { category } = await roomCatService.getRoomById(roomCat)
+      const { category, detail: roomDetail } = await roomCatService.getRoomById(roomCat)
 
       detail.startDateReverse = setIDDatestyle(detail.startDate)
       detail.endDateReverse = setIDDatestyle(detail.endDate)
@@ -255,6 +270,7 @@ class Dashboard {
       detail.bed = bed
       detail.smoking = smoking
       detail.roomCat = category
+      detail.roomDetail = roomDetail
 
       if (detail.checkedOut) {
         throw new Error('Sudah check-out')
@@ -268,7 +284,8 @@ class Dashboard {
         bed: prices.bed,
         breakfast: prices.breakfast,
         deposit: initialDeposit,
-        role
+        role,
+        addSeparator
       })
     } catch (error) {
       res.redirect('/checkout')
@@ -333,6 +350,113 @@ class Dashboard {
       title: 'Tambah Data Pembelian Barang',
       role
     })
+  }
+
+  transactions(req, res) {
+    const { role } = req.session.user
+
+    res.render('transactions.ejs', {
+      title: 'Daftar Transaksi Hotel',
+      query: req.query,
+      role
+    })
+  }
+
+  async transactionDetail(req, res) {
+    const { role } = req.session.user
+    const { id } = req.params
+
+    try {
+      const resTransaction = await transactionService.getTransactionById(id)
+      const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      let salesTotal = 0
+      if (resSales.length) {
+        salesTotal = resSales.reduce((a, b) => {
+          return a + b.price * b.quantity
+        }, 0)
+      }
+
+      const sales = {
+        total: salesTotal,
+        data: resSales
+      }
+
+      await res.render('transactions-detail.ejs', {
+        title: 'Detail Transaksi',
+        role,
+        transaction: resTransaction,
+        sales,
+        addSeparator,
+        calculateNights
+      })
+    } catch (error) {
+      res.redirect('/transaction')
+    }
+  }
+
+  async invoice(req, res) {
+    const { role } = req.session.user
+    const { id } = req.params
+
+    try {
+      const resTransaction = await transactionService.getTransactionById(id)
+      const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      let salesTotal = 0
+      if (resSales.length) {
+        salesTotal = resSales.reduce((a, b) => {
+          return a + b.price * b.quantity
+        }, 0)
+      }
+      const sales = {
+        total: salesTotal,
+        data: resSales
+      }
+      await res.render('invoice.ejs', {
+        layout: 'partials/auth-layout',
+        title: 'Bill Hotel',
+        role,
+        transaction: resTransaction,
+        sales,
+        addSeparator,
+        calculateNights,
+        moment
+      })
+    } catch (error) {
+      res.redirect('/transaction')
+    }
+  }
+
+  async invoiceHistoric(req, res) {
+    const { role } = req.session.user
+    const { id } = req.params
+
+    try {
+      const resTransaction = await transactionService.getTransactionById(id)
+      const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      let salesTotal = 0
+      if (resSales.length) {
+        salesTotal = resSales.reduce((a, b) => {
+          return a + b.price * b.quantity
+        }, 0)
+      }
+
+      const sales = {
+        total: salesTotal,
+        data: resSales
+      }
+      await res.render('invoice-historic.ejs', {
+        layout: 'partials/auth-layout',
+        title: 'Bill Hotel Historis',
+        role,
+        transaction: resTransaction,
+        sales,
+        addSeparator,
+        calculateNights,
+        moment
+      })
+    } catch (error) {
+      res.redirect('/transaction')
+    }
   }
 }
 

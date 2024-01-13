@@ -105,7 +105,11 @@
           <td class="px-6 py-4">${addSeparator(data.price)}</td>
           <td class="px-6 py-4">${isSmoking}</td>
           <td class="px-6 py-4">${data.bed}</td>
-          <td class="px-6 py-4">${data.cleaned ? 'Bersih' : 'Kotor'}</td>
+          <td class="px-6 py-4">${
+            data.cleaned
+              ? '<span class="bg-indigo-100 text-indigo-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Bersih</span>'
+              : '<span class="bg-red-100 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-red-900 dark:text-red-300">Kotor</span>'
+          }</td>
           <td class="px-6 py-4">${data.available ? 'Tersedia' : 'Tidak'}</td>
           <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/room/${data.id}">Edit</a></td>
         </tr>

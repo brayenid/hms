@@ -21,7 +21,6 @@ class FinesService {
 
       await this._pool.query(query)
     } catch (error) {
-      console.log(error)
       throw new Error(`Add fine : ${error.message}`)
     }
   }

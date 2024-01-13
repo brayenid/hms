@@ -172,6 +172,24 @@ class RoomService {
       throw new Error(error.message)
     }
   }
+
+  async getRoomFreqs() {
+    try {
+      const { rowCount } = await this._pool.query('SELECT id FROM rooms')
+      return rowCount
+    } catch (error) {
+      throw new Error(error.message)
+    }
+  }
+
+  async getRoomsDirty() {
+    try {
+      const { rowCount } = await this._pool.query('SELECT id FROM rooms WHERE cleaned = false')
+      return rowCount
+    } catch (error) {
+      throw new Error(`Get room dirty : ${error.message}`)
+    }
+  }
 }
 
 module.exports = RoomService

@@ -357,26 +357,39 @@ class BookingService {
         updated_at = $3,
         updated_by = $4
         WHERE id = $5
-        RETURNING room
+        RETURNING room, total_room AS "totalRoom", total_extra AS "totalExtra"
         `,
         values: [fines, paid, currentTime, admin, id]
       }
 
       const { rows } = await this._pool.query(query)
-      return rows[0].room
+      return rows[0]
     } catch (error) {
       throw new Error(`Check out booking : ${error.message}`)
     }
   }
 
   async patchCheckOutRoom(payload) {
-    const { room, totalRoom, id } = payload
+    const { room, totalRoom, totalExtra, extraPerson, extraBed, extraBreakfast, extraDecor, admin, id } = payload
+
+    const currentTime = new Date()
     try {
       const query = {
         text: `
-        UPDATE bookings SET room = $1, total_room = $2 WHERE id = $3
+        UPDATE bookings 
+        SET 
+          room = $1, 
+          total_room = $2, 
+          total_extra = $3, 
+          extra_person = $4, 
+          extra_bed = $5, 
+          extra_breakfast = $6, 
+          extra_decor = $7,
+          updated_by = $8,
+          updated_at = $9
+        WHERE id = $10
         `,
-        values: [room, totalRoom, id]
+        values: [room, totalRoom, totalExtra, extraPerson, extraBed, extraBreakfast, extraDecor, admin, currentTime, id]
       }
 
       await this._pool.query(query)
@@ -429,6 +442,17 @@ class BookingService {
       return rows[0]
     } catch (error) {
       throw new Error(`Get book info by id : ${error.message}`)
+    }
+  }
+
+  async getGuestSleepIn() {
+    try {
+      const { rowCount } = await this._pool.query(
+        'SELECT id FROM bookings WHERE checked_in = true AND checked_out = false'
+      )
+      return rowCount
+    } catch (error) {
+      throw new Error(`Get guest sleep in : ${error.message}`)
     }
   }
 }

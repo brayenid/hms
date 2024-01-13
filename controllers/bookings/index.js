@@ -5,6 +5,7 @@ const RoomService = require('../../services/RoomService')
 const LogService = require('../../services/LogService')
 const DepositService = require('../../services/DepositService')
 const TransactionService = require('../../services/TransactionService')
+const GoodsSalesService = require('../../services/GoodsSalesService')
 
 class BookingController {
   constructor() {
@@ -14,6 +15,7 @@ class BookingController {
     this.logService = new LogService()
     this.depositService = new DepositService()
     this.transactionService = new TransactionService()
+    this.salesService = new GoodsSalesService()
 
     autoBind(this)
   }
@@ -312,9 +314,26 @@ class BookingController {
     }
 
     try {
-      const roomId = await this.service.checkOutBooking(payload)
+      const { room: roomId, totalRoom, totalExtra } = await this.service.checkOutBooking(payload)
       await this.roomService.patchRoomCleaniness(roomId, 'dirty')
-      const invoiceNumber = await this.transactionService.addTransaction({ bookingId: bookId, admin })
+
+      const resSales = await this.salesService.getGoodsSalesByBooking(bookId)
+      let totalSales = 0
+      if (resSales.length) {
+        totalSales = resSales.reduce((a, b) => {
+          return a + b.price * b.quantity
+        }, 0)
+      }
+
+      const transactionPayload = {
+        bookingId: bookId,
+        admin,
+        totalRoom,
+        totalExtra,
+        totalFines: fines,
+        totalSales
+      }
+      const invoiceNumber = await this.transactionService.addTransaction(transactionPayload)
       await this.logService.addLog(`Checkout baru : ${bookId}`, admin)
 
       return res.status(200).json({
@@ -331,19 +350,30 @@ class BookingController {
   }
 
   async patchCheckOutRoom(req, res) {
-    const { room, totalRoom, oldRoom } = req.body
+    const { room, totalRoom, oldRoom, totalExtra, extraPerson, extraBed, extraBreakfast, extraDecor } = req.body
     const { bookId } = req.params
     const { id: adminId } = req.session.user
+    const payload = {
+      room,
+      totalRoom,
+      totalExtra,
+      extraPerson,
+      extraBed,
+      extraBreakfast,
+      extraDecor,
+      admin: adminId,
+      id: bookId
+    }
 
     try {
       await this.roomService.checkRoomAvailability(room)
       await this.roomService.checkRoomCleanliness(room, true)
-      await this.service.patchCheckOutRoom({ room, totalRoom, id: bookId })
+      await this.service.patchCheckOutRoom(payload)
 
       const oldRoomNumber = (await this.roomService.getRoomById(oldRoom)).number
       const newRoomNumber = (await this.roomService.getRoomById(room)).number
 
-      await this.logService.addLog(`Perubahan kamar pada booking : ${oldRoomNumber} > ${newRoomNumber}`, adminId)
+      await this.logService.addLog(`Perubahan detail booking : ${oldRoomNumber} > ${newRoomNumber}`, adminId)
 
       return res.status(200).json({
         status: 'success',

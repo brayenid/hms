@@ -18,7 +18,6 @@ class DepositController {
         message: 'Harga deposit berhasil dirubah'
       })
     } catch (error) {
-      console.log(error)
       return res.status(400).json({
         status: 'fail',
         message: error.message

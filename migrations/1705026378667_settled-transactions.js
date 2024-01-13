@@ -12,6 +12,22 @@ exports.up = (pgm) => {
       references: '"bookings"',
       onDelete: 'cascade'
     },
+    total_room: {
+      type: 'INTEGER',
+      notNull: true
+    },
+    total_extra: {
+      type: 'INTEGER',
+      notNull: true
+    },
+    total_fines: {
+      type: 'INTEGER',
+      notNull: true
+    },
+    total_sales: {
+      type: 'INTEGER',
+      notNull: true
+    },
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
