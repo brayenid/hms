@@ -159,6 +159,53 @@ class TransactionService {
     }
   }
 
+  async transactionsReport(limit = 50, search = '', startDate, endDate) {
+    try {
+      const query = {
+        text: `
+          SELECT
+            t.id,
+            r.number,
+            b.start_date AS "startDate",
+            b.end_date AS "endDate",
+            t.total_room AS "totalRoom",
+            t.total_extra AS "totalExtra",
+            t.total_fines AS "totalFines",
+            t.total_sales AS "totalSales",
+            t.total_room + t.total_extra + t.total_fines + t.total_sales AS "grandTotal",
+            t.created_at AS "settledDate"
+          FROM 
+            settled_transactions t
+          JOIN 
+            bookings b
+          ON 
+            t.booking = b.id
+          JOIN
+            rooms r
+          ON 
+            b.room = r.id
+          WHERE
+            t.id ILIKE $1
+          `,
+        values: [`%${search}%`, limit]
+      }
+
+      if (startDate && endDate) {
+        query.text += 'AND t.created_at >= $3 AND t.created_at <= $4'
+        query.values.push(startDate, endDate)
+      }
+
+      query.text += ' ORDER BY t.created_at DESC LIMIT $2'
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      console.log(error)
+      throw new Error(`Get transactions report : ${error.message}`)
+    }
+  }
+
   async _getLatestInvoice() {
     try {
       const { rows, rowCount } = await this._pool.query(

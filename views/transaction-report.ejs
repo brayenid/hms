@@ -1,0 +1,71 @@
+<div class="overflow-x-auto">
+  <%- include('partials/transactions-report-header.ejs') %>
+  <table class="min-w-full bg-white border border-gray-300 text-sm">
+    <thead>
+      <tr>
+        <th class="py-2 px-4 border-b">Invoice</th>
+        <th class="py-2 px-4 border-b">Transaksi</th>
+        <th class="py-2 px-4 border-b">Check In</th>
+        <th class="py-2 px-4 border-b">Check Out</th>
+        <th class="py-2 px-4 border-b">Total Room</th>
+        <th class="py-2 px-4 border-b">Total Extra</th>
+        <th class="py-2 px-4 border-b">Total Fines</th>
+        <th class="py-2 px-4 border-b">Total Sales</th>
+        <th class="py-2 px-4 border-b">Grand Total</th>
+        <th class="py-2 px-4 border-b">Settled Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Your transaction data loop goes here -->
+      <!-- Example row -->
+      <% reports.forEach(report => { %>
+      <tr>
+        <td class="py-2 px-4 border-b"><%= report.id %></td>
+        <td class="py-2 px-4 border-b">Room # <%= report.number %></td>
+        <td class="py-2 px-4 border-b"><%= report.startDate.split('-').reverse().join('-') %></td>
+        <td class="py-2 px-4 border-b"><%= report.endDate.split('-').reverse().join('-') %></td>
+        <td class="py-2 px-4 border-b"><%= addSeparator(report.totalRoom) %></td>
+        <td class="py-2 px-4 border-b"><%= addSeparator(report.totalExtra) %></td>
+        <td class="py-2 px-4 border-b"><%= addSeparator(report.totalFines) %></td>
+        <td class="py-2 px-4 border-b"><%= addSeparator(report.totalSales) %></td>
+        <td class="py-2 px-4 border-b"><%= addSeparator(report.grandTotal) %></td>
+        <td class="py-2 px-4 border-b">
+          <%= report.settledDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
+        </td>
+      </tr>
+      <% }) %>
+      <!-- End of example row -->
+      <td class="py-2 px-4 border-b text-center" colspan="8">Total</td>
+      <td class="py-2 px-4 border-b" colspan="1"><%= addSeparator(total) %></td>
+    </tbody>
+  </table>
+</div>
+<script>
+  const transactions = JSON.parse('<%- JSON.stringify(reports) %>')
+
+  const toCsv = () => {
+    const header = Object.keys(transactions[0]).join(',')
+
+    const mains = transactions.map((transaction) => {
+      return Object.values(transaction).join(',')
+    })
+
+    const csv = [header, ...mains].join('\n')
+    csvDownload(csv)
+  }
+
+  const csvDownload = (data) => {
+    const blob = new Blob([data], { type: 'application/csv' })
+    const url = URL.createObjectURL(blob)
+
+    const a = document.createElement('a')
+    a.download = `transaction-reports-${Date.now()}.csv`
+    a.href = url
+    a.style.display = 'none'
+
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+</script>

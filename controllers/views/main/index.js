@@ -458,6 +458,32 @@ class Dashboard {
       res.redirect('/transaction')
     }
   }
+
+  async transactionReport(req, res) {
+    const { role } = req.session.user
+    const { limit, start, end, search } = req.query
+
+    try {
+      const reports = await transactionService.transactionsReport(limit, search, start, end)
+      let total = 0
+      if (reports.length) {
+        total = reports.reduce((a, b) => {
+          return a + b.grandTotal
+        }, 0)
+      }
+      res.render('transaction-report.ejs', {
+        title: 'Laporan Transaksi',
+        role,
+        reports,
+        addSeparator,
+        total,
+        query: req.query
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/transaction')
+    }
+  }
 }
 
 module.exports = Dashboard

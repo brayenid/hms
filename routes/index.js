@@ -131,6 +131,7 @@ router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesCont
 router.get('/api/transactions', authMiddlewareSudo.validate, transactionsController.getTransactions)
 router.get('/api/transactions/:transactionId', authMiddlewareSudo.validate, transactionsController.getTransactionById)
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
+router.get('/report/csv', authMiddlewareFD.validate, transactionsController.transactionToCsv)
 
 // VIEWS
 
@@ -185,5 +186,8 @@ router.get('/transaction', authMiddlewareFDView.validate, dashboard.transactions
 router.get('/transaction/:id', authMiddlewareFDView.validate, dashboard.transactionDetail)
 router.get('/transaction/:id/print/historic', authMiddlewareFDView.validate, dashboard.invoiceHistoric)
 router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.invoice)
+
+// REPORTS
+router.get('/report', authMiddlewareSudoView.validate, dashboard.transactionReport)
 
 module.exports = router
