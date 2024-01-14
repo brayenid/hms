@@ -60,19 +60,23 @@ class RoomService {
       const query = {
         text: `
         SELECT 
-        rooms.id, 
-        rooms.number, 
-        rooms_cat.category, 
-        rooms.available,
-        rooms.smoking, 
-        rooms.bed, 
-        rooms.cleaned, 
-        rooms_cat.price 
-        FROM rooms 
-        JOIN rooms_cat
-        ON rooms.category = rooms_cat.id
-        WHERE rooms.number::text ILIKE $1 OR rooms_cat.category ILIKE $1
-        ORDER BY rooms.number ASC`,
+          rooms.id, 
+          rooms.number, 
+          rooms_cat.category, 
+          rooms.available,
+          rooms.smoking, 
+          rooms.bed, 
+          rooms.cleaned, 
+          rooms_cat.price 
+        FROM 
+          rooms 
+        JOIN 
+          rooms_cat
+        ON 
+          rooms.category = rooms_cat.id
+        WHERE 
+          (rooms.number::text ILIKE $1 OR rooms_cat.category ILIKE $1)
+        `,
         values: [`%${search}%`]
       }
 
@@ -86,10 +90,11 @@ class RoomService {
         query.text += ' AND rooms.bed = $2'
         query.values.push(bed)
       }
+      query.text += ' ORDER BY rooms.number ASC'
       const { rows, rowCount } = await this._pool.query(query)
       return {
         total: rowCount,
-        categories: rows
+        rooms: rows
       }
     } catch (error) {
       throw new Error(`Get rooms : ${error.message}`)

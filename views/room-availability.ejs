@@ -1,0 +1,34 @@
+<section class="dark:bg-gray-900 flex flex-col gap-4">
+  <div class="content_container flex flex-col gap-4">
+    <form class="main_form">
+      <div class="flex justify-between">
+        <h2 class="subhead">Check Ketersediaan Kamar</h2>
+        <div class="flex gap-4 justify-end">
+          <div class="text-center">
+            <label for="start">Tanggal Awal</label>
+            <input type="date" id="start" name="start" placeholder="Masukan kategori kamar" required />
+          </div>
+          <div class="text-center">
+            <label for="end">Tanggal Akhir</label>
+            <input type="date" name="end" id="end" required />
+          </div>
+          <button type="submit">Cari</button>
+        </div>
+      </div>
+    </form>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <% rooms.forEach(room => { %>
+      <a href="/room/<%= room.id %>">
+        <div
+          class="<%= !room.cleaned || !room.available ? 'bg-rose-400' : 'bg-emerald-400' %> dark:bg-gray-700 rounded-lg shadow p-4 text-center">
+          <p class="text-4xl font-extrabold text-white"># <%= room.number %></p>
+          <p class="uppercase text-white mt-3 text-sm">
+            <%= room.category %> <span class="text-white/20">-</span> <%= room.bed %>
+            <span class="text-white/20">-</span> <%= room.smoking ? 'Smoking' : 'Non-Smoking' %>
+          </p>
+        </div></a
+      >
+      <% }) %>
+    </div>
+  </div>
+</section>

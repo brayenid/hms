@@ -173,6 +173,15 @@
           <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+          <label for="room-discount" class="flex-[1]">Potongan Harga</label>
+          <input
+            type="text"
+            id="room-discount"
+            class="flex-[2] !bg-gray-50 !border-red-600 !text-red-600 dark:!text-white dark:!bg-gray-700"
+            value="<%= addSeparator(detail.discount) %>"
+            disabled />
+        </div>
+        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-co-total" class="flex-[1]">Total Pembayaran Tambahan</label>
           <input
             type="text"
@@ -402,11 +411,12 @@
   `
 
   // TOTAL AND AMOUNT OF PAY
+  const totalDiscount = Number('<%= detail.discount %>')
   let totalRoom = Number('<%= detail.totalRoom %>')
   let totalExtra = Number('<%= detail.totalExtra %>')
   let paid = Number('<%= detail.paid %>')
   let totalPrice = totalExtra + totalRoom
-  let pay = totalPrice - paid
+  let pay = totalPrice - paid - totalDiscount
 
   const triggerUpdateEvent = () => {
     document.dispatchEvent(new Event('update-info'))
@@ -650,7 +660,7 @@
     roomDetailEl.innerHTML = detail
     roomNightEl.innerHTML = nightCount
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
   })
 
   document.addEventListener('update-fines', () => {
@@ -658,7 +668,7 @@
     const finesTotalEl = document.querySelector('#room-fines')
     finesTotalEl.value = addSeparator(finesTotal)
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
   })
 
   document.addEventListener('update-info', () => {
@@ -678,10 +688,10 @@
 
     totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
     totalPrice = totalExtra + totalRoom
-    pay = totalPrice - paid
+    pay = totalPrice - paid - totalDiscount
 
     roomTotalEl.value = addSeparator(totalPrice)
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
   })
 
   // UPDATE ROOM
@@ -748,7 +758,8 @@
       try {
         const payload = {
           fines: finesTotal,
-          paid: totalPrice + finesTotal
+          paid: totalPrice + finesTotal - totalDiscount,
+          discount: totalDiscount
         }
         const response = (await axios.patch(`/api/bookings/checkout/${bookingId}`, payload)).data.data
         await Swal.fire({

@@ -29,10 +29,16 @@ class GoodsSalesService {
     try {
       const query = {
         text: `
-        SELECT goods_sales.*, goods_sales.quantity * goods.price AS "totalSales"
-        FROM goods_sales
-        JOIN goods
-        ON goods_sales.goods = goods.id
+        SELECT 
+          goods.name,
+          goods_sales.quantity * goods.price AS "totalSales",
+          goods_sales.*
+        FROM 
+          goods_sales
+        JOIN 
+          goods
+        ON
+          goods_sales.goods = goods.id
         LIMIT $1
         `,
         values: [limit]

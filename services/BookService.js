@@ -22,15 +22,16 @@ class BookingService {
       extraPerson,
       extraBed,
       extraBreakfast,
-      extraDecor
+      extraDecor,
+      discount
     } = payload
     const id = generateId(40, '1234567890qwertyuiopasdfghjklzxcvbnmopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
     try {
       const query = {
         text: `
         INSERT INTO 
-        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by) 
-        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16)
+        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by, discount) 
+        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16, $17)
         `,
         values: [
           id,
@@ -48,7 +49,8 @@ class BookingService {
           extraBed,
           extraBreakfast,
           extraDecor,
-          admin
+          admin,
+          discount
         ]
       }
 
@@ -106,7 +108,16 @@ class BookingService {
     try {
       const query = {
         text: `
-        SELECT rooms.id, rooms.number, rooms.smoking, rooms.bed, rooms_cat.category, rooms.category AS "categoryId", rooms_cat.price, rooms.cleaned
+        SELECT 
+          rooms.id, 
+          rooms.number, 
+          rooms.smoking, 
+          rooms.bed, 
+          rooms_cat.category, 
+          rooms.category AS "categoryId", 
+          rooms_cat.price, 
+          rooms.cleaned,
+          rooms.available
         FROM rooms
         JOIN rooms_cat
         ON rooms.category = rooms_cat.id
@@ -260,6 +271,7 @@ class BookingService {
         end_date AS "endDate",
         deposit,
         paid,
+        discount,
         checked_in AS "checkedIn",
         checked_out AS "checkedOut",
         extra_person AS "extraPerson",

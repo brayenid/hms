@@ -55,9 +55,34 @@
           </tr>
         </thead>
         <tbody class="table_fb__body">
-          <tr>
-            <td colspan="7">Memuat...</td>
+          <% if (rooms.length) { %> <% rooms.forEach(room => { %>
+          <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+            <td class="px-6 py-4"><%= room.number %></td>
+            <td class="px-6 py-4"><%= room.category %></td>
+            <td class="px-6 py-4"><%= addSeparator(room.price) %></td>
+            <td class="px-6 py-4"><%= room.smoking ? 'Smoking' : 'Non-Smoking' %></td>
+            <td class="px-6 py-4"><%= room.bed %></td>
+            <td class="px-6 py-4">
+              <% if (room.cleaned) { %>
+              <span
+                class="bg-indigo-100 text-indigo-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300"
+                >Bersih</span
+              >
+              <% } else {%>
+              <span
+                class="bg-red-100 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-red-900 dark:text-red-300"
+                >Kotor</span
+              >
+              <% }%>
+            </td>
+            <td class="px-6 py-4"><%= room.available ? 'Tersedia' : 'Tidak' %></td>
+            <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/room/<%= room.id %>">Edit</a></td>
           </tr>
+          <% }) %> <% } else {%>
+          <tr>
+            <td colspan="7">Tidak ada data</td>
+          </tr>
+          <% } %>
         </tbody>
       </table>
     </div>
@@ -65,15 +90,6 @@
 </section>
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
-    const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
-
-      return formattedNumber
-    }
-
     // LOAD ROOM CATS
     let roomCats = []
     const response = await axios.get('/api/rooms/category')
@@ -87,43 +103,6 @@
       roomCatsEl.innerHTML += element
     })
 
-    // LOAD ROOM
-    let rooms = []
-    const roomResponse = await axios.get(
-      '/api/rooms?search=<%=query.search%>&smoking=<%=query.smoking%>&bed=<%=query.bed%>'
-    )
-    rooms = roomResponse.data.data.categories
-    const tableBody = document.querySelector('#table-rooms tbody')
-    if (rooms.length) {
-      tableBody.innerHTML = ''
-      rooms.forEach((data) => {
-        const isSmoking = Boolean(data.smoking) ? 'Smoking' : 'Non-Smoking'
-        const element = `
-        <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-          <td class="px-6 py-4">${data.number}</td>
-          <td class="px-6 py-4">${data.category}</td>
-          <td class="px-6 py-4">${addSeparator(data.price)}</td>
-          <td class="px-6 py-4">${isSmoking}</td>
-          <td class="px-6 py-4">${data.bed}</td>
-          <td class="px-6 py-4">${
-            data.cleaned
-              ? '<span class="bg-indigo-100 text-indigo-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Bersih</span>'
-              : '<span class="bg-red-100 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-red-900 dark:text-red-300">Kotor</span>'
-          }</td>
-          <td class="px-6 py-4">${data.available ? 'Tersedia' : 'Tidak'}</td>
-          <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/room/${data.id}">Edit</a></td>
-        </tr>
-        `
-        tableBody.innerHTML += element
-      })
-    } else {
-      const element = `
-        <tr class="bg-white border-b text-center dark:bg-gray-800 dark:border-gray-700">
-          <td class="px-6 py-4" colspan="7">Tidak ada data !</td>
-        </tr>
-        `
-      tableBody.innerHTML = element
-    }
     // FORM STUFF
     const formCategory = document.querySelector('#form-category')
     formCategory.addEventListener('submit', async (e) => {

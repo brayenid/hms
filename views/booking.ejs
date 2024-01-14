@@ -91,6 +91,16 @@
             <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
           </div>
           <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+            <label for="room-discount" class="flex-[1]">Potongan Harga</label>
+            <input
+              type="text"
+              id="room-discount"
+              placeholder="Masukan besaran potongan harga"
+              required=""
+              class="flex-[6]"
+              value="0" />
+          </div>
+          <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
             <label for="room-paid" class="flex-[1]">Jumlah Terbayar</label>
             <input
               type="text"
@@ -160,6 +170,11 @@
                 <td class="py-2"><span class="total-extra">0</span></td>
               </tr>
               <tr class="border-b border-gray-300 h-2">
+                <td class="py-2">Potongan Harga</td>
+                <td class="py-2">:</td>
+                <td class="py-2"><span class="total-discount">0</span></td>
+              </tr>
+              <tr class="border-b border-gray-300 h-2 bg-emerald-100">
                 <td class="py-2 font-bold">Total Pembayaran</td>
                 <td class="py-2">:</td>
                 <td class="py-2 font-bold"><span class="total-pay">0</span></td>
@@ -193,6 +208,8 @@
   let extraBreakfast = 0
   let totalExtra = 0
   let totalPriceAll = 0
+  let discount = 0
+  let totalPriceAllToShow = totalPriceAll - discount
   let isRoomCleaned = true
 
   let extraPersonQty = 0
@@ -308,7 +325,9 @@
     roomNumbelEl.innerHTML = '<option>-- Pilih Kamar Tersedia --</option>'
     response.forEach((data) => {
       roomNumbelEl.innerHTML += `
-      <option value="${data.id}" data-price="${data.price}" data-clean="${data.cleaned}" data-category="${data.categoryId}">${data.number}_${data.category}</option>
+      <option value="${data.id}" data-price="${data.price}" data-clean="${data.cleaned}" data-category="${
+        data.categoryId
+      }">${data.number} / ${data.category} / ${data.bed} / ${data.smoking ? 'Smoking' : 'Non-Smoking'}</option>
       `
     })
   }
@@ -461,6 +480,10 @@
   decorInput.addEventListener('input', (e) => {
     e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
     e.target.value = addCurrency(e.target.value)
+
+    if (!e.target.value) {
+      e.target.value = 0
+    }
   })
 
   decorInput.addEventListener('change', (e) => {
@@ -501,20 +524,37 @@
     }
   })
 
+  // DISCOUNT
+  const roomDiscountEl = document.querySelector('#room-discount')
+  roomDiscountEl.addEventListener('input', (e) => {
+    e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
+    e.target.value = addCurrency(e.target.value)
+    if (!e.target.value) {
+      e.target.value = 0
+    }
+  })
+
+  roomDiscountEl.addEventListener('change', (e) => {
+    discount = Number(removeCurrency(e.target.value))
+
+    triggerUpdateEvent()
+  })
+
   // PAID
   const roomPaidEl = document.querySelector('#room-paid')
   roomPaidEl.addEventListener('change', (e) => {
     userPaid = removeCurrency(e.target.value)
     const paidPercentResult = document.querySelector('.paid-to-price-result')
     totalPrice = roomPrice * nightCount
-    const countPercentage = (userPaid / totalPrice) * 100
+    const countPercentage = (userPaid / totalPriceAllToShow) * 100
     paidPercentResult.innerHTML = countPercentage.toFixed(2)
+
     triggerUpdateEvent()
   })
 
   // SET PERCENTAGE PAID
   const setFiftyPercentOfTotalPrice = () => {
-    const percent = totalPriceAll / 2
+    const percent = totalPriceAllToShow / 2
     const roomPaid = document.querySelector('#room-paid')
 
     roomPaid.value = addSeparator(percent)
@@ -523,11 +563,12 @@
   }
 
   const setHundredPercentOfTotalPrice = () => {
-    const percent = totalPriceAll
+    const percent = totalPriceAllToShow
     const roomPaid = document.querySelector('#room-paid')
 
     roomPaid.value = addSeparator(percent)
     userPaid = percent
+
     triggerUpdateEvent()
   }
 
@@ -541,7 +582,8 @@
     // PERCENT
     const paidPercentResult = document.querySelector('.paid-to-price-result')
     totalPrice = roomPrice * nightCount
-    const countPercentage = userPaid && totalPrice ? (userPaid / totalPriceAll) * 100 : 0
+    const countPercentage = userPaid && totalPrice ? (userPaid / totalPriceAllToShow) * 100 : 0
+
     paidPercentResult.innerHTML = countPercentage.toFixed(2)
 
     // TOTAL PRICE
@@ -560,7 +602,12 @@
     // TOTAL ALL PRICE
     const totalPriceAllEl = document.querySelector('.total-pay')
     totalPriceAll = totalExtra + totalPrice
-    totalPriceAllEl.innerHTML = addSeparator(totalPriceAll)
+    totalPriceAllToShow = totalPriceAll - discount
+    totalPriceAllEl.innerHTML = addSeparator(totalPriceAllToShow)
+
+    // DISCOUNT
+    const totalDiscountEl = document.querySelector('.total-discount')
+    totalDiscountEl.innerHTML = addSeparator(discount)
 
     // ROOM CLEANINESS
     const roomCleaninessEl = document.querySelector('.room-cleaniness')
@@ -608,13 +655,14 @@
       paid: roomPaid,
       checkedIn: directCheckIn,
       nights: nightCount,
-      totalPrice: totalPriceAll,
+      totalPrice: totalPriceAllToShow,
       totalRoom: totalPrice,
       totalExtra,
       extraPerson: extraPersonQty,
       extraBed: extraBedQty,
       extraBreakfast: extraBreakfastQty,
-      extraDecor
+      extraDecor,
+      discount
     }
     e.preventDefault()
 

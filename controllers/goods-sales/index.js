@@ -1,11 +1,15 @@
 const autoBind = require('auto-bind')
 const GoodsSalesService = require('../../services/GoodsSalesService')
 const GoodsService = require('../../services/GoodsService')
+const LogService = require('../../services/LogService')
+const BookingService = require('../../services/BookService')
 
 class GoodSalesController {
   constructor() {
     this.service = new GoodsSalesService()
     this.goodsService = new GoodsService()
+    this.bookingService = new BookingService()
+    this.logService = new LogService()
 
     autoBind(this)
   }
@@ -26,7 +30,9 @@ class GoodSalesController {
           admin
         }
         await this.service.addGoodsSales(payload)
+        const { name } = await this.goodsService.getGoodsById(payload.goods)
         await this.goodsService.goodsOperation({ goods: sale.goods, quantity: sale.quantity }, 'min')
+        await this.logService.addLog(`Transaksi POS : ${name}`, admin)
       })
       return res.status(201).json({
         status: 'success',

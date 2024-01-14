@@ -29,6 +29,25 @@ class AdminController {
       })
     }
   }
+
+  async patchPasswordById(req, res) {
+    const { newPassword, accountId } = req.body
+
+    try {
+      const newHashedPassword = await bcrypt.hash(newPassword, 10)
+      await this.service.patchPassword(accountId, newHashedPassword)
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Password berhasil diubah'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = AdminController

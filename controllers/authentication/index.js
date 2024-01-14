@@ -15,11 +15,12 @@ class AuthenticationController {
       if (req.session.user) {
         throw new Error('Permintaan gagal, anda sudah login')
       }
-      const { id, role } = await this.service.verifyCredential(username, password)
+      const { id, role, name } = await this.service.verifyCredential(username, password)
 
       req.session.user = {
         id,
         username,
+        name,
         role
       }
 

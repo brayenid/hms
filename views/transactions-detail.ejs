@@ -78,6 +78,15 @@
           <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+          <label for="room-discount" class="flex-[1]">Potongan Harga</label>
+          <input
+            type="text"
+            id="room-discount"
+            class="flex-[2] !bg-gray-50 !border-red-600 !text-red-600 dark:!text-white dark:!bg-gray-700"
+            value="<%= addSeparator(transaction.discount) %>"
+            disabled />
+        </div>
+        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-co-total" class="flex-[1]">Total</label>
           <input
             type="text"
@@ -85,7 +94,7 @@
             required=""
             class="flex-[2] !bg-gray-50 !border-green-600 !text-green-600 dark:!text-white dark:!bg-gray-700"
             value="<%= addSeparator(transaction.totalRoom
-            + transaction.totalExtra + transaction.totalFines + transaction.totalSales) %>"
+            + transaction.totalExtra + transaction.totalFines + transaction.totalSales - transaction.discount) %>"
             disabled />
         </div>
         <div class="lg:col-span-4">

@@ -184,6 +184,10 @@
           </tr>
           <% }) %> <% } %>
           <tr>
+            <td class="py-1 px-4 border-b text-left" colspan="3">Discount</td>
+            <td class="py-1 px-4 border-b font-bold" colspan="1">-<%= addSeparator(transaction.discount) %></td>
+          </tr>
+          <tr>
             <td class="py-1 px-4 border-b text-center" colspan="3">Total</td>
             <td class="py-1 px-4 border-b font-bold" colspan="1">
               <%= addSeparator(transaction.paid + sales.total) %>

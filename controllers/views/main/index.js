@@ -7,6 +7,9 @@ const DepositService = require('../../../services/DepositService')
 const GuestService = require('../../../services/GuestService')
 const TransactionService = require('../../../services/TransactionService')
 const GoodsSalesService = require('../../../services/GoodsSalesService')
+const AccountService = require('../../../services/AccountService.js')
+const LogService = require('../../../services/LogService.js')
+
 const { addSeparator, calculateNights } = require('../../../globals/helper')
 
 const bookingService = new BookingService()
@@ -17,12 +20,13 @@ const depositService = new DepositService()
 const guestService = new GuestService()
 const transactionService = new TransactionService()
 const goodsSalesService = new GoodsSalesService()
+const accountsService = new AccountService()
+const logService = new LogService()
 
 const moment = require('../../../public/scripts/moment.min.js')
-
 class Dashboard {
   async main(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
     const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
     const upcomingCheckOut = await bookingService.getBookInfoByCheckOut(5)
     const numberOfRooms = await roomService.getRoomFreqs()
@@ -32,6 +36,7 @@ class Dashboard {
     res.render('index.ejs', {
       title: 'Dashboard',
       role,
+      accName,
       upcomingCheckIn,
       upcomingCheckOut,
       numberOfRooms,
@@ -48,61 +53,75 @@ class Dashboard {
   }
 
   roomCategory(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     res.render('room-cat.ejs', {
       title: 'Tambahkan Kategori Kamar',
-      role
+      role,
+      accName
     })
   }
 
   async roomCategoryDetail(req, res) {
     const roomCatService = new RoomCatService()
     const { roomId } = req.params
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     try {
       const data = await roomCatService.getRoomById(roomId)
       res.render('room-cat-detail.ejs', {
         title: 'Edit kategori',
         data,
-        role
+        role,
+        accName
       })
     } catch (error) {
       res.redirect('/category')
     }
   }
 
-  room(req, res) {
-    const { role } = req.session.user
+  async room(req, res) {
+    const { role, name: accName } = req.session.user
+    const { search, smoking, bed } = req.query
 
-    res.render('room.ejs', {
-      title: 'Tambahkan Kamar Baru',
-      query: req.query,
-      role
-    })
+    try {
+      const rooms = (await roomService.getRooms(search, smoking, bed)).rooms
+
+      res.render('room.ejs', {
+        title: 'Tambahkan Kamar Baru',
+        query: req.query,
+        role,
+        accName,
+        rooms,
+        addSeparator
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async roomDetail(req, res) {
     const roomService = new RoomService()
     const { roomId } = req.params
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     try {
       const data = await roomService.getRoomById(roomId)
       res.render('room-detail.ejs', {
         title: 'Edit Kamar',
         data,
-        role
+        role,
+        accName
       })
     } catch (error) {
-      res.redirect('/category')
+      res.redirect('/room')
     }
   }
 
   async booking(req, res) {
     const extraPriceService = new ExtraPriceService()
     const extraPrice = await extraPriceService.getExtraPrice()
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     const prices = {
       person: 0,
@@ -123,33 +142,38 @@ class Dashboard {
       person: prices.person,
       bed: prices.bed,
       breakfast: prices.breakfast,
-      role
+      role,
+      accName
     })
   }
 
   guestsPopup(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     res.render('guest-popup.ejs', {
       layout: 'partials/auth-layout',
       title: 'Tambahkan Tamu Baru',
       nationalities,
-      role
+      role,
+      accName
     })
   }
 
   guest(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('guest.ejs', {
       title: 'Daftar Tamu',
       query: req.query,
       role,
-      nationalities
+      nationalities,
+      accName
     })
   }
 
   async guestDetail(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     const { guestId } = req.params
 
     const guestDetail = await guestService.getGuestById(guestId)
@@ -158,23 +182,26 @@ class Dashboard {
       query: req.query,
       role,
       nationalities,
-      guestDetail
+      guestDetail,
+      accName
     })
   }
 
   checkIn(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     res.render('check-in', {
       title: 'Daftar Check-In Yang Akan Datang',
       query: req.query,
-      role
+      role,
+      accName
     })
   }
 
   async checkInDetail(req, res) {
     const extraPrice = await extraPriceService.getExtraPrice()
     const initialDeposit = await depositService.getDeposit()
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     const prices = {
       person: 0,
@@ -219,7 +246,9 @@ class Dashboard {
         bed: prices.bed,
         breakfast: prices.breakfast,
         deposit: initialDeposit,
-        role
+        role,
+        accName,
+        addSeparator
       })
     } catch (error) {
       res.redirect('/checkin')
@@ -227,18 +256,20 @@ class Dashboard {
   }
 
   checkOut(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     res.render('check-out', {
       title: 'Daftar Check-Out Yang Akan Datang',
       query: req.query,
-      role
+      role,
+      accName
     })
   }
 
   async checkOutDetail(req, res) {
     const extraPrice = await extraPriceService.getExtraPrice()
     const initialDeposit = await depositService.getDeposit()
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     const prices = {
       person: 0,
@@ -285,7 +316,8 @@ class Dashboard {
         breakfast: prices.breakfast,
         deposit: initialDeposit,
         role,
-        addSeparator
+        addSeparator,
+        accName
       })
     } catch (error) {
       res.redirect('/checkout')
@@ -293,77 +325,85 @@ class Dashboard {
   }
 
   async extraPrice(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     const extraPriceService = new ExtraPriceService()
     const extraPrice = await extraPriceService.getExtraPrice()
     res.render('extra-price.ejs', {
       title: 'Atur Harga Ekstra Kamar',
       extraPrice,
-      role
+      role,
+      accName
     })
   }
 
   async deposit(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     const currentDeposit = await depositService.getDeposit()
     res.render('deposit.ejs', {
       title: 'Atur Harga Deposit',
       currentDeposit,
-      role
+      role,
+      accName
     })
   }
 
   async fines(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('fines.ejs', {
       title: 'Atur Denda',
-      role
+      role,
+      accName
     })
   }
 
   async goods(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('goods.ejs', {
       title: 'Atur Barang Penjualan',
       role,
-      query: req.query
+      query: req.query,
+      accName
     })
   }
 
   async goodsDetail(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('goods-detail.ejs', {
       title: 'Atur Barang Penjualan',
       role,
-      goodsId: req.params.id
+      goodsId: req.params.id,
+      accName
     })
   }
 
   async goodsSales(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('goods-sales.ejs', {
       title: 'Tambah Data Pembelian Barang',
-      role
+      role,
+      accName
     })
   }
 
   transactions(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
 
     res.render('transactions.ejs', {
       title: 'Daftar Transaksi Hotel',
       query: req.query,
-      role
+      role,
+      accName
     })
   }
 
   async transactionDetail(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
     const { id } = req.params
 
     try {
@@ -387,7 +427,8 @@ class Dashboard {
         transaction: resTransaction,
         sales,
         addSeparator,
-        calculateNights
+        calculateNights,
+        accName
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -395,7 +436,8 @@ class Dashboard {
   }
 
   async invoice(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     const { id } = req.params
 
     try {
@@ -419,7 +461,8 @@ class Dashboard {
         sales,
         addSeparator,
         calculateNights,
-        moment
+        moment,
+        accName
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -427,7 +470,8 @@ class Dashboard {
   }
 
   async invoiceHistoric(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     const { id } = req.params
 
     try {
@@ -452,7 +496,8 @@ class Dashboard {
         sales,
         addSeparator,
         calculateNights,
-        moment
+        moment,
+        accName
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -460,7 +505,8 @@ class Dashboard {
   }
 
   async transactionReport(req, res) {
-    const { role } = req.session.user
+    const { role, name: accName } = req.session.user
+
     const { limit, start, end, search } = req.query
 
     try {
@@ -477,11 +523,137 @@ class Dashboard {
         reports,
         addSeparator,
         total,
-        query: req.query
+        query: req.query,
+        accName
       })
     } catch (error) {
       console.log(error)
       res.redirect('/transaction')
+    }
+  }
+
+  async posReport(req, res) {
+    const { role, name: accName } = req.session.user
+    const { limit } = req.query
+
+    try {
+      const reports = await goodsSalesService.getGoodsSales(limit)
+      res.render('pos-report.ejs', {
+        title: 'Laporan POS',
+        role,
+        reports,
+        addSeparator,
+        query: req.query,
+        accName
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/transaction')
+    }
+  }
+
+  async accounts(req, res) {
+    const { role, name: accName } = req.session.user
+    const { search } = req.query
+
+    try {
+      const accounts = await accountsService.getAccounts(search)
+      res.render('account.ejs', {
+        title: 'Manajemen Akun',
+        role,
+        accName,
+        accounts,
+        query: req.query
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/')
+    }
+  }
+
+  async accountDetail(req, res) {
+    const { role, name: accName } = req.session.user
+    const { id } = req.params
+    try {
+      const account = await accountsService.getAccountById(id)
+      res.render('account-detail.ejs', {
+        title: 'Ubah Akun',
+        role,
+        accName,
+        account,
+        id
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/account')
+    }
+  }
+
+  async credential(req, res) {
+    const { role, name: accName } = req.session.user
+
+    try {
+      res.render('credential.ejs', {
+        title: 'Atur Kredensial',
+        role,
+        accName
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async resetCredential(req, res) {
+    const { role, name: accName } = req.session.user
+
+    try {
+      res.render('reset-credential.ejs', {
+        title: 'Reset Kredensial',
+        role,
+        accName
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async logs(req, res) {
+    const { limit } = req.query
+    const { role, name: accName } = req.session.user
+
+    try {
+      const logs = await logService.getLogs(limit)
+      res.render('logs.ejs', {
+        title: 'Log Aktivitas',
+        role,
+        accName,
+        logs,
+        query: req.query
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/')
+    }
+  }
+
+  async roomAvailability(req, res) {
+    const { role, name: accName } = req.session.user
+    const { start, end } = req.query
+
+    try {
+      let rooms = []
+      const roomsList = await bookingService.getBookInfoByDate(start, end)
+      if (roomsList.length) {
+        rooms = roomsList
+      }
+      res.render('room-availability.ejs', {
+        title: 'Cek Ketersediaan Kamar',
+        role,
+        accName,
+        rooms
+      })
+    } catch (error) {
+      res.redirect('/')
     }
   }
 }

@@ -21,6 +21,7 @@ const FinesController = require('../controllers/fines')
 const GoodsController = require('../controllers/goods')
 const GoodSalesController = require('../controllers/goods-sales')
 const TransactionController = require('../controllers/transactions')
+const LogsController = require('../controllers/logs')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -36,6 +37,7 @@ const finesController = new FinesController()
 const goodsController = new GoodsController()
 const goodsSalesController = new GoodSalesController()
 const transactionsController = new TransactionController()
+const logsController = new LogsController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -51,7 +53,9 @@ const dashboard = new Dashboard()
 router.get('/api/sudo/create', sudoController.addAccount)
 router.patch('/api/sudo/credential', authMiddlewareSudo.validate, validatePatchBody, sudoController.patchPassword)
 router.post('/api/sudo/admin', authMiddlewareSudo.validate, validateAdminBody, sudoController.addAdmin)
-router.delete('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.removeAdmin)
+router.delete('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.removeAccount)
+router.put('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.putAdmin)
+router.patch('/api/sudo/admin/credential', authMiddlewareSudo.validate, adminController.patchPasswordById)
 
 router.post('/api/auth', authenticationController.addSession)
 router.delete('/api/auth', authenticationController.removeSession)
@@ -133,6 +137,9 @@ router.get('/api/transactions/:transactionId', authMiddlewareSudo.validate, tran
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
 router.get('/report/csv', authMiddlewareFD.validate, transactionsController.transactionToCsv)
 
+// LOGS
+router.delete('/api/logs', authMiddlewareSudo.validate, logsController.removeLogs)
+
 // VIEWS
 
 // MAIN
@@ -148,6 +155,7 @@ router.get('/category/:roomId', authMiddlewareFDView.validate, dashboard.roomCat
 // ROOM
 router.get('/room', authMiddlewareFDView.validate, dashboard.room)
 router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
+router.get('/room-availability', authMiddlewareFDView.validate, dashboard.roomAvailability)
 
 // BOOKING
 router.get('/booking', authMiddlewareFDView.validate, dashboard.booking)
@@ -189,5 +197,16 @@ router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.in
 
 // REPORTS
 router.get('/report', authMiddlewareSudoView.validate, dashboard.transactionReport)
+router.get('/pos-report', authMiddlewareSudoView.validate, dashboard.posReport)
 
+// ACCOUNTS
+router.get('/account', authMiddlewareSudoView.validate, dashboard.accounts)
+router.get('/account/:id', authMiddlewareSudoView.validate, dashboard.accountDetail)
+
+// CREDENTIAL
+router.get('/credential', authMiddlewareFDView.validate, dashboard.credential)
+router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.resetCredential)
+
+// LOGS
+router.get('/log', authMiddlewareSudoView.validate, dashboard.logs)
 module.exports = router

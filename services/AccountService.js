@@ -22,12 +22,30 @@ class AccountService {
     }
   }
 
+  async putAccount(payload) {
+    const { id, name, role } = payload
+    const currentTime = new Date()
+    try {
+      const query = {
+        text: `
+        UPDATE accounts
+        SET name = $1, role = $2, updated_at = $3
+        WHERE id = $4
+        `,
+        values: [name, role, currentTime, id]
+      }
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Put account : ${error.message}`)
+    }
+  }
+
   async getAccounts(search = '') {
     const query = {
       text: `
-      SELECT id, username, role 
+      SELECT id, username, role, name
       FROM accounts 
-      WHERE role != 'sudo' AND (username ILIKE $1 OR role ILIKE $1)`,
+      WHERE username ILIKE $1`,
       values: [`%${search}%`]
     }
     try {
@@ -61,7 +79,7 @@ class AccountService {
 
   async getAccountByUsername(username) {
     const query = {
-      text: 'SELECT id, password, role FROM accounts WHERE username = $1 LIMIT 1',
+      text: 'SELECT id, password, role, name FROM accounts WHERE username = $1 LIMIT 1',
       values: [username]
     }
 

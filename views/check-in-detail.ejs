@@ -126,6 +126,16 @@
           <input type="text" id="room-paid" required="" class="flex-[6] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
+          <label for="room-discount" class="flex-[1]">Potongan Harga</label>
+          <input
+            type="text"
+            id="room-discount"
+            required=""
+            class="flex-[6] input-disable"
+            value="<%= addSeparator(detail.discount) %>"
+            disabled />
+        </div>
+        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-pay" class="flex-[1]">Sisa Pembayaran</label>
           <input
             type="text"
@@ -221,8 +231,9 @@
   let totalRoom = Number('<%= detail.totalRoom %>')
   let totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
   let paid = Number('<%= detail.paid %>')
+  const totalDiscount = '<%= detail.discount %>'
   let totalPrice = totalExtra + totalRoom
-  let pay = totalPrice - paid
+  let pay = totalPrice - paid - totalDiscount
 
   // TEMPORARY VALUE
   let decorTemp = initDecor
@@ -378,7 +389,7 @@
     // EXTRA PRICE
     totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
     totalPrice = totalExtra + totalRoom
-    pay = totalPrice - paid
+    pay = totalPrice - paid - totalDiscount
     roomTotalEl.value = addSeparator(totalPrice)
     roomPayEl.value = addSeparator(pay)
   })

@@ -72,6 +72,10 @@ exports.up = (pgm) => {
       type: 'INTEGER',
       default: 0
     },
+    discount: {
+      type: 'INTEGER',
+      default: 0
+    },
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,

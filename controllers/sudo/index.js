@@ -2,10 +2,12 @@ const autoBind = require('auto-bind')
 const AccountService = require('../../services/AccountService')
 const config = require('../../globals/config')
 const bcrypt = require('bcrypt')
+const LogService = require('../../services/LogService')
 
 class SudoController {
   constructor() {
     this.service = new AccountService()
+    this.logService = new LogService()
 
     autoBind(this)
   }
@@ -57,6 +59,7 @@ class SudoController {
 
   async addAdmin(req, res) {
     const { username, name, password, role } = req.body
+    const { id } = req.session.user
 
     const hashedPassword = await bcrypt.hash(password, 10)
     const payload = {
@@ -68,6 +71,7 @@ class SudoController {
 
     try {
       await this.service.addAccount(payload)
+      await this.logService.addLog(`Penambahan akun : ${payload.name}`, id)
 
       return res.status(201).json({
         status: 'success',
@@ -81,11 +85,38 @@ class SudoController {
     }
   }
 
-  async removeAdmin(req, res) {
+  async putAdmin(req, res) {
+    const { name, role } = req.body
     const { id } = req.params
+    const { id: adminId } = req.session.user
 
     try {
+      await this.service.putAccount({ name, role, id })
+      await this.logService.addLog(`Perubahan info akun : ${name}`, adminId)
+      return res.status(200).json({
+        status: 'success',
+        message: 'Akun berhasil diubah'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async removeAccount(req, res) {
+    const { id } = req.params
+    const { id: adminId } = req.session.user
+
+    try {
+      const { username } = await this.service.getAccountById(id)
+      if (username === 'sudo') {
+        throw new Error('Akun utama tidak dapat dihapus')
+      }
       await this.service.deleteAccountById(id)
+      await this.logService.addLog(`Penghapusan akun : ${id}`, adminId)
+
       return res.status(200).json({
         status: 'success',
         message: 'Akun berhasil dihapus'

@@ -37,7 +37,8 @@ class BookingController {
       extraPerson,
       extraBed,
       extraBreakfast,
-      extraDecor
+      extraDecor,
+      discount
     } = req.body
     const { id } = req.session.user
 
@@ -56,7 +57,8 @@ class BookingController {
       extraPerson,
       extraBed,
       extraBreakfast,
-      extraDecor
+      extraDecor,
+      discount
     }
 
     try {
@@ -302,7 +304,7 @@ class BookingController {
   }
 
   async checkOutBooking(req, res) {
-    const { fines, paid } = req.body
+    const { fines, paid, discount } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
 
@@ -331,7 +333,8 @@ class BookingController {
         totalRoom,
         totalExtra,
         totalFines: fines,
-        totalSales
+        totalSales,
+        discount
       }
       const invoiceNumber = await this.transactionService.addTransaction(transactionPayload)
       await this.logService.addLog(`Checkout baru : ${bookId}`, admin)
@@ -353,6 +356,7 @@ class BookingController {
     const { room, totalRoom, oldRoom, totalExtra, extraPerson, extraBed, extraBreakfast, extraDecor } = req.body
     const { bookId } = req.params
     const { id: adminId } = req.session.user
+
     const payload = {
       room,
       totalRoom,

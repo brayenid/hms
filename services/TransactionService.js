@@ -7,7 +7,7 @@ class TransactionService {
   }
 
   async addTransaction(payload) {
-    const { bookingId, totalRoom, totalExtra, totalFines, totalSales, admin } = payload
+    const { bookingId, totalRoom, totalExtra, totalFines, totalSales, discount, admin } = payload
     const latestInvoice = await this._getLatestInvoice()
     const invoiceNumber = invoiceNumberGenerator(latestInvoice)
 
@@ -15,10 +15,10 @@ class TransactionService {
       const query = {
         text: `
         INSERT INTO 
-        settled_transactions (id, booking, total_room, total_extra, total_fines, total_sales, created_by, updated_by)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+        settled_transactions (id, booking, total_room, total_extra, total_fines, total_sales, created_by, updated_by, discount)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $7, $8)
         `,
-        values: [invoiceNumber, bookingId, totalRoom, totalExtra, totalFines, totalSales, admin]
+        values: [invoiceNumber, bookingId, totalRoom, totalExtra, totalFines, totalSales, admin, discount]
       }
 
       await this._pool.query(query)
@@ -87,6 +87,7 @@ class TransactionService {
           t.total_room AS "totalRoom",
           t.total_extra AS "totalExtra",
           t.total_sales AS "totalSales",
+          t.discount,
           b.paid,
           r.number,
           r.bed,
@@ -172,7 +173,8 @@ class TransactionService {
             t.total_extra AS "totalExtra",
             t.total_fines AS "totalFines",
             t.total_sales AS "totalSales",
-            t.total_room + t.total_extra + t.total_fines + t.total_sales AS "grandTotal",
+            t.discount,
+            t.total_room + t.total_extra + t.total_fines + t.total_sales - t.discount AS "grandTotal",
             t.created_at AS "settledDate"
           FROM 
             settled_transactions t
