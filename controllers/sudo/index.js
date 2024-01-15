@@ -111,7 +111,7 @@ class SudoController {
 
     try {
       const { username } = await this.service.getAccountById(id)
-      if (username === 'sudo') {
+      if (username === 'sudo' || username === 'system') {
         throw new Error('Akun utama tidak dapat dihapus')
       }
       await this.service.deleteAccountById(id)

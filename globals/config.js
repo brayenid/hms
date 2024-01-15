@@ -21,6 +21,12 @@ const config = {
   sudo: {
     username: process.env.USERNAME_APP,
     password: process.env.PASSWORD_APP
+  },
+  db: {
+    sudo: {
+      user: process.env.PG_SUDO_USER,
+      password: process.env.PG_SUDO_PASS
+    }
   }
 }
 

@@ -5,9 +5,10 @@ const router = require('./routes')
 const app = express()
 const { Pool } = require('pg')
 const expressEjsLayouts = require('express-ejs-layouts')
+const { backupDb } = require('./globals/backuppg')
 const PgSession = require('connect-pg-simple')(session)
-
 const pgPool = new Pool()
+const cron = require('node-cron')
 
 app.use(
   session({
@@ -35,6 +36,10 @@ app.use((req, res) => {
     status: 'fail',
     message: 'Resource invalid/unavailable'
   })
+})
+
+cron.schedule('0 0 * * *', () => {
+  backupDb('backup', 7)
 })
 
 app.listen(config.port, () => {
