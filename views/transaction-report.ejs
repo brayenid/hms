@@ -1,46 +1,50 @@
-<div class="overflow-x-auto content_container">
+<div class="content_container w-full">
   <%- include('partials/transactions-report-header.ejs') %>
-  <table class="min-w-full text-gray-700 dark:text-white text-xs">
-    <thead>
-      <tr>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Invoice</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Transaksi</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Check In</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Check Out</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Total Room</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Total Extra</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Total Fines</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Total Sales</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Discount</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Grand Total</th>
-        <th class="py-2 px-4 border-b dark:border-gray-600">Settled Date</th>
-      </tr>
-    </thead>
-    <tbody>
-      <!-- Your transaction data loop goes here -->
-      <!-- Example row -->
-      <% reports.forEach(report => { %>
-      <tr>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.id %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.startDate.split('-').reverse().join('-') %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.endDate.split('-').reverse().join('-') %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalRoom) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalExtra) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalFines) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalSales) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.discount) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.grandTotal) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600">
-          <%= report.settledDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
-        </td>
-      </tr>
-      <% }) %>
-      <!-- End of example row -->
-      <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="9">Total</td>
-      <td class="py-2 px-4 border-b dark:border-gray-600" colspan="2"><%= addSeparator(total) %></td>
-    </tbody>
-  </table>
+  <div class="overflow-x-auto">
+    <table class="w-full text-gray-700 dark:text-white text-xs">
+      <thead>
+        <tr>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Invoice</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Transaksi</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Check In</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Check Out</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Total Room</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Total Extra</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Total Fines</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Total Sales</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Discount</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Grand Total</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Settled Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Your transaction data loop goes here -->
+        <!-- Example row -->
+        <% reports.forEach(report => { %>
+        <tr>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.id %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600">
+            <%= report.startDate.split('-').reverse().join('-') %>
+          </td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.endDate.split('-').reverse().join('-') %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalRoom) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalExtra) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalFines) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalSales) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.discount) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.grandTotal) %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600">
+            <%= report.settledDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
+          </td>
+        </tr>
+        <% }) %>
+        <!-- End of example row -->
+        <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="9">Total</td>
+        <td class="py-2 px-4 border-b dark:border-gray-600" colspan="2"><%= addSeparator(total) %></td>
+      </tbody>
+    </table>
+  </div>
 </div>
 <script>
   const transactions = JSON.parse('<%- JSON.stringify(reports) %>')

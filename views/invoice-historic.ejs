@@ -46,6 +46,11 @@
       </svg>
       Print
     </a>
+    <a
+      href="/transaction"
+      class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-white bg-orange-700 border border-gray-200 rounded-lg md:w-auto focus:outline-none hover:bg-orange-800 hover:text-white focus:ring-4 focus:ring-orange-200 dark:focus:ring-orange-900 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+      Kembali
+    </a>
   </div>
   <!-- End Buttons -->
   <div class="mx-auto">
@@ -54,27 +59,7 @@
       <!-- Grid -->
       <div class="flex justify-between">
         <div>
-          <svg
-            class="w-10 h-10"
-            width="26"
-            height="26"
-            viewBox="0 0 26 26"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M1 26V13C1 6.37258 6.37258 1 13 1C19.6274 1 25 6.37258 25 13C25 19.6274 19.6274 25 13 25H12"
-              class="stroke-blue-600 dark:stroke-white"
-              stroke="currentColor"
-              stroke-width="2" />
-            <path
-              d="M5 26V13.16C5 8.65336 8.58172 5 13 5C17.4183 5 21 8.65336 21 13.16C21 17.6666 17.4183 21.32 13 21.32H12"
-              class="stroke-blue-600 dark:stroke-white"
-              stroke="currentColor"
-              stroke-width="2" />
-            <circle cx="13" cy="13.0214" r="5" fill="currentColor" class="fill-blue-600 dark:fill-white" />
-          </svg>
-
-          <h1 class="mt-2 text-lg md:text-xl font-semibold text-blue-600 dark:text-white">Orbit Hotel</h1>
+          <h1 class="mt-2 text-lg md:text-xl font-semibold text-blue-600 dark:text-white"><%= hotel.name %></h1>
         </div>
         <!-- Col -->
 
@@ -84,8 +69,9 @@
           <p class="block text-gray-500 text-xs">Settled Date. <%= moment(transaction.settledDate).format('LLL') %></p>
 
           <address class="mt-2 not-italic text-xs text-gray-800 dark:text-gray-200">
-            Barong Tongkok, Kutai Barat
+            <%= hotel.address %>, <%= hotel.city %>, <%= hotel.zip %>
           </address>
+          <p class="text-xs"><%= hotel.phone %></p>
         </div>
         <!-- Col -->
       </div>
@@ -162,18 +148,29 @@
             <td class="py-1 px-4 border-b">1</td>
             <td class="py-1 px-4 border-b"><%= addSeparator(transaction.totalFines) %></td>
           </tr>
-          <% } %>
+          <% } %> <% if (transaction.totalSales) { %>
           <tr>
             <td class="py-1 px-4 border-b">POS Transactions</td>
             <td class="py-1 px-4 border-b">1</td>
             <td class="py-1 px-4 border-b"><%= addSeparator(transaction.totalSales) %></td>
           </tr>
+          <% } %>
           <tr>
-            <td class="py-1 px-4 border-b text-left" colspan="2">Discount</td>
-            <td class="py-1 px-4 border-b font-bold" colspan="1">-<%= addSeparator(transaction.discount) %></td>
+            <td class="py-1 px-4 border-b text-left italic" colspan="3">Main Room Total</td>
+            <td class="py-1 px-4 border-b font-bold" colspan="1">
+              <%= addSeparator(transaction.totalRoom + transaction.totalExtra + transaction.totalFines +
+              transaction.totalSales) %>
+            </td>
           </tr>
           <tr>
-            <td class="py-1 px-4 border-b text-center" colspan="2">Total</td>
+            <td class="py-1 px-4 border-b text-left" colspan="3">Discount</td>
+            <td class="py-1 px-4 border-b font-bold" colspan="1">
+              <%= transaction.discount < 1 ? addSeparator(transaction.discount) : '- ' +
+              addSeparator(transaction.discount) %>
+            </td>
+          </tr>
+          <tr>
+            <td class="py-1 px-4 border-b text-center" colspan="3">Total</td>
             <td class="py-1 px-4 border-b font-bold" colspan="1">
               <%= addSeparator(transaction.paid + transaction.totalSales) %>
             </td>

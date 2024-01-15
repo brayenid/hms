@@ -189,23 +189,33 @@ class BookingService {
       const query = {
         text: `
         SELECT 
-        bookings.id,
-        bookings.guest,
-        bookings.room,
-        bookings.booked_by AS "bookedBy",
-        bookings.start_date AS "startDate",
-        bookings.end_date AS "endDate",
-        bookings.deposit,
-        bookings.paid,
-        bookings.extra_person AS "extraPerson",
-        bookings.extra_bed AS "extraBed",
-        bookings.extra_decor AS "extraDecor",
-        bookings.extra_breakfast AS "extraBreakfast",
-        bookings.total_room AS "totalRoom",
-        bookings.total_extra AS "totalExtra",
-        bookings.created_by AS "receivedBy",
-        bookings.created_at AS "createdAt"
-        FROM bookings
+          bookings.id,
+          bookings.guest,
+          guests.name,
+          bookings.room,
+          rooms.number,
+          bookings.booked_by AS "bookedBy",
+          bookings.start_date AS "startDate",
+          bookings.end_date AS "endDate",
+          bookings.deposit,
+          bookings.paid,
+          bookings.extra_person AS "extraPerson",
+          bookings.extra_bed AS "extraBed",
+          bookings.extra_decor AS "extraDecor",
+          bookings.extra_breakfast AS "extraBreakfast",
+          bookings.total_room AS "totalRoom",
+          bookings.total_extra AS "totalExtra",
+          bookings.created_by AS "receivedBy",
+          bookings.created_at AS "createdAt"
+        FROM 
+          bookings
+        JOIN
+          rooms
+        ON
+          bookings.room = rooms.id
+        JOIN
+          guests
+        ON bookings.guest = guests.id
         WHERE checked_out = false AND checked_in = true AND booked_by ILIKE $2
         `,
         values: [limit, `%${search}%`]
@@ -263,26 +273,34 @@ class BookingService {
       const query = {
         text: `
         SELECT 
-        id,
-        guest,
-        room,
-        booked_by AS "bookedBy",
-        start_date AS "startDate",
-        end_date AS "endDate",
-        deposit,
-        paid,
-        discount,
-        checked_in AS "checkedIn",
-        checked_out AS "checkedOut",
-        extra_person AS "extraPerson",
-        extra_bed AS "extraBed",
-        extra_decor AS "extraDecor",
-        extra_breakfast AS "extraBreakfast",
-        total_room AS "totalRoom",
-        total_extra AS "totalExtra",
-        created_by AS "receivedBy",
-        created_at AS "createdAt"
-        FROM bookings WHERE id = $1 LIMIT 1
+          bookings.id,
+          bookings.guest,
+          guests.name AS "guestName",
+          bookings.room,
+          bookings.booked_by AS "bookedBy",
+          bookings.start_date AS "startDate",
+          bookings.end_date AS "endDate",
+          bookings.deposit,
+          bookings.paid,
+          bookings.discount,
+          bookings.checked_in AS "checkedIn",
+          bookings.checked_out AS "checkedOut",
+          bookings.extra_person AS "extraPerson",
+          bookings.extra_bed AS "extraBed",
+          bookings.extra_decor AS "extraDecor",
+          bookings.extra_breakfast AS "extraBreakfast",
+          bookings.total_room AS "totalRoom",
+          bookings.total_extra AS "totalExtra",
+          bookings.created_by AS "receivedBy",
+          bookings.created_at AS "createdAt"
+        FROM 
+          bookings
+        JOIN
+          guests
+        ON
+          bookings.guest = guests.id
+        WHERE 
+          bookings.id = $1 LIMIT 1
         `,
         values: [id]
       }

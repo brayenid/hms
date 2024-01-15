@@ -83,9 +83,9 @@ class BookingController {
       await this.roomService.checkRoomCleanliness(room, checkedIn)
       await this.service.addBooking(payload)
       if (checkedIn) {
-        await this.logService.addLog(`Booking baru : ${bookedBy} (Direct_Check-In)`, id)
+        await this.logService.addLog(`Booking baru : ${startDate} > ${endDate} (Direct_Check-In)`, id)
       } else {
-        await this.logService.addLog(`Booking baru : ${bookedBy}`, id)
+        await this.logService.addLog(`Booking baru : ${startDate} > ${endDate}`, id)
       }
 
       return res.status(201).json({
@@ -257,7 +257,7 @@ class BookingController {
   }
 
   async checkInBooking(req, res) {
-    const { bed, breakfast, person, decor, deposit, guest, totalExtra, paid } = req.body
+    const { bed, breakfast, person, decor, deposit, guest, totalExtra, paid, startDate, endDate } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
     const initialDeposit = await this.depositService.getDeposit()
@@ -289,7 +289,7 @@ class BookingController {
       }
 
       await this.service.checkInBooking(payload)
-      await this.logService.addLog(`Checkin baru : ${bookId}`, admin)
+      await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
 
       return res.status(200).json({
         status: 'success',
@@ -304,7 +304,7 @@ class BookingController {
   }
 
   async checkOutBooking(req, res) {
-    const { fines, paid, discount } = req.body
+    const { fines, paid, discount, roomNumber } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
 
@@ -337,7 +337,7 @@ class BookingController {
         discount
       }
       const invoiceNumber = await this.transactionService.addTransaction(transactionPayload)
-      await this.logService.addLog(`Checkout baru : ${bookId}`, admin)
+      await this.logService.addLog(`Check-out baru : ${roomNumber}`, admin)
 
       return res.status(200).json({
         status: 'success',

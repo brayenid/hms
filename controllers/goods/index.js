@@ -14,10 +14,10 @@ class GoodsController {
     const { name, price, stock } = req.body
     const { id: admin } = req.session.user
 
-    if (!name || !price || !stock) {
+    if (!name || !stock) {
       return res.status(400).json({
         status: 'fail',
-        message: 'Semua parameter (name, price, stock) harus disediakan.'
+        message: 'Semua parameter (name, stock) harus disediakan.'
       })
     }
 

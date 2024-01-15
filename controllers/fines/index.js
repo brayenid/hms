@@ -1,9 +1,12 @@
 const autoBind = require('auto-bind')
 const FinesService = require('../../services/FinesService')
+const LogService = require('../../services/LogService')
 
 class FinesController {
   constructor() {
     this.service = new FinesService()
+    this.logService = new LogService()
+
     autoBind(this)
   }
 
@@ -20,6 +23,7 @@ class FinesController {
 
     try {
       await this.service.addFine({ fine, price, admin })
+      await this.logService.addLog(`Tambah denda baru : ${fine}`, admin)
 
       return res.status(200).json({
         status: 'success',
@@ -47,6 +51,7 @@ class FinesController {
 
     try {
       await this.service.putFine({ id, fine, price, admin })
+      await this.logService.addLog(`Denda diperbaharui : ${fine}`, admin)
 
       return res.status(200).json({
         status: 'success',
@@ -103,6 +108,7 @@ class FinesController {
 
   async removeFine(req, res) {
     const { id } = req.params
+    const { id: admin } = req.session.user
 
     if (!id) {
       return res.status(400).json({
@@ -113,6 +119,7 @@ class FinesController {
 
     try {
       await this.service.removeFine(id)
+      await this.logService.addLog(`Denda dihapus : ${id}`, admin)
 
       return res.status(200).json({
         status: 'success',

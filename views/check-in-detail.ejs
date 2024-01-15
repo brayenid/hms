@@ -119,11 +119,11 @@
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-total" class="flex-[1]">Harga</label>
-          <input type="text" id="room-total" required="" class="flex-[6] input-disable" value="0" disabled />
+          <input type="text" id="room-total" required="" class="flex-[4] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-paid" class="flex-[1]">Sudah Terbayar</label>
-          <input type="text" id="room-paid" required="" class="flex-[6] input-disable" value="0" disabled />
+          <input type="text" id="room-paid" required="" class="flex-[4] input-disable" value="0" disabled />
         </div>
         <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
           <label for="room-discount" class="flex-[1]">Potongan Harga</label>
@@ -131,7 +131,7 @@
             type="text"
             id="room-discount"
             required=""
-            class="flex-[6] input-disable"
+            class="flex-[4] input-disable"
             value="<%= addSeparator(detail.discount) %>"
             disabled />
         </div>
@@ -141,7 +141,7 @@
             type="text"
             id="room-pay"
             required=""
-            class="flex-[6] !bg-gray-50 !border-blue-600 !text-blue-600 dark:!text-white dark:!bg-gray-700"
+            class="flex-[4] !bg-gray-50 !border-blue-600 !text-blue-600 dark:!text-white dark:!bg-gray-700"
             value="0"
             disabled />
         </div>
@@ -473,7 +473,9 @@
       breakfast: initBreakfastQty,
       decor: extraDecor,
       totalExtra,
-      paid: totalPrice
+      paid: totalPrice,
+      startDate: '<%= detail.startDate %>',
+      endDate: '<%= detail.endDate %>'
     }
 
     const { isConfirmed } = await Swal.fire({

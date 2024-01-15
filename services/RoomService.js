@@ -55,7 +55,7 @@ class RoomService {
     }
   }
 
-  async getRooms(search = '', smoking, bed) {
+  async getRooms(search = '', smoking, bed, clean, limit = 20) {
     try {
       const query = {
         text: `
@@ -86,11 +86,21 @@ class RoomService {
         query.text += ' AND rooms.smoking = false'
       }
 
+      if (clean === 'true') {
+        query.text += ' AND rooms.cleaned = true'
+      } else if (clean === 'false') {
+        query.text += ' AND rooms.cleaned = false'
+      }
+
       if (bed) {
         query.text += ' AND rooms.bed = $2'
         query.values.push(bed)
+        query.text += ' ORDER BY rooms.number ASC LIMIT $3'
+        query.values.push(limit)
+      } else {
+        query.text += ' ORDER BY rooms.number ASC LIMIT $2'
+        query.values.push(limit)
       }
-      query.text += ' ORDER BY rooms.number ASC'
       const { rows, rowCount } = await this._pool.query(query)
       return {
         total: rowCount,
@@ -189,8 +199,30 @@ class RoomService {
 
   async getRoomsDirty() {
     try {
-      const { rowCount } = await this._pool.query('SELECT id FROM rooms WHERE cleaned = false')
-      return rowCount
+      const { rowCount, rows } = await this._pool.query(`
+      SELECT 
+        r.id, 
+        r.number,
+        rc.category,
+        r.available,
+        r.cleaned
+      FROM 
+        rooms r
+      JOIN
+        rooms_cat rc
+      ON
+        r.category = rc.id
+      WHERE 
+        cleaned = false
+      ORDER BY
+        r.number
+      ASC
+      `)
+
+      return {
+        total: rowCount,
+        data: rows
+      }
     } catch (error) {
       throw new Error(`Get room dirty : ${error.message}`)
     }

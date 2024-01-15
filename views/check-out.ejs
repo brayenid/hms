@@ -6,7 +6,7 @@
       <table id="table-cats" class="table_fb">
         <thead class="table_fb__head">
           <tr>
-            <th scope="col">Dipesan Oleh</th>
+            <th scope="col">Tamu</th>
             <th scope="col">Kamar</th>
             <th scope="col">Check In</th>
             <th scope="col">Check Out</th>
@@ -36,7 +36,7 @@
       bookings.forEach((data) => {
         const element = `
           <tr>
-            <td>${data.bookedBy}</td>
+            <td>${data.name}</td>
             <td>${data.room}</td>
             <td>${data.startDate.split('-').reverse().join('-')}</td>
             <td>${data.endDate.split('-').reverse().join('-')}</td>

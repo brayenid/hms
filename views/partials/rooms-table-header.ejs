@@ -19,13 +19,22 @@
             </div>
             <input
               type="text"
-              id="simple-search"
+              id="search"
               name="search"
               class="block w-full p-2 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
               placeholder="Cari..."
               value="<%= query.search %>" />
           </div>
-          <div class="flex justify-center items-center gap-3">
+          <div class="flex flex-col items-stretch md:flex-row justify-center md:items-center gap-3">
+            <div>
+              <input
+                type="number"
+                id="limit"
+                name="limit"
+                class="block w-full p-2 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                placeholder="Limit data yang tampil"
+                value="<%= query.limit || 20 %>" />
+            </div>
             <button
               id="smooking-room-btn"
               data-dropdown-toggle="smoking-dropdown"
@@ -151,10 +160,86 @@
               </ul>
             </div>
             <button
+              id="clean-room-btn"
+              data-dropdown-toggle="clean-dropdown"
+              class="flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg md:w-auto focus:outline-none hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
+              type="button">
+              Kebersihan
+              <svg
+                class="-mr-1 ml-1.5 w-5 h-5"
+                fill="currentColor"
+                viewbox="0 0 20 20"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+              </svg>
+            </button>
+            <div id="clean-dropdown" class="z-10 hidden bg-white rounded-lg shadow dark:bg-gray-700 px-4">
+              <ul class="text-sm font-medium text-gray-900dark:text-white">
+                <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
+                  <div class="flex items-center ps-3">
+                    <input
+                      id="clean-all"
+                      type="radio"
+                      value=""
+                      name="clean"
+                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700 dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500"
+                      checked />
+                    <label for="clean-all" class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >All
+                    </label>
+                  </div>
+                </li>
+                <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
+                  <div class="flex items-center ps-3">
+                    <input id="clean-true" type="radio" value="true" name="clean" class="w-4 h-4 text-blue-600
+                    bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
+                    dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.clean
+                    === 'true' ? 'checked' : '' %> />
+                    <label
+                      for="clean-true"
+                      class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >Bersih
+                    </label>
+                  </div>
+                </li>
+                <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
+                  <div class="flex items-center ps-3">
+                    <input id="clean-false" type="radio" value="false" name="clean" class="w-4 h-4 text-blue-600
+                    bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
+                    dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.clean
+                    === 'false' ? 'checked' : '' %>/>
+                    <label
+                      for="clean-false"
+                      class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >Kotor</label
+                    >
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <button
               class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-white bg-blue-700 border border-gray-200 rounded-lg md:w-auto focus:outline-none hover:bg-blue-800 hover:text-white focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
               type="submit">
               Cari
             </button>
+            <a
+              href="/print/room-dirty"
+              title="Cetak daftar kamar kotor"
+              class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-white bg-rose-700 border border-gray-200 rounded-lg md:w-auto focus:outline-none hover:bg-rose-800 hover:text-white focus:ring-4 focus:ring-rose-200 dark:focus:ring-rose-900 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 256 256">
+                <g fill="currentColor">
+                  <path
+                    d="M232 96v80h-40v-24H64v24H24V96c0-8.84 7.76-16 17.33-16h173.34c9.57 0 17.33 7.16 17.33 16"
+                    opacity=".2" />
+                  <path
+                    d="M214.67 72H200V40a8 8 0 0 0-8-8H64a8 8 0 0 0-8 8v32H41.33C27.36 72 16 82.77 16 96v80a8 8 0 0 0 8 8h32v32a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-32h32a8 8 0 0 0 8-8V96c0-13.23-11.36-24-25.33-24M72 48h112v24H72Zm112 160H72v-48h112Zm40-40h-24v-16a8 8 0 0 0-8-8H64a8 8 0 0 0-8 8v16H32V96c0-4.41 4.19-8 9.33-8h173.34c5.14 0 9.33 3.59 9.33 8Zm-24-52a12 12 0 1 1-12-12a12 12 0 0 1 12 12" />
+                </g>
+              </svg>
+            </a>
           </div>
         </form>
       </div>

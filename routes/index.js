@@ -22,6 +22,7 @@ const GoodsController = require('../controllers/goods')
 const GoodSalesController = require('../controllers/goods-sales')
 const TransactionController = require('../controllers/transactions')
 const LogsController = require('../controllers/logs')
+const HotelInfoController = require('../controllers/hotel-info')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -38,6 +39,7 @@ const goodsController = new GoodsController()
 const goodsSalesController = new GoodSalesController()
 const transactionsController = new TransactionController()
 const logsController = new LogsController()
+const hotelInfoController = new HotelInfoController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -135,10 +137,12 @@ router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesCont
 router.get('/api/transactions', authMiddlewareSudo.validate, transactionsController.getTransactions)
 router.get('/api/transactions/:transactionId', authMiddlewareSudo.validate, transactionsController.getTransactionById)
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
-router.get('/report/csv', authMiddlewareFD.validate, transactionsController.transactionToCsv)
 
 // LOGS
 router.delete('/api/logs', authMiddlewareSudo.validate, logsController.removeLogs)
+
+// HOTEL INFO
+router.put('/api/hotel/info', authMiddlewareSudo.validate, hotelInfoController.putHotelInfo)
 
 // VIEWS
 
@@ -156,6 +160,7 @@ router.get('/category/:roomId', authMiddlewareFDView.validate, dashboard.roomCat
 router.get('/room', authMiddlewareFDView.validate, dashboard.room)
 router.get('/room/:roomId', authMiddlewareFDView.validate, dashboard.roomDetail)
 router.get('/room-availability', authMiddlewareFDView.validate, dashboard.roomAvailability)
+router.get('/print/room-dirty', authMiddlewareFDView.validate, dashboard.printDirtyRoom)
 
 // BOOKING
 router.get('/booking', authMiddlewareFDView.validate, dashboard.booking)
@@ -172,6 +177,7 @@ router.get('/checkin/:id', authMiddlewareFDView.validate, dashboard.checkInDetai
 // CHECK OUT
 router.get('/checkout', authMiddlewareFDView.validate, dashboard.checkOut)
 router.get('/checkout/:id', authMiddlewareFDView.validate, dashboard.checkOutDetail)
+router.get('/print/checkout/', authMiddlewareFDView.validate, dashboard.printActiveRoom)
 
 // EXTRA
 router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
@@ -209,4 +215,8 @@ router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.reset
 
 // LOGS
 router.get('/log', authMiddlewareSudoView.validate, dashboard.logs)
+
+// HOTEL INFO
+router.get('/hotel-info', authMiddlewareSudoView.validate, dashboard.hotelInfo)
+
 module.exports = router

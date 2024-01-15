@@ -80,7 +80,6 @@
             name,
             role
           }
-          console.log(payload)
           await axios.put('/api/sudo/admin/<%= id %>', payload)
           await Swal.fire({
             title: 'Berhasil!',

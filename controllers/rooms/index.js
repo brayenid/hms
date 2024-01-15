@@ -1,9 +1,11 @@
 const autoBind = require('auto-bind')
 const RoomService = require('../../services/RoomService')
+const LogService = require('../../services/LogService')
 
 class RoomController {
   constructor() {
     this.service = new RoomService()
+    this.logService = new LogService()
 
     autoBind(this)
   }
@@ -22,6 +24,7 @@ class RoomController {
 
     try {
       await this.service.addRoom(payload)
+      await this.logService.addLog(`Kamar baru ditambahkan : ${number}`, adminId)
 
       return res.status(201).json({
         status: 'success',
@@ -51,7 +54,10 @@ class RoomController {
     }
 
     try {
+      const { number } = await this.service.getRoomById(roomId)
+
       await this.service.putRoom(payload)
+      await this.logService.addLog(`Kamar diperbaharui : ${number}`, adminId)
 
       return res.status(200).json({
         status: 'success',
@@ -67,8 +73,12 @@ class RoomController {
 
   async removeRoom(req, res) {
     const { roomId } = req.params
+    const { id } = req.session.user
+
     try {
+      const { number } = await this.service.getRoomById(roomId)
       await this.service.deleteRoom(roomId)
+      await this.logService.addLog(`Kamar dihapus : ${number}`, id)
 
       return res.status(200).json({
         status: 'success',
@@ -118,9 +128,13 @@ class RoomController {
   async setRoomCleaniness(req, res) {
     const { cleaniness } = req.body
     const { roomId } = req.params
+    const { id } = req.session.user
 
     try {
+      const { number } = await this.service.getRoomById(roomId)
+
       await this.service.patchRoomCleaniness(roomId, cleaniness)
+      await this.logService.addLog(`Kamar dibersihkan : ${number}`, id)
 
       return res.status(200).json({
         status: 'success',

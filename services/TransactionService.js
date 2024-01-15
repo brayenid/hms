@@ -203,7 +203,6 @@ class TransactionService {
 
       return rows
     } catch (error) {
-      console.log(error)
       throw new Error(`Get transactions report : ${error.message}`)
     }
   }

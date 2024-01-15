@@ -38,5 +38,6 @@ app.use((req, res) => {
 })
 
 app.listen(config.port, () => {
+  /* eslint-disable no-console */
   console.log(`server is running on http://${config.host}:${config.port}`)
 })

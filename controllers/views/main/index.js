@@ -9,6 +9,7 @@ const TransactionService = require('../../../services/TransactionService')
 const GoodsSalesService = require('../../../services/GoodsSalesService')
 const AccountService = require('../../../services/AccountService.js')
 const LogService = require('../../../services/LogService.js')
+const HotelInfoService = require('../../../services/HotelInfoService.js')
 
 const { addSeparator, calculateNights } = require('../../../globals/helper')
 
@@ -22,16 +23,24 @@ const transactionService = new TransactionService()
 const goodsSalesService = new GoodsSalesService()
 const accountsService = new AccountService()
 const logService = new LogService()
+const hotelInfoService = new HotelInfoService()
 
 const moment = require('../../../public/scripts/moment.min.js')
+const autoBind = require('auto-bind')
 class Dashboard {
+  constructor() {
+    autoBind(this)
+  }
+
   async main(req, res) {
     const { role, name: accName } = req.session.user
     const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
     const upcomingCheckOut = await bookingService.getBookInfoByCheckOut(5)
     const numberOfRooms = await roomService.getRoomFreqs()
     const guestSleepIn = await bookingService.getGuestSleepIn()
-    const dirtyRooms = await roomService.getRoomsDirty()
+    const { total } = await roomService.getRoomsDirty()
+
+    const hotel = await this._getHotelInfo()
 
     res.render('index.ejs', {
       title: 'Dashboard',
@@ -41,25 +50,39 @@ class Dashboard {
       upcomingCheckOut,
       numberOfRooms,
       guestSleepIn,
-      dirtyRooms
+      dirtyRooms: total,
+      hotel
     })
   }
 
-  login(req, res) {
-    res.render('login.ejs', {
-      layout: 'partials/auth-layout',
-      title: 'Masuk Akun Anda'
-    })
+  async login(req, res) {
+    try {
+      const hotel = await this._getHotelInfo()
+
+      res.render('login.ejs', {
+        layout: 'partials/auth-layout',
+        title: 'Masuk Akun Anda',
+        hotel
+      })
+    } catch (error) {
+      res.render('/')
+    }
   }
 
-  roomCategory(req, res) {
-    const { role, name: accName } = req.session.user
+  async roomCategory(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('room-cat.ejs', {
-      title: 'Tambahkan Kategori Kamar',
-      role,
-      accName
-    })
+      res.render('room-cat.ejs', {
+        title: 'Tambahkan Kategori Kamar',
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.render('/')
+    }
   }
 
   async roomCategoryDetail(req, res) {
@@ -68,12 +91,15 @@ class Dashboard {
     const { role, name: accName } = req.session.user
 
     try {
+      const hotel = await this._getHotelInfo()
       const data = await roomCatService.getRoomById(roomId)
+
       res.render('room-cat-detail.ejs', {
         title: 'Edit kategori',
         data,
         role,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/category')
@@ -82,10 +108,11 @@ class Dashboard {
 
   async room(req, res) {
     const { role, name: accName } = req.session.user
-    const { search, smoking, bed } = req.query
+    const { search, smoking, bed, limit, clean } = req.query
 
     try {
-      const rooms = (await roomService.getRooms(search, smoking, bed)).rooms
+      const rooms = (await roomService.getRooms(search, smoking, bed, clean, limit)).rooms
+      const hotel = await this._getHotelInfo()
 
       res.render('room.ejs', {
         title: 'Tambahkan Kamar Baru',
@@ -93,7 +120,8 @@ class Dashboard {
         role,
         accName,
         rooms,
-        addSeparator
+        addSeparator,
+        hotel
       })
     } catch (error) {
       res.redirect('/')
@@ -107,11 +135,14 @@ class Dashboard {
 
     try {
       const data = await roomService.getRoomById(roomId)
+      const hotel = await this._getHotelInfo()
+
       res.render('room-detail.ejs', {
         title: 'Edit Kamar',
         data,
         role,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/room')
@@ -119,61 +150,79 @@ class Dashboard {
   }
 
   async booking(req, res) {
-    const extraPriceService = new ExtraPriceService()
-    const extraPrice = await extraPriceService.getExtraPrice()
-    const { role, name: accName } = req.session.user
+    try {
+      const extraPriceService = new ExtraPriceService()
+      const extraPrice = await extraPriceService.getExtraPrice()
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    const prices = {
-      person: 0,
-      bed: 0,
-      breakfast: 0
-    }
-
-    /* eslint-disable no-prototype-builtins */
-    extraPrice.forEach((data) => {
-      const { extra, price } = data
-      if (prices.hasOwnProperty(extra)) {
-        prices[extra] = price
+      const prices = {
+        person: 0,
+        bed: 0,
+        breakfast: 0
       }
-    })
 
-    res.render('booking.ejs', {
-      title: 'Tambahkan Data Booking Baru',
-      person: prices.person,
-      bed: prices.bed,
-      breakfast: prices.breakfast,
-      role,
-      accName
-    })
+      /* eslint-disable no-prototype-builtins */
+      extraPrice.forEach((data) => {
+        const { extra, price } = data
+        if (prices.hasOwnProperty(extra)) {
+          prices[extra] = price
+        }
+      })
+
+      res.render('booking.ejs', {
+        title: 'Tambahkan Data Booking Baru',
+        person: prices.person,
+        bed: prices.bed,
+        breakfast: prices.breakfast,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
-  guestsPopup(req, res) {
-    const { role, name: accName } = req.session.user
+  async guestsPopup(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('guest-popup.ejs', {
-      layout: 'partials/auth-layout',
-      title: 'Tambahkan Tamu Baru',
-      nationalities,
-      role,
-      accName
-    })
+      res.render('guest-popup.ejs', {
+        layout: 'partials/auth-layout',
+        title: 'Tambahkan Tamu Baru',
+        nationalities,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
-  guest(req, res) {
-    const { role, name: accName } = req.session.user
+  async guest(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('guest.ejs', {
-      title: 'Daftar Tamu',
-      query: req.query,
-      role,
-      nationalities,
-      accName
-    })
+      res.render('guest.ejs', {
+        title: 'Daftar Tamu',
+        query: req.query,
+        role,
+        nationalities,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async guestDetail(req, res) {
     const { role, name: accName } = req.session.user
-
+    const hotel = await this._getHotelInfo()
     const { guestId } = req.params
 
     const guestDetail = await guestService.getGuestById(guestId)
@@ -183,19 +232,26 @@ class Dashboard {
       role,
       nationalities,
       guestDetail,
-      accName
+      accName,
+      hotel
     })
   }
 
-  checkIn(req, res) {
-    const { role, name: accName } = req.session.user
+  async checkIn(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('check-in', {
-      title: 'Daftar Check-In Yang Akan Datang',
-      query: req.query,
-      role,
-      accName
-    })
+      res.render('check-in', {
+        title: 'Daftar Check-In Yang Akan Datang',
+        query: req.query,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async checkInDetail(req, res) {
@@ -227,6 +283,8 @@ class Dashboard {
       const { number, bed, smoking, category: roomCat } = await roomService.getRoomById(detail.room)
       const { category } = await roomCatService.getRoomById(roomCat)
 
+      const hotel = await this._getHotelInfo()
+
       detail.startDateReverse = setIDDatestyle(detail.startDate)
       detail.endDateReverse = setIDDatestyle(detail.endDate)
       detail.roomNumber = number
@@ -248,22 +306,29 @@ class Dashboard {
         deposit: initialDeposit,
         role,
         accName,
-        addSeparator
+        addSeparator,
+        hotel
       })
     } catch (error) {
       res.redirect('/checkin')
     }
   }
 
-  checkOut(req, res) {
-    const { role, name: accName } = req.session.user
+  async checkOut(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('check-out', {
-      title: 'Daftar Check-Out Yang Akan Datang',
-      query: req.query,
-      role,
-      accName
-    })
+      res.render('check-out', {
+        title: 'Daftar Check-Out Yang Akan Datang',
+        query: req.query,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async checkOutDetail(req, res) {
@@ -295,6 +360,8 @@ class Dashboard {
       const { number, bed, smoking, category: roomCat } = await roomService.getRoomById(detail.room)
       const { category, detail: roomDetail } = await roomCatService.getRoomById(roomCat)
 
+      const hotel = await this._getHotelInfo()
+
       detail.startDateReverse = setIDDatestyle(detail.startDate)
       detail.endDateReverse = setIDDatestyle(detail.endDate)
       detail.roomNumber = number
@@ -317,7 +384,8 @@ class Dashboard {
         deposit: initialDeposit,
         role,
         addSeparator,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/checkout')
@@ -325,81 +393,123 @@ class Dashboard {
   }
 
   async extraPrice(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    const extraPriceService = new ExtraPriceService()
-    const extraPrice = await extraPriceService.getExtraPrice()
-    res.render('extra-price.ejs', {
-      title: 'Atur Harga Ekstra Kamar',
-      extraPrice,
-      role,
-      accName
-    })
+      const extraPriceService = new ExtraPriceService()
+      const extraPrice = await extraPriceService.getExtraPrice()
+      res.render('extra-price.ejs', {
+        title: 'Atur Harga Ekstra Kamar',
+        extraPrice,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async deposit(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    const currentDeposit = await depositService.getDeposit()
-    res.render('deposit.ejs', {
-      title: 'Atur Harga Deposit',
-      currentDeposit,
-      role,
-      accName
-    })
+      const currentDeposit = await depositService.getDeposit()
+      res.render('deposit.ejs', {
+        title: 'Atur Harga Deposit',
+        currentDeposit,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async fines(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('fines.ejs', {
-      title: 'Atur Denda',
-      role,
-      accName
-    })
+      res.render('fines.ejs', {
+        title: 'Atur Denda',
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async goods(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('goods.ejs', {
-      title: 'Atur Barang Penjualan',
-      role,
-      query: req.query,
-      accName
-    })
+      res.render('goods.ejs', {
+        title: 'Atur Barang Penjualan',
+        role,
+        query: req.query,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async goodsDetail(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('goods-detail.ejs', {
-      title: 'Atur Barang Penjualan',
-      role,
-      goodsId: req.params.id,
-      accName
-    })
+      res.render('goods-detail.ejs', {
+        title: 'Atur Barang Penjualan',
+        role,
+        goodsId: req.params.id,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async goodsSales(req, res) {
-    const { role, name: accName } = req.session.user
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('goods-sales.ejs', {
-      title: 'Tambah Data Pembelian Barang',
-      role,
-      accName
-    })
+      res.render('goods-sales.ejs', {
+        title: 'Tambah Data Pembelian Barang',
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
-  transactions(req, res) {
-    const { role, name: accName } = req.session.user
+  async transactions(req, res) {
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
 
-    res.render('transactions.ejs', {
-      title: 'Daftar Transaksi Hotel',
-      query: req.query,
-      role,
-      accName
-    })
+      res.render('transactions.ejs', {
+        title: 'Daftar Transaksi Hotel',
+        query: req.query,
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
   }
 
   async transactionDetail(req, res) {
@@ -409,6 +519,8 @@ class Dashboard {
     try {
       const resTransaction = await transactionService.getTransactionById(id)
       const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      const hotel = await this._getHotelInfo()
+
       let salesTotal = 0
       if (resSales.length) {
         salesTotal = resSales.reduce((a, b) => {
@@ -428,7 +540,8 @@ class Dashboard {
         sales,
         addSeparator,
         calculateNights,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -443,6 +556,8 @@ class Dashboard {
     try {
       const resTransaction = await transactionService.getTransactionById(id)
       const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      const hotel = await this._getHotelInfo()
+
       let salesTotal = 0
       if (resSales.length) {
         salesTotal = resSales.reduce((a, b) => {
@@ -453,7 +568,7 @@ class Dashboard {
         total: salesTotal,
         data: resSales
       }
-      await res.render('invoice.ejs', {
+      res.render('invoice.ejs', {
         layout: 'partials/auth-layout',
         title: 'Bill Hotel',
         role,
@@ -462,7 +577,8 @@ class Dashboard {
         addSeparator,
         calculateNights,
         moment,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -477,6 +593,8 @@ class Dashboard {
     try {
       const resTransaction = await transactionService.getTransactionById(id)
       const resSales = await goodsSalesService.getGoodsSalesByBooking(resTransaction.bookingId)
+      const hotel = await this._getHotelInfo()
+
       let salesTotal = 0
       if (resSales.length) {
         salesTotal = resSales.reduce((a, b) => {
@@ -488,7 +606,7 @@ class Dashboard {
         total: salesTotal,
         data: resSales
       }
-      await res.render('invoice-historic.ejs', {
+      res.render('invoice-historic.ejs', {
         layout: 'partials/auth-layout',
         title: 'Bill Hotel Historis',
         role,
@@ -497,7 +615,8 @@ class Dashboard {
         addSeparator,
         calculateNights,
         moment,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -511,6 +630,8 @@ class Dashboard {
 
     try {
       const reports = await transactionService.transactionsReport(limit, search, start, end)
+      const hotel = await this._getHotelInfo()
+
       let total = 0
       if (reports.length) {
         total = reports.reduce((a, b) => {
@@ -524,10 +645,10 @@ class Dashboard {
         addSeparator,
         total,
         query: req.query,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
-      console.log(error)
       res.redirect('/transaction')
     }
   }
@@ -538,16 +659,18 @@ class Dashboard {
 
     try {
       const reports = await goodsSalesService.getGoodsSales(limit)
+      const hotel = await this._getHotelInfo()
+
       res.render('pos-report.ejs', {
         title: 'Laporan POS',
         role,
         reports,
         addSeparator,
         query: req.query,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
-      console.log(error)
       res.redirect('/transaction')
     }
   }
@@ -558,15 +681,17 @@ class Dashboard {
 
     try {
       const accounts = await accountsService.getAccounts(search)
+      const hotel = await this._getHotelInfo()
+
       res.render('account.ejs', {
         title: 'Manajemen Akun',
         role,
         accName,
         accounts,
-        query: req.query
+        query: req.query,
+        hotel
       })
     } catch (error) {
-      console.log(error)
       res.redirect('/')
     }
   }
@@ -576,15 +701,17 @@ class Dashboard {
     const { id } = req.params
     try {
       const account = await accountsService.getAccountById(id)
+      const hotel = await this._getHotelInfo()
+
       res.render('account-detail.ejs', {
         title: 'Ubah Akun',
         role,
         accName,
         account,
-        id
+        id,
+        hotel
       })
     } catch (error) {
-      console.log(error)
       res.redirect('/account')
     }
   }
@@ -593,10 +720,13 @@ class Dashboard {
     const { role, name: accName } = req.session.user
 
     try {
+      const hotel = await this._getHotelInfo()
+
       res.render('credential.ejs', {
         title: 'Atur Kredensial',
         role,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/')
@@ -607,10 +737,13 @@ class Dashboard {
     const { role, name: accName } = req.session.user
 
     try {
+      const hotel = await this._getHotelInfo()
+
       res.render('reset-credential.ejs', {
         title: 'Reset Kredensial',
         role,
-        accName
+        accName,
+        hotel
       })
     } catch (error) {
       res.redirect('/')
@@ -623,15 +756,17 @@ class Dashboard {
 
     try {
       const logs = await logService.getLogs(limit)
+      const hotel = await this._getHotelInfo()
+
       res.render('logs.ejs', {
         title: 'Log Aktivitas',
         role,
         accName,
         logs,
-        query: req.query
+        query: req.query,
+        hotel
       })
     } catch (error) {
-      console.log(error)
       res.redirect('/')
     }
   }
@@ -646,15 +781,80 @@ class Dashboard {
       if (roomsList.length) {
         rooms = roomsList
       }
+      const hotel = await this._getHotelInfo()
+
       res.render('room-availability.ejs', {
         title: 'Cek Ketersediaan Kamar',
         role,
         accName,
-        rooms
+        rooms,
+        hotel
       })
     } catch (error) {
       res.redirect('/')
     }
+  }
+
+  async printActiveRoom(req, res) {
+    const { role, name: accName } = req.session.user
+
+    try {
+      const response = await bookingService.getBookInfoByCheckOut(100)
+      const hotel = await this._getHotelInfo()
+
+      res.render('print-active-guest.ejs', {
+        title: 'Cetak Tamu Aktif',
+        layout: 'partials/auth-layout.ejs',
+        role,
+        accName,
+        response,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/checkout')
+    }
+  }
+
+  async printDirtyRoom(req, res) {
+    const { role, name: accName } = req.session.user
+
+    try {
+      const response = (await roomService.getRoomsDirty()).data
+      const hotel = await this._getHotelInfo()
+
+      res.render('print-dirty-room.ejs', {
+        title: 'Cetak Kamar Kotor',
+        layout: 'partials/auth-layout.ejs',
+        role,
+        accName,
+        response,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/room')
+    }
+  }
+
+  async hotelInfo(req, res) {
+    const { role, name: accName } = req.session.user
+
+    try {
+      const hotel = await this._getHotelInfo()
+
+      res.render('hotel-info.ejs', {
+        title: 'Informasi Dasar Hotel',
+        role,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async _getHotelInfo() {
+    const hotel = await hotelInfoService.getHotelInfo()
+    return hotel
   }
 }
 

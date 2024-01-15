@@ -1,30 +1,32 @@
-<div class="overflow-x-auto">
+<div class="content_container w-full">
   <%- include('partials/pos-report-header.ejs') %>
-  <table class="min-w-full bg-white border border-gray-300 text-sm">
-    <thead class="text-left">
-      <tr>
-        <th class="py-2 px-4 border-b">Barang</th>
-        <th class="py-2 px-4 border-b">Qty</th>
-        <th class="py-2 px-4 border-b">Total</th>
-        <th class="py-2 px-4 border-b">Settled</th>
-      </tr>
-    </thead>
-    <tbody>
-      <!-- Your transaction data loop goes here -->
-      <!-- Example row -->
-      <% reports.forEach(report => { %>
-      <tr>
-        <td class="py-2 px-4 border-b"><%= report.name %></td>
-        <td class="py-2 px-4 border-b"><%= report.quantity %></td>
-        <td class="py-2 px-4 border-b"><%= addSeparator(report.totalSales) %></td>
-        <td class="py-2 px-4 border-b">
-          <%= report.created_at.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
-        </td>
-      </tr>
-      <% }) %>
-      <!-- End of example row -->
-    </tbody>
-  </table>
+  <div class="overflow-x-auto">
+    <table class="w-full text-gray-700 dark:text-white text-xs">
+      <thead class="text-left">
+        <tr>
+          <th class="py-2 px-4 border-b">Barang</th>
+          <th class="py-2 px-4 border-b">Qty</th>
+          <th class="py-2 px-4 border-b">Total</th>
+          <th class="py-2 px-4 border-b">Settled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Your transaction data loop goes here -->
+        <!-- Example row -->
+        <% reports.forEach(report => { %>
+        <tr>
+          <td class="py-2 px-4 border-b"><%= report.name %></td>
+          <td class="py-2 px-4 border-b"><%= report.quantity %></td>
+          <td class="py-2 px-4 border-b"><%= addSeparator(report.totalSales) %></td>
+          <td class="py-2 px-4 border-b">
+            <%= report.created_at.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
+          </td>
+        </tr>
+        <% }) %>
+        <!-- End of example row -->
+      </tbody>
+    </table>
+  </div>
 </div>
 <script>
   const transactions = JSON.parse('<%- JSON.stringify(reports) %>')
