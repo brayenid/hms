@@ -45,7 +45,7 @@ class AccountService {
       text: `
       SELECT id, username, role, name
       FROM accounts 
-      WHERE username ILIKE $1`,
+      WHERE (username ILIKE $1 OR name ILIKE $1) AND id != 'system'`,
       values: [`%${search}%`]
     }
     try {

@@ -1,8 +1,11 @@
 <div class="content_container">
   <div class="flex justify-between">
-    <h2 class="subhead">Logs</h2>
+    <div class="flex-[1]">
+      <h2 class="subhead mb-2">Logs</h2>
+      <p class="text-sm dark:text-white">Logs akan terhapus jika lebih dari 1 minggu.</p>
+    </div>
+    <div class="flex-[1]"><%- include('partials/logs-header.ejs') %></div>
   </div>
-  <%- include('partials/logs-header.ejs') %>
   <div class="table_container w-full">
     <table class="table_fb">
       <thead class="table_fb__head">
@@ -20,7 +23,6 @@
           <td class="px-2 py-2"><%= log.createdAt %></td>
         </tr>
         <% }) %> <% } else { %>
-
         <tr>
           <td colspan="3">Tidak ada data</td>
         </tr>

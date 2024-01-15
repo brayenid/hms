@@ -9,6 +9,7 @@ const { backupDb } = require('./globals/backuppg')
 const PgSession = require('connect-pg-simple')(session)
 const pgPool = new Pool()
 const cron = require('node-cron')
+const { clearOldLogs } = require('./globals/logs-control')
 
 app.use(
   session({
@@ -40,6 +41,10 @@ app.use((req, res) => {
 
 cron.schedule('0 0 * * *', () => {
   backupDb('backup', 7)
+})
+
+cron.schedule('0 0 * * 0', async () => {
+  clearOldLogs()
 })
 
 app.listen(config.port, () => {
