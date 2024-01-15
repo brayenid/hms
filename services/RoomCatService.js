@@ -57,7 +57,7 @@ class RoomCatService {
 
   async getCategories(search = '') {
     const query = {
-      text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1',
+      text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1 ORDER BY PRICE ASC',
       values: [`%${search}%`]
     }
 

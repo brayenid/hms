@@ -99,7 +99,8 @@ class Dashboard {
         data,
         role,
         accName,
-        hotel
+        hotel,
+        addSeparator
       })
     } catch (error) {
       res.redirect('/category')
@@ -310,6 +311,7 @@ class Dashboard {
         hotel
       })
     } catch (error) {
+      console.log(error)
       res.redirect('/checkin')
     }
   }

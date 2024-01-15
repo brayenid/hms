@@ -32,11 +32,12 @@ const backupDb = async (folder = 'backup', retentionDays = 7) => {
   const command = 'pg_dump'
   const fileName = `hms-${Date.now()}.pgsql`
   const filePath = path.join(folder, fileName)
-  const args = ['-U', db.sudo.user, '-F', 'c', `hms > ${filePath}`]
+  const dbUser = db.dev.user
+  const args = ['-U', dbUser, '-F', 'c', `hms > ${filePath}`]
 
   const env = {
     ...process.env,
-    PGPASSWORD: db.sudo.password
+    PGPASSWORD: db.dev.password
   }
 
   const fullCommand = `${command} ${args.join(' ')}`

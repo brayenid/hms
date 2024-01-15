@@ -275,7 +275,7 @@ class BookingService {
         SELECT 
           bookings.id,
           bookings.guest,
-          guests.name AS "guestName",
+          COALESCE(guests.name, 'No Guest') AS "guestName",
           bookings.room,
           bookings.booked_by AS "bookedBy",
           bookings.start_date AS "startDate",
@@ -295,7 +295,7 @@ class BookingService {
           bookings.created_at AS "createdAt"
         FROM 
           bookings
-        JOIN
+        LEFT JOIN
           guests
         ON
           bookings.guest = guests.id
