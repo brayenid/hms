@@ -213,8 +213,12 @@
           Setiap merubah kamar atau ekstra, jangan lupa klik simpan perubahan.
         </div>
       </div>
-      <button type="submit">Check-Out</button>
-      <button type="button" class="cyan" onClick="updateRoom()">Simpan Perubahan</button>
+      <div class="flex gap-2">
+        <button type="submit">Check-Out</button>
+        <div id="update-btn" class="hidden">
+          <button type="button" class="cyan" onClick="updateRoom()">Simpan Perubahan</button>
+        </div>
+      </div>
     </form>
     <div class="flex-1 flex flex-col gap-4">
       <div
@@ -699,7 +703,6 @@
 
   document.addEventListener('update-info', () => {
     // CO TOTAL
-
     const roomNumberEl = document.querySelector('.room-number')
     const roomCatEl = document.querySelector('.room-type')
     const roomSmokingEl = document.querySelector('.room-smoking')
@@ -718,6 +721,13 @@
 
     roomTotalEl.value = addSeparator(totalPrice)
     roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
+
+    // SAVE CHANGES STUFF
+    const updateBtn = document.querySelector('#update-btn')
+    if (isRoomChanged) {
+      console.log(isRoomChanged)
+      updateBtn.classList.remove('hidden')
+    }
   })
 
   // UPDATE ROOM

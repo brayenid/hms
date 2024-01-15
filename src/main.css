@@ -171,3 +171,22 @@
 .input-disable {
   @apply !bg-gray-200 !text-gray-500 dark:!bg-gray-900;
 }
+
+@media print {
+  .content_container {
+    @apply p-0 mx-auto bg-white border border-gray-200 dark:bg-gray-800 w-full rounded-md shadow-none  dark:border-gray-800;
+  }
+  .no-print {
+    display: none;
+  }
+  @page {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .print-control {
+    display: none;
+  }
+  .print-area {
+    display: none;
+  }
+}

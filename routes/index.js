@@ -203,6 +203,7 @@ router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.in
 
 // REPORTS
 router.get('/report', authMiddlewareSudoView.validate, dashboard.transactionReport)
+router.get('/print/report', authMiddlewareSudoView.validate, dashboard.transactionReportPrint)
 router.get('/pos-report', authMiddlewareSudoView.validate, dashboard.posReport)
 
 // ACCOUNTS

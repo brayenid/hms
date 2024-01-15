@@ -220,7 +220,8 @@ class BookingService {
         JOIN
           guests
         ON bookings.guest = guests.id
-        WHERE checked_out = false AND checked_in = true AND booked_by ILIKE $2
+        WHERE 
+          checked_out = false AND checked_in = true AND (booked_by ILIKE $2 OR guests.name ILIKE $2)
         `,
         values: [limit, `%${search}%`]
       }

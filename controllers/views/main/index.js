@@ -655,6 +655,37 @@ class Dashboard {
     }
   }
 
+  async transactionReportPrint(req, res) {
+    const { role, name: accName } = req.session.user
+
+    const { limit, start, end, search } = req.query
+
+    try {
+      const reports = await transactionService.transactionsReport(limit, search, start, end)
+      const hotel = await this._getHotelInfo()
+
+      let total = 0
+      if (reports.length) {
+        total = reports.reduce((a, b) => {
+          return a + b.grandTotal
+        }, 0)
+      }
+      res.render('transaction-report-print.ejs', {
+        title: 'Laporan Transaksi',
+        layout: 'partials/plain-layout',
+        role,
+        reports,
+        addSeparator,
+        total,
+        query: req.query,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/transaction')
+    }
+  }
+
   async posReport(req, res) {
     const { role, name: accName } = req.session.user
     const { limit } = req.query
