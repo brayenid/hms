@@ -195,6 +195,24 @@
           <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
         </div>
       </div>
+      <div
+        class="lg:col-span-4 flex items-center w-full p-4 mb-1 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
+        role="alert">
+        <svg
+          class="flex-shrink-0 inline w-4 h-4 me-3"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="currentColor"
+          viewBox="0 0 20 20">
+          <path
+            d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
+        </svg>
+        <span class="sr-only">Info</span>
+        <div>
+          <span class="font-medium">Info!</span>
+          Setiap merubah kamar atau ekstra, jangan lupa klik simpan perubahan.
+        </div>
+      </div>
       <button type="submit">Check-Out</button>
       <button type="button" class="cyan" onClick="updateRoom()">Simpan Perubahan</button>
     </form>
@@ -302,10 +320,12 @@
 
     return nightDifference
   }
+
   // INIT VALUE
   let finesTotal = 0
   let salesTotal = 0
   let totalCheckOutPrice = 0
+  let isRoomChanged = false
 
   // CONSTANT VALUE
   const bookingId = '<%= params %>'
@@ -358,6 +378,7 @@
     const price = initAddPerson * Number(e.target.value)
     extraPerson = price
     initPersonQty = Number(e.target.value)
+    isRoomChanged = true
 
     triggerUpdateEvent()
   })
@@ -366,6 +387,7 @@
     const price = initAddBed * Number(e.target.value)
     extraBed = price
     initBedQty = Number(e.target.value)
+    isRoomChanged = true
 
     triggerUpdateEvent()
   })
@@ -374,6 +396,7 @@
     const price = initAddBreakfast * Number(e.target.value)
     extraBreakfast = price
     initBreakfastQty = Number(e.target.value)
+    isRoomChanged = true
 
     triggerUpdateEvent()
   })
@@ -383,6 +406,8 @@
       e.target.value = 0
     }
     extraDecor = Number(removeCurrency(e.target.value))
+    isRoomChanged = true
+
     triggerUpdateEvent()
   })
 
@@ -491,6 +516,7 @@
 
     addHideClass('#rooms-list-suggestion')
     roomTotalEl.value = addSeparator(totalPrice)
+    isRoomChanged = true
 
     triggerUpdateEvent()
   }
@@ -534,7 +560,7 @@
   // CART SALES STUFF
   const deleteCartItem = async (id) => {
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menghapus item belanja ini?',
+      title: 'Yakin menghapus item ini?',
       text: 'Pastikan keputusan ini atas pertimbangan yang tepat',
       icon: 'question',
       showCancelButton: true,
@@ -548,7 +574,7 @@
         await axios.delete(`/api/sales/${id}`)
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Item belanja berhasil dihapus',
+          text: 'Item berhasil dihapus',
           icon: 'success',
           confirmButtonText: 'Oke!'
         })

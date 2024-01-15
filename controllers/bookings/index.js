@@ -159,9 +159,9 @@ class BookingController {
   }
 
   async getBookingInfoByDate(req, res) {
-    const { start, end } = req.query
+    const { start, end, search } = req.query
     try {
-      const response = await this.service.getBookInfoByDate(start, end)
+      const response = await this.service.getBookInfoByDate(start, end, search)
 
       return res.status(200).json({
         status: 'success',

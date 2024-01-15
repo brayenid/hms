@@ -331,7 +331,7 @@
   const settlementBtn = document.querySelector('#settlement-btn')
   settlementBtn.addEventListener('click', async () => {
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menyelesaikan pembelian?',
+      title: 'Yakin menyelesaikan transaksi?',
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
@@ -344,7 +344,7 @@
         await axios.post('/api/sales', { sales })
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Pembelian berhasil diselesaikan',
+          text: 'Transaksi berhasil diselesaikan',
           icon: 'success',
           confirmButtonText: 'Oke!'
         })

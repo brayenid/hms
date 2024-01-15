@@ -104,7 +104,7 @@ class BookingService {
     }
   }
 
-  async getBookInfoByDate(start, end) {
+  async getBookInfoByDate(start, end, search = '') {
     try {
       const query = {
         text: `
@@ -118,9 +118,12 @@ class BookingService {
           rooms_cat.price, 
           rooms.cleaned,
           rooms.available
-        FROM rooms
-        JOIN rooms_cat
-        ON rooms.category = rooms_cat.id
+        FROM 
+          rooms
+        JOIN 
+          rooms_cat
+        ON 
+          rooms.category = rooms_cat.id
         WHERE rooms.id NOT IN (
           SELECT room
           FROM bookings
@@ -129,9 +132,10 @@ class BookingService {
               ($2 >= start_date AND $2 < end_date) OR
               (start_date >= $1 AND end_date < $2)
           )
-        )
+        ) 
+          AND rooms.number::text ILIKE $3 OR rooms_cat.category ILIKE $3
         `,
-        values: [start, end]
+        values: [start, end, `%${search}%`]
       }
       const { rows } = await this._pool.query(query)
 
