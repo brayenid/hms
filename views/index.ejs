@@ -1,5 +1,5 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="flex flex-col md:flex-row gap-4">
+  <div class="flex flex-col lg:flex-row gap-4">
     <div class="content_container bg-indigo-500">
       <a href="/room">
         <div class="relative text-white">
@@ -56,14 +56,14 @@
       </a>
     </div>
   </div>
-  <div class="flex flex-col md:flex-row gap-4">
+  <div class="flex flex-col lg:flex-row gap-4">
     <div class="content_container flex-[2.6]">
       <h2 class="subhead text-lg mb-0">Timeline Chart Jadwal Booking</h2>
       <p class="text-gray-600 text-sm dark:text-gray-200">Data berikut merupakan 9 data booking terdekat</p>
       <%- include('partials/timeline-chart-dashboard.ejs') %>
     </div>
     <div class="content_container flex-[1]">
-      <h2 class="subhead text-lg">Check-In Yang Akan Datang</h2>
+      <h2 class="subhead text-lg">Check-In Akan Datang</h2>
       <%- include('partials/upcoming-checkin.ejs') %> <% if (upcomingCheckIn.length) { %>
       <div class="w-full text-right text-sm mt-3 pt-3">
         <a class="text-blue-700 p-2 hover:bg-gray-100/65 rounded uppercase" href="/checkin">Selengkapnya &#187;</a>
@@ -75,9 +75,9 @@
       <% } %>
     </div>
   </div>
-  <div class="flex flex-col md:flex-row gap-4">
-    <div class="content_container flex-[1]">
-      <h2 class="subhead text-lg">Check-Out Yang Akan Datang</h2>
+  <div class="flex flex-col lg:flex-row gap-4">
+    <div class="content_container flex-[1.5]">
+      <h2 class="subhead text-lg">Check-Out Akan Datang</h2>
       <%- include('partials/upcoming-checkout.ejs') %> <% if (upcomingCheckOut.length) { %>
       <div class="w-full text-right text-sm mt-3 pt-3">
         <a class="text-red-700 p-2 hover:bg-gray-100/65 rounded uppercase" href="/checkout">Selengkapnya &#187;</a>
@@ -88,6 +88,15 @@
       </p>
       <% } %>
     </div>
-    <div class="content_container flex-[2]"><%- include('partials/transactions-chart.ejs') %></div>
+    <div class="content_container flex-[1]">
+      <h2 class="subhead text-lg">Sumber Tamu</h2>
+
+      <%- include('partials/booking-source-chart.ejs') %>
+    </div>
+    <div class="content_container flex-[1.5]">
+      <h2 class="subhead text-lg">Frekuensi Transaksi</h2>
+
+      <%- include('partials/transactions-chart-simple.ejs') %>
+    </div>
   </div>
 </section>

@@ -177,7 +177,8 @@ class TransactionService {
             t.total_sales AS "totalSales",
             t.discount,
             t.total_room + t.total_extra + t.total_fines + t.total_sales - t.discount AS "grandTotal",
-            t.created_at AS "settledDate"
+            t.created_at AS "settledDate",
+            a.name AS "admin"
           FROM 
             settled_transactions t
           JOIN 
@@ -188,6 +189,10 @@ class TransactionService {
             rooms r
           ON 
             b.room = r.id
+          JOIN 
+            accounts a
+          ON
+            t.created_by = a.id
           WHERE
             t.id ILIKE $1
           `,
@@ -211,9 +216,9 @@ class TransactionService {
 
   async _getLatestInvoice() {
     try {
-      const { rows, rowCount } = await this._pool.query(
-        'SELECT id FROM settled_transactions ORDER BY created_at DESC LIMIT 1'
-      )
+      const { rows, rowCount } = await this._pool.query(`
+      SELECT id FROM settled_transactions ORDER BY id DESC LIMIT 1
+      `)
       if (!rowCount) {
         return 'INV-ORB-0000000'
       }

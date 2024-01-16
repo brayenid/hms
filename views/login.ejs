@@ -1,16 +1,23 @@
 <section class="bg-gray-50 dark:bg-gray-900">
   <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
+    <div class="max-w-36 mb-4">
+      <img src="/orbit.png" alt="" />
+    </div>
     <p class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"><%= hotel.name %> HMS</p>
     <div
       class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
       <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-        <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
-          Masuk ke akun anda
-        </h1>
+        <div class="text-center pb-4">
+          <h1 class="mb-2 font-semibold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+            Selamat datang kembali!
+          </h1>
+          <p class="text-sm text-gray-600">Silahkan masukan informasi anda untuk masuk.</p>
+        </div>
         <form class="space-y-4 md:space-y-6" id="auth-form">
           <div>
             <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
             <input
+              autocomplete="off"
               type="text"
               name="username"
               id="username"

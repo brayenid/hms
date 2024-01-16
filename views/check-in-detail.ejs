@@ -53,6 +53,7 @@
             ></label
           >
           <input
+            autocomplete="off"
             type="text"
             id="room-guest"
             placeholder="Masukan nama tamu terdaftar"
@@ -67,6 +68,7 @@
         <div class="lg:col-span-2">
           <label for="room-deposit">Deposit</label>
           <input
+            autocomplete="off"
             type="text"
             id="room-deposit"
             placeholder="Masukan jumlah deposit"
@@ -196,6 +198,7 @@
           </tr>
         </table>
         <p class="text-right text-xs mt-4 text-gray-500">Dibuat pada : <%= detail.createdAt %></p>
+        <p class="text-right text-xs mt-4 text-gray-500">Diterima : <%= detail.receivedBy %></p>
       </div>
     </div>
   </div>

@@ -11,7 +11,7 @@ const AccountService = require('../../../services/AccountService.js')
 const LogService = require('../../../services/LogService.js')
 const HotelInfoService = require('../../../services/HotelInfoService.js')
 
-const { addSeparator, calculateNights } = require('../../../globals/helper')
+const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
 const bookingService = new BookingService()
 const roomService = new RoomService()
@@ -33,26 +33,36 @@ class Dashboard {
   }
 
   async main(req, res) {
-    const { role, name: accName } = req.session.user
-    const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
-    const upcomingCheckOut = await bookingService.getBookInfoByCheckOut(5)
-    const numberOfRooms = await roomService.getRoomFreqs()
-    const guestSleepIn = await bookingService.getGuestSleepIn()
-    const { total } = await roomService.getRoomsDirty()
+    try {
+      const { role, name: accName } = req.session.user
+      const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
+      const upcomingCheckOut = await bookingService.getBookInfoByCheckOut(5)
+      const numberOfRooms = await roomService.getRoomFreqs()
+      const guestSleepIn = await bookingService.getGuestSleepIn()
+      const { total } = await roomService.getRoomsDirty()
+      const bookingSource = await bookingService.getBookingBySource()
 
-    const hotel = await this._getHotelInfo()
+      const hotel = await this._getHotelInfo()
 
-    res.render('index.ejs', {
-      title: 'Dashboard',
-      role,
-      accName,
-      upcomingCheckIn,
-      upcomingCheckOut,
-      numberOfRooms,
-      guestSleepIn,
-      dirtyRooms: total,
-      hotel
-    })
+      res.render('index.ejs', {
+        title: 'Dashboard',
+        role,
+        accName,
+        upcomingCheckIn,
+        upcomingCheckOut,
+        numberOfRooms,
+        guestSleepIn,
+        dirtyRooms: total,
+        hotel,
+        bookingSource,
+        isToday
+      })
+    } catch (error) {
+      res.status(500).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
   }
 
   async login(req, res) {

@@ -265,6 +265,7 @@
           </tr>
         </table>
         <p class="text-right text-xs mt-4 text-gray-500">Dibuat pada : <%= detail.createdAt %></p>
+        <p class="text-right text-xs mt-4 text-gray-500">Diterima : <%= detail.receivedBy %></p>
       </div>
       <div>
         <div
@@ -730,7 +731,6 @@
     // SAVE CHANGES STUFF
     const updateBtn = document.querySelector('#update-btn')
     if (isRoomChanged) {
-      console.log(isRoomChanged)
       updateBtn.classList.remove('hidden')
     }
   })
@@ -803,6 +803,9 @@
           discount: totalDiscount,
           roomNumber
         }
+        if (isRoomChanged) {
+          throw new Error('Perubahan belum disimpan')
+        }
         const response = (await axios.patch(`/api/bookings/checkout/${bookingId}`, payload)).data.data
         await Swal.fire({
           title: 'Berhasil!',
@@ -812,7 +815,7 @@
         })
         location.replace(`/transaction/${response}/print`)
       } catch (error) {
-        const errMessage = error.response.data.message
+        const errMessage = error?.response?.data?.message || error.message
         await Swal.fire({
           title: 'Error!',
           text: errMessage,

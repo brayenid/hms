@@ -299,7 +299,7 @@ class BookingService {
           bookings.extra_breakfast AS "extraBreakfast",
           bookings.total_room AS "totalRoom",
           bookings.total_extra AS "totalExtra",
-          bookings.created_by AS "receivedBy",
+          accounts.name AS "receivedBy",
           bookings.created_at AS "createdAt"
         FROM 
           bookings
@@ -307,6 +307,10 @@ class BookingService {
           guests
         ON
           bookings.guest = guests.id
+        JOIN
+          accounts
+        ON
+          bookings.updated_by = accounts.id
         WHERE 
           bookings.id = $1 LIMIT 1
         `,
@@ -441,15 +445,19 @@ class BookingService {
       const query = {
         text: `
         SELECT 
-        bookings.start_date AS "startDate", 
-        bookings.end_date AS "endDate", 
-        rooms.number, 
-        bookings.checked_in AS "checkIn", 
-        bookings.checked_out AS "checkOut"
-        FROM bookings
-        JOIN rooms
-        ON bookings.room = rooms.id
-        ORDER BY bookings.start_date ASC
+          bookings.start_date AS "startDate", 
+          bookings.end_date AS "endDate", 
+          rooms.number, 
+          bookings.checked_in AS "checkIn", 
+          bookings.checked_out AS "checkOut"
+        FROM 
+          bookings
+        JOIN 
+          rooms
+        ON 
+          bookings.room = rooms.id
+        ORDER BY 
+          bookings.start_date ASC
         LIMIT $1
         `,
         values: [limit]
@@ -491,6 +499,26 @@ class BookingService {
       return rowCount
     } catch (error) {
       throw new Error(`Get guest sleep in : ${error.message}`)
+    }
+  }
+
+  async getBookingBySource() {
+    try {
+      const { rows } = await this._pool.query(`
+      SELECT
+        source,
+        COUNT(*) AS frekuensi
+      FROM
+        bookings
+      WHERE
+        checked_in = true AND checked_out = true
+      GROUP BY
+        source
+      `)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get booking by source : ${error.message}`)
     }
   }
 }

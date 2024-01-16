@@ -90,6 +90,15 @@
 </section>
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
+    const addSeparator = (number) => {
+      const numString = number.toString()
+      const parts = numString.split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      const formattedNumber = parts.join('.')
+
+      return formattedNumber
+    }
+
     // LOAD ROOM CATS
     let roomCats = []
     const response = await axios.get('/api/rooms/category')
@@ -98,7 +107,7 @@
     const roomCatsEl = document.querySelector('#room-cats')
     roomCats.forEach((data) => {
       const element = `
-        <option value="${data.id}">${data.category}</option>
+        <option value="${data.id}">${data.category} / ${addSeparator(data.price)}</option>
         `
       roomCatsEl.innerHTML += element
     })
