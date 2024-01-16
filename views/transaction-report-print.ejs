@@ -8,6 +8,7 @@
         <tr>
           <th class="py-2 px-4 border-b dark:border-gray-600">Invoice</th>
           <th class="py-2 px-4 border-b dark:border-gray-600">Transaksi</th>
+          <th class="py-2 px-4 border-b dark:border-gray-600">Asal</th>
           <th class="py-2 px-4 border-b dark:border-gray-600">Check In</th>
           <th class="py-2 px-4 border-b dark:border-gray-600">Check Out</th>
           <th class="py-2 px-4 border-b dark:border-gray-600">Total Room</th>
@@ -26,6 +27,7 @@
         <tr>
           <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.id %></td>
           <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
+          <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.source %></td>
           <td class="py-2 px-4 border-b dark:border-gray-600">
             <%= report.startDate.split('-').reverse().join('-') %>
           </td>
@@ -42,7 +44,7 @@
         </tr>
         <% }) %>
         <!-- End of example row -->
-        <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="9">Total</td>
+        <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="10">Total</td>
         <td class="py-2 px-4 border-b dark:border-gray-600" colspan="2"><%= addSeparator(total) %></td>
       </tbody>
     </table>

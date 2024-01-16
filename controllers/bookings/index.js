@@ -38,7 +38,8 @@ class BookingController {
       extraBed,
       extraBreakfast,
       extraDecor,
-      discount
+      discount,
+      source
     } = req.body
     const { id } = req.session.user
 
@@ -58,7 +59,8 @@ class BookingController {
       extraBed,
       extraBreakfast,
       extraDecor,
-      discount
+      discount,
+      source
     }
 
     try {

@@ -44,6 +44,10 @@ exports.up = (pgm) => {
       type: 'INTEGER',
       default: 0
     },
+    source: {
+      type: 'VARCHAR(20)',
+      notNull: true
+    },
     extra_person: {
       type: 'INTEGER',
       default: 0

@@ -43,6 +43,14 @@
             <input type="text" id="room-deposit" placeholder="Masukan jumlah deposit" required="" />
           </div>
           <div class="lg:col-span-2">
+            <label for="room-booking-source">Asal Pemesanan</label>
+            <select id="room-booking-source">
+              <% OTAS.forEach(ota => { %>
+              <option value="<%= ota %>"><%= ota %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
             <label for="room-check">Check In Langsung</label>
             <select id="room-check">
               <option value="0">Tidak</option>
@@ -174,7 +182,7 @@
                 <td class="py-2">:</td>
                 <td class="py-2"><span class="total-discount">0</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2 bg-emerald-100">
+              <tr class="border-b border-gray-300 h-2 bg-emerald-100 dark:bg-gray-800">
                 <td class="py-2 font-bold">Total Pembayaran</td>
                 <td class="py-2">:</td>
                 <td class="py-2 font-bold"><span class="total-pay">0</span></td>
@@ -643,6 +651,7 @@
     const checkOut = document.querySelector('#check-out').value
     const deposit = removeCurrency(document.querySelector('#room-deposit').value)
     const roomPaid = removeCurrency(document.querySelector('#room-paid').value)
+    const roomBookingSource = document.querySelector('#room-booking-source').value
     const directCheckIn = Boolean(Number(document.querySelector('#room-check').value))
 
     const payload = {
@@ -662,7 +671,8 @@
       extraBed: extraBedQty,
       extraBreakfast: extraBreakfastQty,
       extraDecor,
-      discount
+      discount,
+      source: roomBookingSource
     }
     e.preventDefault()
 

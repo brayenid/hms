@@ -23,15 +23,16 @@ class BookingService {
       extraBed,
       extraBreakfast,
       extraDecor,
-      discount
+      discount,
+      source
     } = payload
     const id = generateId(40, '1234567890qwertyuiopasdfghjklzxcvbnmopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
     try {
       const query = {
         text: `
         INSERT INTO 
-        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by, discount) 
-        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16, $17)
+        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by, discount, source) 
+        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16, $17, $18)
         `,
         values: [
           id,
@@ -50,7 +51,8 @@ class BookingService {
           extraBreakfast,
           extraDecor,
           admin,
-          discount
+          discount,
+          source
         ]
       }
 
@@ -290,6 +292,7 @@ class BookingService {
           bookings.discount,
           bookings.checked_in AS "checkedIn",
           bookings.checked_out AS "checkedOut",
+          bookings.source,
           bookings.extra_person AS "extraPerson",
           bookings.extra_bed AS "extraBed",
           bookings.extra_decor AS "extraDecor",

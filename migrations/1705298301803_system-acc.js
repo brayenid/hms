@@ -7,4 +7,8 @@ exports.up = (pgm) => {
       `)
 }
 
-exports.down = (pgm) => {}
+exports.down = (pgm) => {
+  pgm.sql(`
+  DELETE FROM accounts WHERE id = 'system'
+  `)
+}

@@ -156,6 +156,7 @@ class Dashboard {
       const extraPrice = await extraPriceService.getExtraPrice()
       const { role, name: accName } = req.session.user
       const hotel = await this._getHotelInfo()
+      const OTAS = require('../../../globals/otas.js')
 
       const prices = {
         person: 0,
@@ -178,7 +179,8 @@ class Dashboard {
         breakfast: prices.breakfast,
         role,
         accName,
-        hotel
+        hotel,
+        OTAS
       })
     } catch (error) {
       res.redirect('/')

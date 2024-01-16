@@ -1342,10 +1342,6 @@ input:checked + .toggle-bg {
   height: 1.75rem;
 }
 
-.h-8 {
-  height: 2rem;
-}
-
 .h-80 {
   height: 20rem;
 }
@@ -1426,10 +1422,6 @@ input:checked + .toggle-bg {
   width: 1.75rem;
 }
 
-.w-8 {
-  width: 2rem;
-}
-
 .w-full {
   width: 100%;
 }
@@ -1450,10 +1442,6 @@ input:checked + .toggle-bg {
   max-width: 30rem;
 }
 
-.max-w-\[34rem\] {
-  max-width: 34rem;
-}
-
 .max-w-\[85rem\] {
   max-width: 85rem;
 }
@@ -1464,14 +1452,6 @@ input:checked + .toggle-bg {
 
 .max-w-sm {
   max-width: 24rem;
-}
-
-.max-w-\[3rem\] {
-  max-width: 3rem;
-}
-
-.max-w-\[37rem\] {
-  max-width: 37rem;
 }
 
 .flex-1 {
