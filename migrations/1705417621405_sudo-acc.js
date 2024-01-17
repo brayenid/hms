@@ -10,8 +10,4 @@ exports.up = (pgm) => {
         `)
 }
 
-exports.down = (pgm) => {
-  pgm.sql(`
-    DELETE FROM accounts WHERE username = 'sudo'
-    `)
-}
+exports.down = (pgm) => {}

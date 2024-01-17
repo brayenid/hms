@@ -27,8 +27,10 @@
         <div class="sm:col-span-1">
           <label for="room-bed">Jenis Tempat Tidur</label>
           <select id="room-bed">
-            <option <%= data.bed === 'double' ? 'selected' : '' %> value="double" >Double</option>
-            <option <%= data.bed === 'twin' ? 'selected' : '' %> value="twin" >Twin</option>
+            <option <%= data.bed === 'Single' ? 'selected' : '' %> value="Single" >Single</option>
+            <option <%= data.bed === 'Double' ? 'selected' : '' %> value="Double" >Double</option>
+            <option <%= data.bed === 'Twin' ? 'selected' : '' %> value="Twin" >Twin</option>
+            <option <%= data.bed === 'King Size' ? 'selected' : '' %> value="King Size" >King Size</option>
           </select>
         </div>
         <div class="sm:col-span-1">

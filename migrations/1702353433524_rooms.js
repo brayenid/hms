@@ -1,11 +1,6 @@
 /* eslint-disable */
-const bed_enums = 'bed_enums'
 
 exports.up = (pgm) => {
-  const bedsType = ['double', 'twin']
-
-  pgm.createType(bed_enums, bedsType)
-
   pgm.createTable('rooms', {
     id: {
       type: 'VARCHAR(32)',
@@ -26,7 +21,7 @@ exports.up = (pgm) => {
       notNull: true
     },
     bed: {
-      type: bed_enums,
+      type: 'VARCHAR(15)',
       notNull: true
     },
     cleaned: {
@@ -62,5 +57,4 @@ exports.up = (pgm) => {
 
 exports.down = (pgm) => {
   pgm.dropTable('rooms')
-  pgm.dropType(bed_enums)
 }

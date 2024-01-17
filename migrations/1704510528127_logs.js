@@ -10,7 +10,8 @@ exports.up = (pgm) => {
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"'
+      references: '"accounts"',
+      onDelete: 'cascade'
     },
     created_at: {
       type: 'TIMESTAMPTZ',
