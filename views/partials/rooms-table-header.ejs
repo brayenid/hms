@@ -135,10 +135,36 @@
                 </li>
                 <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
                   <div class="flex items-center ps-3">
-                    <input id="bed-twin" type="radio" value="twin" name="bed" class="w-4 h-4 text-blue-600 bg-gray-100
+                    <input id="bed-single" type="radio" value="Single" name="bed" class="w-4 h-4 text-blue-600
+                    bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
+                    dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.bed
+                    === 'Single' ? 'checked' : '' %>/>
+                    <label
+                      for="bed-single"
+                      class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >Single</label
+                    >
+                  </div>
+                </li>
+                <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
+                  <div class="flex items-center ps-3">
+                    <input id="bed-double" type="radio" value="Double" name="bed" class="w-4 h-4 text-blue-600
+                    bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
+                    dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.bed
+                    === 'Double' ? 'checked' : '' %>/>
+                    <label
+                      for="bed-double"
+                      class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >Double</label
+                    >
+                  </div>
+                </li>
+                <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
+                  <div class="flex items-center ps-3">
+                    <input id="bed-twin" type="radio" value="Twin" name="bed" class="w-4 h-4 text-blue-600 bg-gray-100
                     border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
                     dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.bed
-                    === 'twin' ? 'checked' : '' %> />
+                    === 'Twin' ? 'checked' : '' %> />
                     <label for="bed-twin" class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
                       >Twin
                     </label>
@@ -146,15 +172,13 @@
                 </li>
                 <li class="w-full border-b border-gray-200 rounded-t-lg dark:border-gray-600">
                   <div class="flex items-center ps-3">
-                    <input id="bed-double" type="radio" value="double" name="bed" class="w-4 h-4 text-blue-600
+                    <input id="bed-king" type="radio" value="King Size" name="bed" class="w-4 h-4 text-blue-600
                     bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700
                     dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500" <%= query.bed
-                    === 'double' ? 'checked' : '' %>/>
-                    <label
-                      for="bed-double"
-                      class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
-                      >Double</label
-                    >
+                    === 'King Size' ? 'checked' : '' %> />
+                    <label for="bed-king" class="w-full py-3 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                      >King Size
+                    </label>
                   </div>
                 </li>
               </ul>

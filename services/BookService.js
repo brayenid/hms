@@ -175,7 +175,10 @@ class BookingService {
               ($2 >= start_date AND $2 < end_date) OR
               (start_date >= $1 AND end_date < $2)
           )
-        ) 
+        )
+        ORDER BY
+          rooms.number
+        ASC
         `,
         values: [start, end]
       }
