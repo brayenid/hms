@@ -2,8 +2,8 @@ const Service = require('node-windows').Service
 
 // Create a new service object
 const svc = new Service({
-  name: 'HMS',
-  description: 'HMS server.',
+  name: 'HMS-training',
+  description: 'HMS-training server.',
   script: 'C:\\Users\\braye\\Documents\\Temp Storage\\Web Stuff\\hms\\index.js',
   nodeOptions: ['--harmony', '--max_old_space_size=4096']
   //, workingDirectory: '...'
