@@ -113,7 +113,21 @@ class RoomService {
 
   async getRoomById(id) {
     const query = {
-      text: 'SELECT * FROM rooms WHERE id = $1 LIMIT 1',
+      text: `
+      SELECT 
+        rooms.*,
+        accounts.name AS "updatedBy"
+      FROM 
+        rooms
+      JOIN
+        accounts
+      ON
+        rooms.updated_by = accounts.id
+      WHERE
+        rooms.id = $1 
+      LIMIT 
+        1
+      `,
       values: [id]
     }
     try {

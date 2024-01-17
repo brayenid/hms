@@ -10,6 +10,7 @@ const GoodsSalesService = require('../../../services/GoodsSalesService')
 const AccountService = require('../../../services/AccountService.js')
 const LogService = require('../../../services/LogService.js')
 const HotelInfoService = require('../../../services/HotelInfoService.js')
+const GoodsService = require('../../../services/GoodsService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -24,6 +25,7 @@ const goodsSalesService = new GoodsSalesService()
 const accountsService = new AccountService()
 const logService = new LogService()
 const hotelInfoService = new HotelInfoService()
+const goodsService = new GoodsService()
 
 const moment = require('../../../public/scripts/moment.min.js')
 const autoBind = require('auto-bind')
@@ -479,6 +481,7 @@ class Dashboard {
   async goodsDetail(req, res) {
     try {
       const { role, name: accName } = req.session.user
+      const { updatedBy, updatedAt } = await goodsService.getGoodsById(req.params.id)
       const hotel = await this._getHotelInfo()
 
       res.render('goods-detail.ejs', {
@@ -486,9 +489,12 @@ class Dashboard {
         role,
         goodsId: req.params.id,
         accName,
-        hotel
+        hotel,
+        updatedBy,
+        updatedAt
       })
     } catch (error) {
+      console.log(error)
       res.redirect('/')
     }
   }

@@ -113,7 +113,24 @@ class GoodsService {
   async getGoodsById(id) {
     try {
       const query = {
-        text: 'SELECT id, name, price, stock, updated_at AS "updatedAt" FROM goods WHERE id = $1 LIMIT 1',
+        text: `
+        SELECT 
+          g.id, 
+          g.name, 
+          g.price, 
+          g.stock, 
+          g.updated_at AS "updatedAt", 
+          a.name AS "updatedBy" 
+        FROM 
+          goods g
+        JOIN
+          accounts a
+        ON
+          g.updated_by = a.id
+        WHERE 
+          g.id = $1 
+        LIMIT 1
+        `,
         values: [id]
       }
 

@@ -74,7 +74,19 @@ class RoomCatService {
 
   async getRoomById(id) {
     const query = {
-      text: 'SELECT * FROM rooms_cat WHERE id = $1',
+      text: `
+      SELECT 
+        rooms_cat.*,
+        accounts.name AS "updatedBy"
+      FROM 
+        rooms_cat
+      JOIN
+        accounts
+      ON
+        rooms_cat.updated_by = accounts.id
+      WHERE 
+        rooms_cat.id = $1
+      `,
       values: [id]
     }
     try {
@@ -82,6 +94,7 @@ class RoomCatService {
       if (!rowCount) throw new Error('Kategori ini tidak tersedia')
       return rows[0]
     } catch (error) {
+      console.error(error)
       throw new Error(error.message)
     }
   }
