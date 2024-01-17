@@ -134,8 +134,8 @@ router.get('/api/sales/:bookingId', authMiddlewareFD.validate, goodsSalesControl
 router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesController.removeGoodsSales)
 
 // TRANSACTIONS
-router.get('/api/transactions', authMiddlewareSudo.validate, transactionsController.getTransactions)
-router.get('/api/transactions/:transactionId', authMiddlewareSudo.validate, transactionsController.getTransactionById)
+router.get('/api/transactions', authMiddlewareFD.validate, transactionsController.getTransactions)
+router.get('/api/transactions/:transactionId', authMiddlewareFD.validate, transactionsController.getTransactionById)
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
 
 // LOGS
