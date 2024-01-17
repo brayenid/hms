@@ -828,7 +828,7 @@ class Dashboard {
 
     try {
       let rooms = []
-      const roomsList = await bookingService.getBookInfoByDate(start, end)
+      const roomsList = await bookingService.getBookInfoByDateAvailability(start, end)
       if (roomsList.length) {
         rooms = roomsList
       }

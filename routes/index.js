@@ -98,6 +98,11 @@ router.delete('/api/bookings/:bookId', authMiddlewareFD.validate, bookingControl
 router.get('/api/bookings/validate', authMiddlewareFD.validate, bookingController.getBookingInfo)
 router.get('/api/bookings/rooms/:roomId', authMiddlewareFD.validate, bookingController.getBookingInfoByRoom)
 router.get('/api/bookings/date', authMiddlewareFD.validate, bookingController.getBookingInfoByDate)
+router.get(
+  '/api/bookings/date/availability',
+  authMiddlewareFD.validate,
+  bookingController.getBookingInfoByDateAvailability
+)
 router.get('/api/bookings/checkin', authMiddlewareFD.validate, bookingController.getBookInfoByCheckIn)
 router.get('/api/bookings/statistic', authMiddlewareFD.validate, bookingController.bookingStatistic)
 router.get('/api/bookings/checkout', authMiddlewareFD.validate, bookingController.getBookInfoByCheckOut)

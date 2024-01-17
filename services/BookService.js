@@ -147,6 +147,46 @@ class BookingService {
     }
   }
 
+  async getBookInfoByDateAvailability(start, end) {
+    try {
+      const query = {
+        text: `
+        SELECT 
+          rooms.id, 
+          rooms.number, 
+          rooms.smoking, 
+          rooms.bed, 
+          rooms_cat.category, 
+          rooms.category AS "categoryId", 
+          rooms_cat.price, 
+          rooms.cleaned,
+          rooms.available
+        FROM 
+          rooms
+        JOIN 
+          rooms_cat
+        ON 
+          rooms.category = rooms_cat.id
+        WHERE rooms.id NOT IN (
+          SELECT room
+          FROM bookings
+          WHERE (
+              ($1 >= start_date AND $1 < end_date) OR
+              ($2 >= start_date AND $2 < end_date) OR
+              (start_date >= $1 AND end_date < $2)
+          )
+        ) 
+        `,
+        values: [start, end]
+      }
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by date : ${error.message}`)
+    }
+  }
+
   async getBookInfoByCheckIn(limit = 15, startDate, endDate, search = '') {
     try {
       const query = {
