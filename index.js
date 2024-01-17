@@ -39,7 +39,7 @@ app.use((req, res) => {
   })
 })
 
-cron.schedule('0 0 * * *', () => {
+cron.schedule('0 15 * * *', () => {
   backupDb('backup', 7)
 })
 
