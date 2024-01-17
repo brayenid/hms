@@ -9,8 +9,7 @@ exports.up = (pgm) => {
     booking: {
       type: 'VARCHAR(40)',
       notNull: true,
-      references: '"bookings"',
-      onDelete: 'cascade'
+      references: '"bookings"'
     },
     total_room: {
       type: 'INTEGER',
@@ -35,14 +34,12 @@ exports.up = (pgm) => {
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     updated_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     created_at: {
       type: 'TIMESTAMPTZ',

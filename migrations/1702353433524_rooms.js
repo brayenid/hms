@@ -19,8 +19,7 @@ exports.up = (pgm) => {
     category: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"rooms_cat"',
-      onDelete: 'cascade'
+      references: '"rooms_cat"'
     },
     smoking: {
       type: 'BOOLEAN',
@@ -41,13 +40,11 @@ exports.up = (pgm) => {
     created_by: {
       type: 'VARCHAR(32)',
       references: '"accounts"',
-      onDelete: 'cascade',
       notNull: true
     },
     updated_by: {
       type: 'VARCHAR(32)',
       references: '"accounts"',
-      onDelete: 'cascade',
       notNull: true
     },
     created_at: {

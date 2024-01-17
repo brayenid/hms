@@ -17,8 +17,7 @@ exports.up = (pgm) => {
     room: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"rooms"',
-      onDelete: 'cascade'
+      references: '"rooms"'
     },
     start_date: {
       type: 'TEXT',
@@ -83,14 +82,12 @@ exports.up = (pgm) => {
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     updated_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     created_at: {
       type: 'TIMESTAMPTZ',

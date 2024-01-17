@@ -12,8 +12,7 @@ exports.up = (pgm) => {
     },
     goods: {
       type: 'VARCHAR(32)',
-      references: '"goods"',
-      onDelete: 'cascade'
+      references: '"goods"'
     },
     quantity: {
       type: 'INTEGER',
@@ -22,14 +21,12 @@ exports.up = (pgm) => {
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     updated_by: {
       type: 'VARCHAR(32)',
       notNull: true,
-      references: '"accounts"',
-      onDelete: 'cascade'
+      references: '"accounts"'
     },
     created_at: {
       type: 'TIMESTAMPTZ',
