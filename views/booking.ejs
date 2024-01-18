@@ -379,12 +379,15 @@
   })
 
   const noOldDate = (e) => {
-    const inputDate = e.target.value
-    const currentDate = new Date().toISOString().split('T')[0]
+    const inputDate = new Date(e.target.value)
+    const currentDate = new Date()
+    currentDate.setHours(0, 0, 0, 0)
 
-    if (inputDate < currentDate) {
+    const dayDifference = Math.floor((currentDate - inputDate) / (24 * 60 * 60 * 1000))
+
+    if (dayDifference > 0) {
       e.target.value = ''
-      throw new Error('Tanggal tidak boleh sebelum tanggal hari ini. Silakan pilih tanggal lain.')
+      throw new Error('Tanggal tidak boleh lebih dari 1 hari sebelum tanggal hari ini. Silakan pilih tanggal lain.')
     }
   }
 
