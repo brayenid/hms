@@ -43,7 +43,7 @@ cron.schedule('0 15 * * *', () => {
   backupDb('backup', 7)
 })
 
-cron.schedule('0 0 * * 0', async () => {
+cron.schedule('0 15 * * *', async () => {
   clearOldLogs()
 })
 
