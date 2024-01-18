@@ -1,3 +1,4 @@
+<% if (role !== 'logistic') { %>
 <aside class="aside_layout no-print" aria-label="Sidenav" id="drawer-navigation">
   <div class="overflow-y-auto py-5 px-3 h-full bg-white dark:bg-gray-800">
     <ul class="space-y-2 admin_link">
@@ -110,8 +111,9 @@
         </a>
       </li>
     </ul>
-    <% if (role === 'sudo') { %>
+
     <ul class="pt-5 mt-5 space-y-2 border-t border-gray-200 dark:border-gray-700 sudo_link">
+      <% if (role === 'sudo') { %>
       <li>
         <a href="/extraprice" class="extraprice_link">
           <svg
@@ -146,6 +148,8 @@
           <span class="ml-3">Harga Deposit</span>
         </a>
       </li>
+      <% } %> <% if (role === 'sudo' || role === 'manager') { %>
+
       <li>
         <a href="/fine" class="fine_link">
           <svg
@@ -161,10 +165,34 @@
           <span class="ml-3">Denda</span>
         </a>
       </li>
+      <% } %>
     </ul>
-    <% } %>
   </div>
 </aside>
+<% } else { %>
+
+<aside class="aside_layout no-print" aria-label="Sidenav" id="drawer-navigation">
+  <div class="overflow-y-auto py-5 px-3 h-full bg-white dark:bg-gray-800">
+    <ul class="space-y-2 admin_link">
+      <li>
+        <a href="/goods" class="goods_link">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+            viewBox="0 0 256 256">
+            <g fill="currentColor">
+              <path d="M128 32v96l-83.14 48A96 96 0 0 1 128 32" opacity=".2" />
+              <path
+                d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m71.87 53.27L136 114.14V40.37a88 88 0 0 1 63.87 36.9M120 40.37v83l-71.89 41.5A88 88 0 0 1 120 40.37M128 216a88 88 0 0 1-71.87-37.27l151.76-87.61A88 88 0 0 1 128 216" />
+            </g>
+          </svg>
+          <span class="ml-3">Barang</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</aside>
+<% } %>
 <script>
   const currentLink = location.pathname.split('/')[1]
   let currentPage

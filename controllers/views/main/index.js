@@ -45,6 +45,9 @@ class Dashboard {
       const bookingSource = await bookingService.getBookingBySource()
 
       const hotel = await this._getHotelInfo()
+      if (role === 'logistic') {
+        return res.redirect('/goods')
+      }
 
       res.render('index.ejs', {
         title: 'Dashboard',

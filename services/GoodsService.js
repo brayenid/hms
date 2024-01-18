@@ -1,5 +1,5 @@
-const { nanoid } = require('nanoid')
 const { Pool } = require('pg')
+const generateId = require('../globals/idgenerator')
 
 class GoodsService {
   constructor() {
@@ -7,16 +7,16 @@ class GoodsService {
   }
 
   async addGoods(payload) {
-    const id = nanoid(32)
-    const { name, price, stock, admin } = payload
+    const id = `BRG-${generateId(15, '1234567890')}`
+    const { name, price, admin } = payload
 
     try {
       const query = {
         text: `
-          INSERT INTO goods (id, name, price, stock, created_by, updated_by) 
-          VALUES ($1, $2, $3, $4, $5, $5)
+          INSERT INTO goods (id, name, price, created_by, updated_by) 
+          VALUES ($1, $2, $3, $4, $4)
         `,
-        values: [id, name, price, stock, admin]
+        values: [id, name, price, admin]
       }
 
       await this._pool.query(query)
@@ -26,25 +26,25 @@ class GoodsService {
   }
 
   async updateGoods(payload) {
-    const { id, name, price, stock, admin } = payload
+    const { id, name, price, admin } = payload
     const currentTime = new Date()
 
     try {
       const query = {
         text: `
         UPDATE goods
-        SET name = $1, price = $2, stock = $3, updated_by = $4, updated_at = $5
-        WHERE id = $6
+        SET name = $1, price = $2, updated_by = $3, updated_at = $4
+        WHERE id = $5
         RETURNING (
-            SELECT name FROM goods WHERE id = $6
+            SELECT name FROM goods WHERE id = $5
         ) AS "oldName",
         (
-            SELECT price FROM goods WHERE id = $6
+            SELECT price FROM goods WHERE id = $5
         ) AS "oldPrice",
         (
-            SELECT stock FROM goods WHERE id = $6
+            SELECT stock FROM goods WHERE id = $5
         ) AS "oldStock"`,
-        values: [name, price, stock, admin, currentTime, id]
+        values: [name, price, admin, currentTime, id]
       }
 
       const { rows } = await this._pool.query(query)

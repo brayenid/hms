@@ -37,7 +37,16 @@ class AuthMiddleware {
       })
     }
 
-    if (user.role !== this.role && user.role !== 'sudo') {
+    if (user.role !== this.role && user.role !== 'manager' && user.role !== 'sudo') {
+      if (this.type === 'view') {
+        if (user.role === 'logistic') {
+          return res.redirect('/goods')
+        }
+        return res.render('forbidden.ejs', {
+          title: '403',
+          layout: 'partials/auth-layout'
+        })
+      }
       return res.status(403).json({
         status: 'fail',
         message: 'Anda tidak berhak mengakses layanan ini'

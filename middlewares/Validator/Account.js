@@ -2,7 +2,7 @@ const validateAdminBody = (req, res, next) => {
   const { username, password, name, role } = req.body
 
   try {
-    const roles = ['frontdesk', 'laundry', 'cleaning', 'resto']
+    const roles = ['frontdesk', 'manager', 'logistic']
     // USERNAME
     if (!username) {
       throw new Error('Username tidak boleh kosong')

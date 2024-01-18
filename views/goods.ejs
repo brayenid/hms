@@ -24,17 +24,6 @@
               placeholder="Masukan harga barang dalam angka"
               required="" />
           </div>
-          <div>
-            <label for="stock">Stok Barang</label>
-            <input
-              autocomplete="off"
-              type="number"
-              name="stock"
-              id="stock"
-              min="0"
-              placeholder="Masukan stok barang dalam angka"
-              required="" />
-          </div>
         </div>
         <button type="submit">Tambah</button>
       </form>
@@ -131,12 +120,10 @@
 
       const goodsName = formgoods.querySelector('#goods').value
       const goodsPrice = removeCurrency(formgoods.querySelector('#price').value)
-      const goodsStock = formgoods.querySelector('#stock').value
 
       const payload = {
         name: goodsName,
-        price: goodsPrice,
-        stock: goodsStock
+        price: goodsPrice
       }
 
       const { isConfirmed } = await Swal.fire({

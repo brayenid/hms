@@ -1,11 +1,6 @@
 /* eslint-disable */
-const roles_enum = 'role_enum'
 
 exports.up = (pgm) => {
-  const roles = ['sudo', 'frontdesk', 'laundry', 'cleaning', 'resto']
-
-  pgm.createType(roles_enum, roles)
-
   pgm.createTable('accounts', {
     id: {
       type: 'VARCHAR(32)',
@@ -25,7 +20,7 @@ exports.up = (pgm) => {
       notNull: true
     },
     role: {
-      type: roles_enum,
+      type: 'VARCHAR(20)',
       notNull: true
     },
     created_at: {

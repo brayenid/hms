@@ -11,7 +11,18 @@
           <label for="role">Jabatan</label>
           <select id="role"></select>
         </div>
+        <div class="sm:col-span-1">
+          <label for="name">ID Akun</label>
+          <input
+            type="text"
+            id="id-acc"
+            placeholder="Masukan nama akun"
+            required=""
+            value="<%= account.id %>"
+            disabled />
+        </div>
       </div>
+
       <button type="submit">Ubah</button>
       <button type="button" class="red" onClick="deleteAccount()">Hapus</button>
       <a
@@ -60,8 +71,10 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const sudoEl = document.querySelector('#role')
     sudoEl.innerHTML = `
-    <option value="frontdesk">Front-Desk/Front-Office</option>
-    <option value="sudo" <%= account.role === 'sudo' ? 'selected' : '' %>>Super Admin</option>
+    <option value="sudo" <%= account.role === 'frontdesk' ? 'selected' : '' %>>Front Desk/Front Office</option>
+    <option value="sudo" <%= account.role === 'manager' ? 'selected' : '' %>>Manager</option>
+    <option value="sudo" <%= account.role === 'logistic' ? 'selected' : '' %>>Logistic</option>
+    <option value="sudo" <%= account.role === 'sudo' ? 'selected' : '' %>>Super Admin/Owner</option>
     `
     // FORM STUFF
     const formAccount = document.querySelector('#form-account')

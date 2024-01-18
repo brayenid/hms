@@ -11,19 +11,19 @@ class GoodsController {
   }
 
   async addGoods(req, res) {
-    const { name, price, stock } = req.body
+    const { name, price } = req.body
     const { id: admin } = req.session.user
 
-    if (!name || !stock) {
+    if (!name) {
       return res.status(400).json({
         status: 'fail',
-        message: 'Semua parameter (name, stock) harus disediakan.'
+        message: 'Semua parameter (name) harus disediakan.'
       })
     }
 
     try {
-      await this.service.addGoods({ name, price, stock, admin })
-      await this.logService.addLog(`Barang baru : ${name}/${price}/${stock}`, admin)
+      await this.service.addGoods({ name, price, admin })
+      await this.logService.addLog(`Barang baru : ${name}/${price}}`, admin)
 
       return res.status(200).json({
         status: 'success',
@@ -42,7 +42,7 @@ class GoodsController {
     const { name, price, stock } = req.body
     const { id: admin } = req.session.user
 
-    if (!id || !name || !price || !stock) {
+    if (!id || !name) {
       return res.status(400).json({
         status: 'fail',
         message: 'Semua parameter (id, name, price, stock) harus disediakan.'

@@ -47,6 +47,10 @@ const authMiddlewareSudo = new AuthMiddleware('sudo')
 const authMiddlewareSudoView = new AuthMiddleware('sudo', 'view')
 const authMiddlewareFD = new AuthMiddleware('frontdesk')
 const authMiddlewareFDView = new AuthMiddleware('frontdesk', 'view')
+const authMiddlewareManager = new AuthMiddleware('manager')
+const authMiddlewareManagerView = new AuthMiddleware('manager', 'view')
+const authMiddlewareLogistic = new AuthMiddleware('logistic')
+const authMiddlewareLogisticView = new AuthMiddleware('logistic', 'view')
 
 // VIEWS
 const dashboard = new Dashboard()
@@ -119,18 +123,18 @@ router.get('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.
 router.put('/api/deposit', authMiddlewareSudoView.validate, depositController.putDeposit)
 
 // FINES
-router.post('/api/fines', authMiddlewareSudo.validate, finesController.addFine)
-router.put('/api/fines/:id', authMiddlewareSudo.validate, finesController.putFine)
+router.post('/api/fines', authMiddlewareManager.validate, finesController.addFine)
+router.put('/api/fines/:id', authMiddlewareManager.validate, finesController.putFine)
 router.get('/api/fines', authMiddlewareFD.validate, finesController.getFines)
 router.get('/api/fines/:id', authMiddlewareFD.validate, finesController.getFineById)
-router.delete('/api/fines/:id', authMiddlewareSudo.validate, finesController.removeFine)
+router.delete('/api/fines/:id', authMiddlewareManager.validate, finesController.removeFine)
 
 // GOODS
-router.post('/api/goods', authMiddlewareFD.validate, goodsController.addGoods)
-router.put('/api/goods/:id', authMiddlewareFD.validate, goodsController.putGoods)
-router.get('/api/goods', authMiddlewareFD.validate, goodsController.getGoodsList)
-router.get('/api/goods/:id', authMiddlewareFD.validate, goodsController.getGoodsById)
-router.delete('/api/goods/:id', authMiddlewareFD.validate, goodsController.removeGoods)
+router.post('/api/goods', authMiddlewareLogistic.validate, goodsController.addGoods)
+router.put('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.putGoods)
+router.get('/api/goods', authMiddlewareLogistic.validate, goodsController.getGoodsList)
+router.get('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.getGoodsById)
+router.delete('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.removeGoods)
 
 // GOODS SALES
 router.post('/api/sales', authMiddlewareFD.validate, goodsSalesController.addGoodsSales)
@@ -191,11 +195,11 @@ router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
 router.get('/deposit', authMiddlewareSudoView.validate, dashboard.deposit)
 
 // FINES
-router.get('/fine', authMiddlewareSudoView.validate, dashboard.fines)
+router.get('/fine', authMiddlewareManagerView.validate, dashboard.fines)
 
 // GOODS
-router.get('/goods', authMiddlewareFDView.validate, dashboard.goods)
-router.get('/goods/:id', authMiddlewareFDView.validate, dashboard.goodsDetail)
+router.get('/goods', authMiddlewareLogisticView.validate, dashboard.goods)
+router.get('/goods/:id', authMiddlewareLogisticView.validate, dashboard.goodsDetail)
 
 // GOODS SALES (POS)
 router.get('/pos', authMiddlewareFDView.validate, dashboard.goodsSales)
@@ -207,9 +211,9 @@ router.get('/transaction/:id/print/historic', authMiddlewareFDView.validate, das
 router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.invoice)
 
 // REPORTS
-router.get('/report', authMiddlewareSudoView.validate, dashboard.transactionReport)
-router.get('/print/report', authMiddlewareSudoView.validate, dashboard.transactionReportPrint)
-router.get('/pos-report', authMiddlewareSudoView.validate, dashboard.posReport)
+router.get('/report', authMiddlewareManagerView.validate, dashboard.transactionReport)
+router.get('/print/report', authMiddlewareManagerView.validate, dashboard.transactionReportPrint)
+router.get('/pos-report', authMiddlewareManagerView.validate, dashboard.posReport)
 
 // ACCOUNTS
 router.get('/account', authMiddlewareSudoView.validate, dashboard.accounts)
@@ -223,6 +227,6 @@ router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.reset
 router.get('/log', authMiddlewareSudoView.validate, dashboard.logs)
 
 // HOTEL INFO
-router.get('/hotel-info', authMiddlewareSudoView.validate, dashboard.hotelInfo)
+router.get('/hotel-info', authMiddlewareManagerView.validate, dashboard.hotelInfo)
 
 module.exports = router

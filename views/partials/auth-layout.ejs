@@ -13,5 +13,31 @@
   <body>
     <%- body %>
     <script src="/scripts/flowbite.min.js"></script>
+    <script>
+      const htmlEl = document.querySelector('html')
+      const isThemeSet = localStorage.getItem('theme')
+      if (!isThemeSet) {
+        localStorage.setItem('theme', null)
+      }
+      const setTheme = () => {
+        const getThemeInfo = localStorage.getItem('theme')
+
+        if (getThemeInfo === 'dark') {
+          htmlEl.classList.add('dark')
+        } else {
+          htmlEl.classList.remove('dark')
+        }
+      }
+      setTheme()
+      const changeTheme = () => {
+        const themeInfo = localStorage.getItem('theme')
+        if (themeInfo !== 'dark') {
+          localStorage.setItem('theme', 'dark')
+        } else {
+          localStorage.setItem('theme', null)
+        }
+        setTheme()
+      }
+    </script>
   </body>
 </html>
