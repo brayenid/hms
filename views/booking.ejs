@@ -344,10 +344,13 @@
     const response = (await axios.get(`/api/bookings/date/availability?start=${startDate}&end=${endDate}`)).data.data
     roomNumbelEl.innerHTML = '<option>-- Pilih Kamar Tersedia --</option>'
     response.forEach((data) => {
+      console.log(data)
       roomNumbelEl.innerHTML += `
       <option value="${data.id}" data-price="${data.price}" data-clean="${data.cleaned}" data-category="${
         data.categoryId
-      }">${data.number} / ${data.category} / ${data.bed} / ${data.smoking ? 'Smoking' : 'Non-Smoking'}</option>
+      }">#${data.number} / ${data.category} / ${data.bed} / ${data.smoking ? 'Smoking' : 'Non-Smoking'} / ${
+        data.available ? 'Tersedia' : 'Tdk. Tersedia'
+      }</option>
       `
     })
   }

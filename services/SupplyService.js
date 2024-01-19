@@ -30,20 +30,21 @@ class SupplyService {
       const query = {
         text: `
             SELECT
-                g.name,
-                s.quantity,
-                s.price,
-                s.supplier,
-                s.created_by AS "admin",
-                s.created_at AS "settledDate"
+              s.id,
+              g.name,
+              s.quantity,
+              s.price,
+              s.supplier,
+              s.created_by AS "admin",
+              s.created_at AS "settledDate"
             FROM
-                goods_supply s
+              goods_supply s
             JOIN
-                goods g
+              goods g
             ON
-                s.goods = g.id
+              s.goods = g.id
             WHERE
-                (g.name ILIKE $1 OR s.supplier ILIKE $1)
+              (g.name ILIKE $1 OR s.supplier ILIKE $1)
            
             `,
         values: [`%${search}%`, limit]
@@ -68,6 +69,56 @@ class SupplyService {
       return rows
     } catch (error) {
       throw new Error(`Get all supplies : ${error.message}`)
+    }
+  }
+
+  async getSupplyById(id) {
+    try {
+      const query = {
+        text: `
+        SELECT
+          id,
+          goods,
+          quantity,
+          price,
+          supplier,
+          created_at AS "createdAt"
+        FROM
+          goods_supply
+        WHERE
+          id = $1
+        `,
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Get supply by id : ${error.message}`)
+    }
+  }
+
+  async deleteSupply(id) {
+    try {
+      const query = {
+        text: `
+        DELETE FROM
+          goods_supply
+        WHERE
+          id = $1
+        RETURNING
+          goods,
+          quantity
+        `,
+        values: [id]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows[0]
+    } catch (error) {
+      throw new Error(`Remove supply : ${error.message}`)
     }
   }
 }

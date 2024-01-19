@@ -25,7 +25,7 @@ class GoodsSalesService {
     }
   }
 
-  async getGoodsSales(limit = 20, startDate, endDate) {
+  async getGoodsSales(limit = 20, search = '', startDate, endDate) {
     try {
       const query = {
         text: `
@@ -44,13 +44,15 @@ class GoodsSalesService {
           accounts
         ON
           goods_sales.created_by = accounts.id
+        WHERE
+          goods.name ILIKE $2
         `,
-        values: [limit]
+        values: [limit, `%${search}%`]
       }
 
       if (startDate && endDate) {
         query.text += `
-         WHERE goods_sales.created_at >= $2 AND goods_sales.created_at <= $3
+         AND goods_sales.created_at >= $3 AND goods_sales.created_at <= $4
         `
         query.values.push(startDate, endDate)
       }

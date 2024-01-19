@@ -25,8 +25,24 @@ const isToday = (date) => {
   }
 }
 
+const minuteDifference = (inputDate, minutes = 30) => {
+  // Ubah timestamp ke dalam bentuk objek Date
+  const currentTime = new Date()
+  const targetDate = new Date(new Date(inputDate).getTime())
+
+  // Hitung selisih waktu dalam milidetik
+  const msDifference = Math.abs(currentTime - targetDate)
+
+  // Konversi selisih waktu ke dalam menit
+  const minutesDifference = msDifference / (1000 * 60)
+
+  // Periksa apakah selisih lebih dari 30 menit
+  return minutesDifference > minutes
+}
+
 module.exports = {
   addSeparator,
   calculateNights,
-  isToday
+  isToday,
+  minuteDifference
 }

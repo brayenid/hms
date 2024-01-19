@@ -15,6 +15,7 @@ const HotelInfoService = require('../../../services/HotelInfoService.js')
 const GoodsService = require('../../../services/GoodsService.js')
 const SupplyService = require('../../../services/SupplyService.js')
 const CancelledTransactionService = require('../../../services/CancelledBookingService.js')
+const FinesService = require('../../../services/FinesService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -32,6 +33,7 @@ const hotelInfoService = new HotelInfoService()
 const goodsService = new GoodsService()
 const supplyService = new SupplyService()
 const cancelledService = new CancelledTransactionService()
+const finesService = new FinesService()
 
 const moment = require('../../../public/scripts/moment.min.js')
 class Dashboard {
@@ -454,18 +456,41 @@ class Dashboard {
   }
 
   async fines(req, res) {
+    const { role, name: accName } = req.session.user
     try {
-      const { role, name: accName } = req.session.user
       const hotel = await this._getHotelInfo()
+      const fines = await finesService.getFines()
 
       res.render('fines.ejs', {
         title: 'Atur Denda',
         role,
         accName,
-        hotel
+        hotel,
+        fines,
+        addSeparator
       })
     } catch (error) {
       res.redirect('/')
+    }
+  }
+
+  async finesDetail(req, res) {
+    const { role, name: accName } = req.session.user
+    const { id } = req.params
+    try {
+      const hotel = await this._getHotelInfo()
+      const fines = await finesService.getFineById(id)
+
+      res.render('fines-detail.ejs', {
+        title: 'Detail Denda',
+        role,
+        accName,
+        fines,
+        hotel,
+        addSeparator
+      })
+    } catch (error) {
+      res.redirect('/fine')
     }
   }
 
@@ -475,6 +500,8 @@ class Dashboard {
       const { role, name: accName } = req.session.user
       const hotel = await this._getHotelInfo()
       const goods = await goodsService.getGoods(search, limit, stock)
+      const goodsFreq = await goodsService.getGoodsFreq()
+      const goodsUnderStock = await goodsService.getGoodsUnderStock()
 
       res.render('goods.ejs', {
         title: 'Atur Barang Penjualan',
@@ -483,7 +510,9 @@ class Dashboard {
         accName,
         hotel,
         goods,
-        addSeparator
+        addSeparator,
+        goodsFreq,
+        goodsUnderStock
       })
     } catch (error) {
       res.redirect('/')
@@ -718,10 +747,10 @@ class Dashboard {
 
   async posReport(req, res) {
     const { role, name: accName } = req.session.user
-    const { limit, start, end } = req.query
+    const { limit, start, end, search } = req.query
 
     try {
-      const reports = await goodsSalesService.getGoodsSales(limit, start, end)
+      const reports = await goodsSalesService.getGoodsSales(limit, search, start, end)
       const hotel = await this._getHotelInfo()
 
       const total = reports.reduce((a, b) => {
@@ -745,10 +774,10 @@ class Dashboard {
 
   async posReportPrint(req, res) {
     const { role, name: accName } = req.session.user
-    const { limit, start, end } = req.query
+    const { limit, start, search, end } = req.query
 
     try {
-      const reports = await goodsSalesService.getGoodsSales(limit, start, end)
+      const reports = await goodsSalesService.getGoodsSales(limit, search, start, end)
       const hotel = await this._getHotelInfo()
 
       const total = reports.reduce((a, b) => {

@@ -47,7 +47,7 @@ class FinesService {
 
   async getFines() {
     try {
-      const { rows } = await this._pool.query('SELECT id, fine, price FROM room_fines')
+      const { rows } = await this._pool.query('SELECT id, fine, price FROM room_fines ORDER BY created_at DESC')
       return rows
     } catch (error) {
       throw new Error(`Get fines : ${error.message}`)

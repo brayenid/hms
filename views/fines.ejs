@@ -14,7 +14,7 @@
           d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
       </svg>
       <span class="sr-only">Info</span>
-      <div><span class="font-medium">Info!</span> Halaman ini hanya bisa diakses oleh super admin</div>
+      <div>Denda-denda ini akan muncul pra tamu check-out.</div>
     </div>
     <form id="form-fines" class="main_form">
       <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
@@ -42,9 +42,17 @@
           </tr>
         </thead>
         <tbody class="table_fb__body">
+          <% if (fines.length) { %> <% fines.forEach(fine => { %>
           <tr>
-            <td class="px-6 py-4" colspan="3">Memuat...</td>
+            <td><%= fine.fine %></td>
+            <td><%= addSeparator(fine.price) %></td>
+            <td><a class="text-blue-500 hover:underline" href="/fine/<%= fine.id %>">Edit</a></td>
           </tr>
+          <% }) %> <% } else { %>
+          <tr>
+            <td class="px-6 py-4" colspan="3">Tidak ada data</td>
+          </tr>
+          <% } %>
         </tbody>
       </table>
     </div>
@@ -83,32 +91,6 @@
       e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
       e.target.value = addCurrency(e.target.value)
     })
-
-    // LOAD ROOM CATS
-    let fines = []
-    const response = await axios.get('/api/fines')
-    fines = response.data.data
-    const tableBody = document.querySelector('#table-cats tbody')
-    if (fines.length) {
-      tableBody.innerHTML = ''
-      fines.forEach((data) => {
-        const element = `
-          <tr>
-            <td>${data.fine}</td>
-            <td>${addSeparator(data.price)}</td>
-            <td><a class="text-blue-500 hover:underline" href="/category/${data.id}">Edit</a></td>
-          </tr>
-          `
-        tableBody.innerHTML += element
-      })
-    } else {
-      const element = `
-          <tr>
-            <td colspan="3">Tidak ada data !</td>
-          </tr>
-          `
-      tableBody.innerHTML = element
-    }
 
     // FORM STUFF
     const formFines = document.querySelector('#form-fines')

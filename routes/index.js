@@ -158,6 +158,7 @@ router.put('/api/hotel/info', authMiddlewareSudo.validate, hotelInfoController.p
 
 // GOODS SUPPLY
 router.post('/api/supplies', authMiddlewareLogistic.validate, supplyController.addSupply)
+router.delete('/api/supplies/:id', authMiddlewareLogistic.validate, supplyController.removeSupply)
 
 // VIEWS
 
@@ -202,6 +203,7 @@ router.get('/deposit', authMiddlewareSudoView.validateStrict, dashboard.deposit)
 
 // FINES
 router.get('/fine', authMiddlewareManagerView.validate, dashboard.fines)
+router.get('/fine/:id', authMiddlewareManagerView.validate, dashboard.finesDetail)
 
 // GOODS
 router.get('/goods', authMiddlewareLogisticView.validate, dashboard.goods)

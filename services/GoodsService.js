@@ -7,7 +7,7 @@ class GoodsService {
   }
 
   async addGoods(payload) {
-    const id = `BRG-${generateId(15, '1234567890')}`
+    const id = `GOODS-${generateId(15, '1234567890')}`
     const { name, price, admin } = payload
 
     try {
@@ -159,6 +159,35 @@ class GoodsService {
       return rows[0].name
     } catch (error) {
       throw new Error(`Remove goods: ${error.message}`)
+    }
+  }
+
+  async getGoodsFreq() {
+    try {
+      const { rowCount } = await this._pool.query('SELECT id FROM goods')
+
+      return rowCount
+    } catch (error) {
+      throw new Error(`Get goods freq : ${error.message}`)
+    }
+  }
+
+  async getGoodsUnderStock(stock = 10) {
+    try {
+      const query = {
+        text: `
+        SELECT id
+        FROM goods
+        WHERE stock <= $1
+        `,
+        values: [stock]
+      }
+
+      const { rowCount } = await this._pool.query(query)
+
+      return rowCount
+    } catch (error) {
+      throw new Error(`Get goods under stock : ${error.message}`)
     }
   }
 }

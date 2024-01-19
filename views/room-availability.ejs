@@ -3,12 +3,8 @@
     <form class="main_form">
       <div class="flex flex-col md:flex-row justify-between gap-y-6 items-start">
         <div>
-          <h2 class="subhead">Check Ketersediaan Kamar</h2>
-          <p class="text-sm max-w-[30rem] dark:text-white">
-            Warna kotak merujuk pada status kamar.
-            <span class="text-emerald-700">Hijau</span> artinya kamar siap,
-            <span class="text-rose-700">merah</span> artinya kamar tidak siap (kotor / perbaikan).
-          </p>
+          <h2 class="subhead mb-1">Check Ketersediaan Kamar</h2>
+          <p class="text-sm mb-4">Atur tanggal awal dan akhir untuk mengecek ketersediaan kamar</p>
         </div>
         <div class="flex gap-4 justify-end">
           <div class="text-center">
@@ -23,11 +19,21 @@
         </div>
       </div>
     </form>
+    <div class="text-sm w-full dark:text-white flex gap-4 items-center justify-center">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+        <p>Kamar Siap</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+        <p>Kamar Kotor/Perbaikan</p>
+      </div>
+    </div>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
       <% rooms.forEach(room => { %>
       <a href="/room/<%= room.id %>">
         <div
-          class="<%= !room.cleaned || !room.available ? 'bg-rose-400' : 'bg-emerald-400' %> dark:bg-gray-700 rounded-lg shadow p-4 text-center">
+          class="<%= !room.cleaned || !room.available ? 'bg-red-500' : 'bg-emerald-500' %> dark:bg-gray-700 rounded-lg shadow p-4 text-center">
           <p class="text-4xl font-extrabold text-white"># <%= room.number %></p>
           <p class="uppercase text-white mt-3 text-sm">
             <%= room.category %> <span class="text-white/40">-</span> <%= room.bed %>
