@@ -23,6 +23,7 @@ const GoodSalesController = require('../controllers/goods-sales')
 const TransactionController = require('../controllers/transactions')
 const LogsController = require('../controllers/logs')
 const HotelInfoController = require('../controllers/hotel-info')
+const SupplyController = require('../controllers/supply')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -40,6 +41,7 @@ const goodsSalesController = new GoodSalesController()
 const transactionsController = new TransactionController()
 const logsController = new LogsController()
 const hotelInfoController = new HotelInfoController()
+const supplyController = new SupplyController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -57,11 +59,11 @@ const dashboard = new Dashboard()
 
 // ACCOUNTS
 router.get('/api/sudo/create', sudoController.addAccount)
-router.patch('/api/sudo/credential', authMiddlewareSudo.validate, validatePatchBody, sudoController.patchPassword)
-router.post('/api/sudo/admin', authMiddlewareSudo.validate, validateAdminBody, sudoController.addAdmin)
-router.delete('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.removeAccount)
-router.put('/api/sudo/admin/:id', authMiddlewareSudo.validate, sudoController.putAdmin)
-router.patch('/api/sudo/admin/credential', authMiddlewareSudo.validate, adminController.patchPasswordById)
+router.patch('/api/sudo/credential', authMiddlewareSudo.validateStrict, validatePatchBody, sudoController.patchPassword)
+router.post('/api/sudo/admin', authMiddlewareSudo.validateStrict, validateAdminBody, sudoController.addAdmin)
+router.delete('/api/sudo/admin/:id', authMiddlewareSudo.validateStrict, sudoController.removeAccount)
+router.put('/api/sudo/admin/:id', authMiddlewareSudo.validateStrict, sudoController.putAdmin)
+router.patch('/api/sudo/admin/credential', authMiddlewareSudo.validateStrict, adminController.patchPasswordById)
 
 router.post('/api/auth', authenticationController.addSession)
 router.delete('/api/auth', authenticationController.removeSession)
@@ -116,11 +118,11 @@ router.patch('/api/bookings/checkout/:bookId', authMiddlewareFD.validate, bookin
 router.patch('/api/bookings/checkout/room/:bookId', authMiddlewareFD.validate, bookingController.patchCheckOutRoom)
 
 // EXTRA PRICE
-router.put('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.putExtraPrice)
-router.get('/api/extraprice', authMiddlewareSudo.validate, extraPriceController.getExtraPrice)
+router.put('/api/extraprice', authMiddlewareSudo.validateStrict, extraPriceController.putExtraPrice)
+router.get('/api/extraprice', authMiddlewareSudo.validateStrict, extraPriceController.getExtraPrice)
 
 // DEPOSIT
-router.put('/api/deposit', authMiddlewareSudoView.validate, depositController.putDeposit)
+router.put('/api/deposit', authMiddlewareSudoView.validateStrict, depositController.putDeposit)
 
 // FINES
 router.post('/api/fines', authMiddlewareManager.validate, finesController.addFine)
@@ -132,15 +134,15 @@ router.delete('/api/fines/:id', authMiddlewareManager.validate, finesController.
 // GOODS
 router.post('/api/goods', authMiddlewareLogistic.validate, goodsController.addGoods)
 router.put('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.putGoods)
-router.get('/api/goods', authMiddlewareLogistic.validate, goodsController.getGoodsList)
-router.get('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.getGoodsById)
+router.get('/api/goods', authMiddleware.validateSession, goodsController.getGoodsList)
+router.get('/api/goods/:id', authMiddleware.validateSession, goodsController.getGoodsById)
 router.delete('/api/goods/:id', authMiddlewareLogistic.validate, goodsController.removeGoods)
 
 // GOODS SALES
 router.post('/api/sales', authMiddlewareFD.validate, goodsSalesController.addGoodsSales)
 router.get('/api/sales', authMiddlewareFD.validate, goodsSalesController.getGoodsSales)
 router.get('/api/sales/:bookingId', authMiddlewareFD.validate, goodsSalesController.getGoodsSalesByBooking)
-router.delete('/api/sales/:salesId', authMiddlewareSudo.validate, goodsSalesController.removeGoodsSales)
+router.delete('/api/sales/:salesId', authMiddlewareSudo.validateStrict, goodsSalesController.removeGoodsSales)
 
 // TRANSACTIONS
 router.get('/api/transactions', authMiddlewareFD.validate, transactionsController.getTransactions)
@@ -148,10 +150,13 @@ router.get('/api/transactions/:transactionId', authMiddlewareFD.validate, transa
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
 
 // LOGS
-router.delete('/api/logs', authMiddlewareSudo.validate, logsController.removeLogs)
+router.delete('/api/logs', authMiddlewareSudo.validateStrict, logsController.removeLogs)
 
 // HOTEL INFO
 router.put('/api/hotel/info', authMiddlewareSudo.validate, hotelInfoController.putHotelInfo)
+
+// GOODS SUPPLY
+router.post('/api/supplies', authMiddlewareLogistic.validate, supplyController.addSupply)
 
 // VIEWS
 
@@ -189,10 +194,10 @@ router.get('/checkout/:id', authMiddlewareFDView.validate, dashboard.checkOutDet
 router.get('/print/checkout/', authMiddlewareFDView.validate, dashboard.printActiveRoom)
 
 // EXTRA
-router.get('/extraprice', authMiddlewareSudoView.validate, dashboard.extraPrice)
+router.get('/extraprice', authMiddlewareSudoView.validateStrict, dashboard.extraPrice)
 
 // DEPOSIT
-router.get('/deposit', authMiddlewareSudoView.validate, dashboard.deposit)
+router.get('/deposit', authMiddlewareSudoView.validateStrict, dashboard.deposit)
 
 // FINES
 router.get('/fine', authMiddlewareManagerView.validate, dashboard.fines)
@@ -214,19 +219,24 @@ router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.in
 router.get('/report', authMiddlewareManagerView.validate, dashboard.transactionReport)
 router.get('/print/report', authMiddlewareManagerView.validate, dashboard.transactionReportPrint)
 router.get('/pos-report', authMiddlewareManagerView.validate, dashboard.posReport)
+router.get('/print/pos-report', authMiddlewareManagerView.validate, dashboard.posReportPrint)
 
 // ACCOUNTS
-router.get('/account', authMiddlewareSudoView.validate, dashboard.accounts)
-router.get('/account/:id', authMiddlewareSudoView.validate, dashboard.accountDetail)
+router.get('/account', authMiddlewareSudoView.validateStrict, dashboard.accounts)
+router.get('/account/:id', authMiddlewareSudoView.validateStrict, dashboard.accountDetail)
 
 // CREDENTIAL
 router.get('/credential', authMiddlewareFDView.validate, dashboard.credential)
 router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.resetCredential)
 
 // LOGS
-router.get('/log', authMiddlewareSudoView.validate, dashboard.logs)
+router.get('/log', authMiddlewareSudoView.validateStrict, dashboard.logs)
 
 // HOTEL INFO
 router.get('/hotel-info', authMiddlewareManagerView.validate, dashboard.hotelInfo)
+
+// SUPPLIER
+router.get('/supplies', authMiddlewareLogisticView.validate, dashboard.supplies)
+router.get('/supplies-print', authMiddlewareLogisticView.validate, dashboard.suppliesPrint)
 
 module.exports = router

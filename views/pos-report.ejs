@@ -11,8 +11,6 @@
         </tr>
       </thead>
       <tbody>
-        <!-- Your transaction data loop goes here -->
-        <!-- Example row -->
         <% reports.forEach(report => { %>
         <tr>
           <td class="py-2 px-4 border-b"><%= report.name %></td>
@@ -23,7 +21,11 @@
           </td>
         </tr>
         <% }) %>
-        <!-- End of example row -->
+        <tr>
+          <td class="py-2 px-4 border-b text-center" colspan="2">Total</td>
+          <td class="py-2 px-4 border-b"><%= addSeparator(total) %></td>
+          <td class="py-2 px-4 border-b"></td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -31,10 +33,19 @@
 <script>
   const transactions = JSON.parse('<%- JSON.stringify(reports) %>')
 
+  const transactionsMapped = transactions.map((trans) => {
+    return {
+      name: trans.name,
+      quantity: trans.quantity,
+      price: trans.totalSales,
+      settledAt: trans.created_at,
+      admin: trans.adminName
+    }
+  })
   const toCsv = () => {
-    const header = Object.keys(transactions[0]).join(',')
+    const header = Object.keys(transactionsMapped[0]).join(',')
 
-    const mains = transactions.map((transaction) => {
+    const mains = transactionsMapped.map((transaction) => {
       return Object.values(transaction).join(',')
     })
 
@@ -47,7 +58,7 @@
     const url = URL.createObjectURL(blob)
 
     const a = document.createElement('a')
-    a.download = `transaction-reports-${Date.now()}.csv`
+    a.download = `pos-reports-${Date.now()}.csv`
     a.href = url
     a.style.display = 'none'
 

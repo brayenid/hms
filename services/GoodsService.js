@@ -79,7 +79,7 @@ class GoodsService {
         const query = {
           text: `
               UPDATE goods
-              SET stock = stock + $1,
+              SET stock = stock + $1
               WHERE id = $2
               `,
           values: [quantity, goods]
@@ -92,17 +92,24 @@ class GoodsService {
     }
   }
 
-  async getGoods(search = '', limit = 20) {
+  async getGoods(search = '', limit = 20, stock) {
     try {
       const query = {
         text: `
         SELECT id, name, price, stock 
         FROM goods
-        WHERE name ILIKE $1
-        LIMIT $2
+        WHERE (name ILIKE $1 OR id ILIKE $1)
         `,
         values: [`%${search}%`, limit]
       }
+
+      if (stock > 0) {
+        query.text += `
+         AND stock <= $3
+        `
+        query.values.push(stock)
+      }
+      query.text += ' LIMIT $2'
       const { rows } = await this._pool.query(query)
       return rows
     } catch (error) {

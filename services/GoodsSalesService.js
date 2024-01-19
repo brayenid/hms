@@ -25,24 +25,41 @@ class GoodsSalesService {
     }
   }
 
-  async getGoodsSales(limit = 20) {
+  async getGoodsSales(limit = 20, startDate, endDate) {
     try {
       const query = {
         text: `
         SELECT 
           goods.name,
           goods_sales.quantity * goods.price AS "totalSales",
-          goods_sales.*
+          goods_sales.*,
+          accounts.name AS "adminName"
         FROM 
           goods_sales
         JOIN 
           goods
         ON
           goods_sales.goods = goods.id
-        LIMIT $1
+        JOIN
+          accounts
+        ON
+          goods_sales.created_by = accounts.id
         `,
         values: [limit]
       }
+
+      if (startDate && endDate) {
+        query.text += `
+         WHERE goods_sales.created_at >= $2 AND goods_sales.created_at <= $3
+        `
+        query.values.push(startDate, endDate)
+      }
+
+      query.text += ` 
+      ORDER BY
+        goods_sales.created_at DESC
+      LIMIT $1
+       `
 
       const { rows } = await this._pool.query(query)
 
@@ -56,10 +73,18 @@ class GoodsSalesService {
     try {
       const query = {
         text: `
-        SELECT goods_sales.id, goods.name, goods.price, goods_sales.quantity, goods_sales.quantity * goods.price AS "total"
-        FROM goods_sales
-        JOIN goods
-        ON goods_sales.goods = goods.id
+        SELECT 
+          goods_sales.id, 
+          goods.name, 
+          goods.price, 
+          goods_sales.quantity, 
+          goods_sales.quantity * goods.price AS "total"
+        FROM 
+          goods_sales
+        JOIN 
+          goods
+        ON 
+          goods_sales.goods = goods.id
         WHERE booking = $1
         `,
         values: [bookingId]

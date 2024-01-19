@@ -26,7 +26,7 @@ class BookingService {
       discount,
       source
     } = payload
-    const id = generateId(40, '1234567890qwertyuiopasdfghjklzxcvbnmopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    const id = generateId(40, 'QWERTYUIOPASDFGJHKLZXCVBNM1234567890')
     try {
       const query = {
         text: `

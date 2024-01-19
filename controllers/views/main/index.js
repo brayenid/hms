@@ -1,3 +1,5 @@
+const autoBind = require('auto-bind')
+
 const RoomCatService = require('../../../services/RoomCatService')
 const RoomService = require('../../../services/RoomService')
 const nationalities = require('../../../globals/nationalities')
@@ -11,6 +13,7 @@ const AccountService = require('../../../services/AccountService.js')
 const LogService = require('../../../services/LogService.js')
 const HotelInfoService = require('../../../services/HotelInfoService.js')
 const GoodsService = require('../../../services/GoodsService.js')
+const SupplyService = require('../../../services/SupplyService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -26,9 +29,9 @@ const accountsService = new AccountService()
 const logService = new LogService()
 const hotelInfoService = new HotelInfoService()
 const goodsService = new GoodsService()
+const supplyService = new SupplyService()
 
 const moment = require('../../../public/scripts/moment.min.js')
-const autoBind = require('auto-bind')
 class Dashboard {
   constructor() {
     autoBind(this)
@@ -465,16 +468,20 @@ class Dashboard {
   }
 
   async goods(req, res) {
+    const { search, limit, stock } = req.query
     try {
       const { role, name: accName } = req.session.user
       const hotel = await this._getHotelInfo()
+      const goods = await goodsService.getGoods(search, limit, stock)
 
       res.render('goods.ejs', {
         title: 'Atur Barang Penjualan',
         role,
         query: req.query,
         accName,
-        hotel
+        hotel,
+        goods,
+        addSeparator
       })
     } catch (error) {
       res.redirect('/')
@@ -693,7 +700,7 @@ class Dashboard {
       }
       res.render('transaction-report-print.ejs', {
         title: 'Laporan Transaksi',
-        layout: 'partials/plain-layout',
+        layout: 'partials/print-layout',
         role,
         reports,
         addSeparator,
@@ -709,11 +716,15 @@ class Dashboard {
 
   async posReport(req, res) {
     const { role, name: accName } = req.session.user
-    const { limit } = req.query
+    const { limit, start, end } = req.query
 
     try {
-      const reports = await goodsSalesService.getGoodsSales(limit)
+      const reports = await goodsSalesService.getGoodsSales(limit, start, end)
       const hotel = await this._getHotelInfo()
+
+      const total = reports.reduce((a, b) => {
+        return a + b.totalSales
+      }, 0)
 
       res.render('pos-report.ejs', {
         title: 'Laporan POS',
@@ -722,10 +733,39 @@ class Dashboard {
         addSeparator,
         query: req.query,
         accName,
-        hotel
+        hotel,
+        total
       })
     } catch (error) {
-      res.redirect('/transaction')
+      res.redirect('/')
+    }
+  }
+
+  async posReportPrint(req, res) {
+    const { role, name: accName } = req.session.user
+    const { limit, start, end } = req.query
+
+    try {
+      const reports = await goodsSalesService.getGoodsSales(limit, start, end)
+      const hotel = await this._getHotelInfo()
+
+      const total = reports.reduce((a, b) => {
+        return a + b.totalSales
+      }, 0)
+
+      res.render('pos-report-print.ejs', {
+        title: 'Laporan POS',
+        layout: 'partials/print-layout.ejs',
+        role,
+        reports,
+        addSeparator,
+        query: req.query,
+        accName,
+        hotel,
+        total
+      })
+    } catch (error) {
+      res.redirect('/')
     }
   }
 
@@ -858,7 +898,7 @@ class Dashboard {
 
       res.render('print-active-guest.ejs', {
         title: 'Cetak Tamu Aktif',
-        layout: 'partials/auth-layout.ejs',
+        layout: 'partials/print-layout.ejs',
         role,
         accName,
         response,
@@ -878,7 +918,7 @@ class Dashboard {
 
       res.render('print-dirty-room.ejs', {
         title: 'Cetak Kamar Kotor',
-        layout: 'partials/auth-layout.ejs',
+        layout: 'partials/print-layout.ejs',
         role,
         accName,
         response,
@@ -902,6 +942,63 @@ class Dashboard {
         hotel
       })
     } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async supplies(req, res) {
+    const { search, limit, start, end } = req.query
+    const { role, name: accName } = req.session.user
+
+    try {
+      const goods = await goodsService.getGoods()
+      const supplies = await supplyService.getSupplies(search, limit, start, end)
+      const hotel = await this._getHotelInfo()
+
+      res.render('supplies.ejs', {
+        title: 'Kelola Barang Masuk',
+        goods,
+        supplies,
+        role,
+        accName,
+        hotel,
+        addSeparator,
+        query: req.query,
+        moment
+      })
+    } catch (error) {
+      console.log(error)
+      res.redirect('/')
+    }
+  }
+
+  async suppliesPrint(req, res) {
+    const { search, limit, start, end } = req.query
+    const { role, name: accName } = req.session.user
+
+    try {
+      const goods = await goodsService.getGoods()
+      const supplies = await supplyService.getSupplies(search, limit, start, end)
+      const suppliesTotal = supplies.reduce((a, b) => {
+        return a + b.price
+      }, 0)
+      const hotel = await this._getHotelInfo()
+
+      res.render('print-supplies.ejs', {
+        title: 'Kelola Barang Masuk',
+        layout: 'partials/print-layout.ejs',
+        goods,
+        supplies,
+        role,
+        accName,
+        hotel,
+        addSeparator,
+        query: req.query,
+        moment,
+        suppliesTotal
+      })
+    } catch (error) {
+      console.log(error)
       res.redirect('/')
     }
   }
