@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+/* eslint-disable */
 
 exports.up = (pgm) => {
   pgm.createTable('cancelled_books', {
