@@ -92,7 +92,7 @@ class GoodsService {
     }
   }
 
-  async getGoods(search = '', limit = 20, stock) {
+  async getGoods(search = '', limit = 25, stock) {
     try {
       const query = {
         text: `

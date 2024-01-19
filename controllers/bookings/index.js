@@ -6,6 +6,7 @@ const LogService = require('../../services/LogService')
 const DepositService = require('../../services/DepositService')
 const TransactionService = require('../../services/TransactionService')
 const GoodsSalesService = require('../../services/GoodsSalesService')
+const CancelledTransactionService = require('../../services/CancelledBookingService')
 
 class BookingController {
   constructor() {
@@ -16,6 +17,7 @@ class BookingController {
     this.depositService = new DepositService()
     this.transactionService = new TransactionService()
     this.salesService = new GoodsSalesService()
+    this.cancelledService = new CancelledTransactionService()
 
     autoBind(this)
   }
@@ -259,8 +261,10 @@ class BookingController {
 
     try {
       const { bookedBy } = await this.service.getBookInfoById(bookId)
+
       await this.service.validateBookingBeforeRemove(bookId)
-      await this.service.removeBooking(bookId)
+      const { startDate, endDate, room, paid } = await this.service.removeBooking(bookId)
+      await this.cancelledService.addCancelled({ bookedBy, startDate, endDate, room, paid, admin: id })
       await this.logService.addLog(`Penghapusan booking : ${bookedBy}`, id)
 
       return res.status(200).json({
@@ -268,6 +272,7 @@ class BookingController {
         message: 'Booking berhasil dihapus'
       })
     } catch (error) {
+      console.log(error)
       return res.status(400).json({
         status: 'fail',
         message: error.message

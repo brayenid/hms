@@ -148,6 +148,7 @@ router.delete('/api/sales/:salesId', authMiddlewareSudo.validateStrict, goodsSal
 router.get('/api/transactions', authMiddlewareFD.validate, transactionsController.getTransactions)
 router.get('/api/transactions/:transactionId', authMiddlewareFD.validate, transactionsController.getTransactionById)
 router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transactionsController.getTransactionsFreq)
+router.get('/transaction/statistic/total', authMiddlewareFD.validate, transactionsController.getTransactionsTotalMonth)
 
 // LOGS
 router.delete('/api/logs', authMiddlewareSudo.validateStrict, logsController.removeLogs)
@@ -238,5 +239,9 @@ router.get('/hotel-info', authMiddlewareManagerView.validate, dashboard.hotelInf
 // SUPPLIER
 router.get('/supplies', authMiddlewareLogisticView.validate, dashboard.supplies)
 router.get('/supplies-print', authMiddlewareLogisticView.validate, dashboard.suppliesPrint)
+
+// CANCELLED BOOKING
+router.get('/cancelled', authMiddlewareManagerView.validate, dashboard.cancelReport)
+router.get('/cancelled-print', authMiddlewareManagerView.validate, dashboard.cancelReportPrint)
 
 module.exports = router

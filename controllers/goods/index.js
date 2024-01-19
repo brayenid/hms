@@ -23,7 +23,7 @@ class GoodsController {
 
     try {
       await this.service.addGoods({ name, price, admin })
-      await this.logService.addLog(`Barang baru : ${name}/${price}}`, admin)
+      await this.logService.addLog(`Barang baru : ${name} / ${price}`, admin)
 
       return res.status(200).json({
         status: 'success',

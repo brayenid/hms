@@ -308,11 +308,23 @@ class BookingService {
   async removeBooking(id) {
     try {
       const query = {
-        text: 'DELETE FROM bookings WHERE id = $1',
+        text: `
+        DELETE FROM 
+          bookings 
+        WHERE 
+          id = $1
+        RETURNING
+          booked_by AS "bookedBy",
+          room,
+          start_date AS "startDate",
+          end_date AS "endDate",
+          paid
+        `,
         values: [id]
       }
 
-      await this._pool.query(query)
+      const { rows } = await this._pool.query(query)
+      return rows[0]
     } catch (error) {
       throw new Error(`Remove booking : ${error.message}`)
     }

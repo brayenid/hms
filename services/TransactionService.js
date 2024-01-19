@@ -161,6 +161,32 @@ class TransactionService {
     }
   }
 
+  async getTransactionsTotal(limit = 12) {
+    try {
+      const query = {
+        text: `
+        SELECT
+          TO_CHAR(created_at, 'mm') AS "month",
+          SUM(s.total_room + s.total_extra + s.total_fines + s.total_sales - s.discount) AS "transactionTotal"
+        FROM
+          settled_transactions s
+        GROUP BY
+          month
+        ORDER BY
+          month
+        LIMIT $1
+        `,
+        values: [limit]
+      }
+
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get transaction freq : ${error.message}`)
+    }
+  }
+
   async transactionsReport(limit = 50, search = '', startDate, endDate) {
     try {
       const query = {

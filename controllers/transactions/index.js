@@ -60,6 +60,24 @@ class TransactionController {
       })
     }
   }
+
+  async getTransactionsTotalMonth(req, res) {
+    const { limit } = req.query
+
+    try {
+      const response = await this.service.getTransactionsTotal(limit)
+
+      return res.status(200).json({
+        status: 'success',
+        data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = TransactionController

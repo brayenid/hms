@@ -14,6 +14,7 @@ const LogService = require('../../../services/LogService.js')
 const HotelInfoService = require('../../../services/HotelInfoService.js')
 const GoodsService = require('../../../services/GoodsService.js')
 const SupplyService = require('../../../services/SupplyService.js')
+const CancelledTransactionService = require('../../../services/CancelledBookingService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -30,6 +31,7 @@ const logService = new LogService()
 const hotelInfoService = new HotelInfoService()
 const goodsService = new GoodsService()
 const supplyService = new SupplyService()
+const cancelledService = new CancelledTransactionService()
 
 const moment = require('../../../public/scripts/moment.min.js')
 class Dashboard {
@@ -999,6 +1001,69 @@ class Dashboard {
       })
     } catch (error) {
       console.log(error)
+      res.redirect('/')
+    }
+  }
+
+  async cancelReport(req, res) {
+    const { role, name: accName } = req.session.user
+
+    const { limit, start, end, search } = req.query
+
+    try {
+      const cancels = await cancelledService.getCancelled(search, limit, start, end)
+
+      const hotel = await this._getHotelInfo()
+
+      let total = 0
+      if (cancels.length) {
+        total = cancels.reduce((a, b) => {
+          return a + b.paid
+        }, 0)
+      }
+      res.render('cancelled-bookings.ejs', {
+        title: 'Laporan Booking Batal',
+        role,
+        cancels,
+        addSeparator,
+        total,
+        query: req.query,
+        accName,
+        hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async cancelReportPrint(req, res) {
+    const { role, name: accName } = req.session.user
+
+    const { limit, start, end, search } = req.query
+
+    try {
+      const cancels = await cancelledService.getCancelled(search, limit, start, end)
+
+      const hotel = await this._getHotelInfo()
+
+      let total = 0
+      if (cancels.length) {
+        total = cancels.reduce((a, b) => {
+          return a + b.paid
+        }, 0)
+      }
+      res.render('cancelled-bookings-print.ejs', {
+        title: 'Laporan Booking Batal',
+        layout: 'partials/print-layout.ejs',
+        role,
+        cancels,
+        addSeparator,
+        total,
+        query: req.query,
+        accName,
+        hotel
+      })
+    } catch (error) {
       res.redirect('/')
     }
   }

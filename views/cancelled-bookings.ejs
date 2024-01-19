@@ -1,0 +1,84 @@
+<div class="flex flex-col gap-4">
+  <div class="content_container w-full">
+    <h2 class="subhead">Laporan Pembatalan Booking</h2>
+
+    <%- include('partials/cancelled-report-header.ejs') %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-gray-700 dark:text-white text-xs">
+        <thead class="text-left">
+          <tr>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Dipesan Oleh</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal Awal</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal Akhir</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Kamar</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Sudah Dibayar</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cancels.forEach(cancel => { %>
+          <tr>
+            <td class="py-2 px-4 border-b dark:border-gray-600"><%= cancel.bookedBy %></td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">
+              <%= cancel.startDate.split('-').reverse().join('-') %>
+            </td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">
+              <%= cancel.endDate.split('-').reverse().join('-') %>
+            </td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= cancel.roomNumber %></td>
+            <td class="py-2 px-4 border-b dark:border-gray-600"><%= cancel?.paid ? addSeparator(cancel.paid) : 0 %></td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">
+              <%= cancel.cancelDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' })
+              %>
+            </td>
+            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(cancel.adminName) %></td>
+          </tr>
+          <% }) %>
+          <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="4">Total</td>
+          <td class="py-2 px-4 border-b dark:border-gray-600" colspan="3"><%= addSeparator(total) %></td>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  const cancels = JSON.parse('<%- JSON.stringify(cancels) %>')
+  const cancelsMapped = cancels.map((cancel) => {
+    return {
+      Dipesan: cancel.bookedBy,
+      Awal: cancel.startDate.split('-').reverse().join('-'),
+      Akhir: cancel.endDate.split('-').reverse().join('-'),
+      Kamar: cancel.roomNumber,
+      Terbayar: cancel.paid,
+      Admin: cancel.adminName,
+      Tanggal: cancel.cancelDate
+    }
+  })
+
+  const toCsv = () => {
+    const header = Object.keys(cancelsMapped[0]).join(',')
+
+    const mains = cancelsMapped.map((transaction) => {
+      return Object.values(transaction).join(',')
+    })
+
+    const csv = [header, ...mains].join('\n')
+    csvDownload(csv)
+  }
+
+  const csvDownload = (data) => {
+    const blob = new Blob([data], { type: 'application/csv' })
+    const url = URL.createObjectURL(blob)
+
+    const a = document.createElement('a')
+    a.download = `cancellation-reports-${Date.now()}.csv`
+    a.href = url
+    a.style.display = 'none'
+
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+</script>

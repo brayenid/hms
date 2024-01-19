@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 
 exports.up = (pgm) => {
-  pgm.createTable('canceled_books', {
+  pgm.createTable('cancelled_books', {
     id: 'SERIAL',
     booked_by: {
       type: 'TEXT',
@@ -37,5 +37,5 @@ exports.up = (pgm) => {
 }
 
 exports.down = (pgm) => {
-  pgm.dropTable('canceled_books')
+  pgm.dropTable('cancelled_books')
 }
