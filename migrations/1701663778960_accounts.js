@@ -38,5 +38,4 @@ exports.up = (pgm) => {
 
 exports.down = (pgm) => {
   pgm.dropTable('accounts')
-  pgm.dropType(roles_enum)
 }
