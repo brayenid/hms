@@ -263,8 +263,8 @@ class BookingController {
       const { bookedBy } = await this.service.getBookInfoById(bookId)
 
       await this.service.validateBookingBeforeRemove(bookId)
-      const { startDate, endDate, room, paid } = await this.service.removeBooking(bookId)
-      await this.cancelledService.addCancelled({ bookedBy, startDate, endDate, room, paid, admin: id })
+      const { startDate, endDate, room, paid, deposit } = await this.service.removeBooking(bookId)
+      await this.cancelledService.addCancelled({ bookedBy, startDate, endDate, room, paid, admin: id, deposit })
       await this.logService.addLog(`Penghapusan booking : ${bookedBy}`, id)
 
       return res.status(200).json({
@@ -311,6 +311,9 @@ class BookingController {
       if (guest && guest !== '0') {
         await this.guestService.getGuestById(guest)
       }
+
+      const { room } = await this.service.getBookInfoById(bookId)
+      await this.roomService.checkRoomCleanliness(room, true)
 
       await this.service.checkInBooking(payload)
       await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)

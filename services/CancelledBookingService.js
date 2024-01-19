@@ -6,17 +6,16 @@ class CancelledTransactionService {
   }
 
   async addCancelled(payload) {
-    const { bookedBy, startDate, endDate, room, paid, admin } = payload
-    console.log({ payload })
+    const { bookedBy, startDate, endDate, room, paid, admin, deposit } = payload
     try {
       const query = {
         text: `
         INSERT INTO
-            cancelled_books (booked_by, start_date, end_date, room, paid, created_by)
+            cancelled_books (booked_by, start_date, end_date, room, paid, created_by, deposit)
         VALUES
-            ($1, $2, $3, $4, $5, $6)
+            ($1, $2, $3, $4, $5, $6, $7)
         `,
-        values: [bookedBy, startDate, endDate, room, paid, admin]
+        values: [bookedBy, startDate, endDate, room, paid, admin, deposit]
       }
 
       await this._pool.query(query)
@@ -35,6 +34,7 @@ class CancelledTransactionService {
             c.end_date AS "endDate",
             r.number AS "roomNumber",
             c.paid,
+            c.deposit,
             a.name AS "adminName",
             c.created_at AS "cancelDate"
         FROM
@@ -60,7 +60,7 @@ class CancelledTransactionService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ' LIMIT $2'
+      query.text += ' ORDER BY c.created_at DESC LIMIT $2'
 
       const { rows } = await this._pool.query(query)
       return rows

@@ -12,6 +12,7 @@
             <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal Akhir</th>
             <th class="py-2 px-4 border-b dark:border-gray-600">Kamar</th>
             <th class="py-2 px-4 border-b dark:border-gray-600">Sudah Dibayar</th>
+            <th class="py-2 px-4 border-b dark:border-gray-600">Deposit</th>
             <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal</th>
             <th class="py-2 px-4 border-b dark:border-gray-600">Admin</th>
           </tr>
@@ -28,6 +29,9 @@
             </td>
             <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= cancel.roomNumber %></td>
             <td class="py-2 px-4 border-b dark:border-gray-600"><%= cancel?.paid ? addSeparator(cancel.paid) : 0 %></td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">
+              <%= cancel?.deposit ? addSeparator(cancel.deposit) : 0 %>
+            </td>
             <td class="py-2 px-4 border-b dark:border-gray-600">
               <%= cancel.cancelDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' })
               %>
@@ -51,6 +55,7 @@
       Akhir: cancel.endDate.split('-').reverse().join('-'),
       Kamar: cancel.roomNumber,
       Terbayar: cancel.paid,
+      Deposit: cancel?.deposit,
       Admin: cancel.adminName,
       Tanggal: cancel.cancelDate
     }

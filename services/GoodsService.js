@@ -109,7 +109,7 @@ class GoodsService {
         `
         query.values.push(stock)
       }
-      query.text += ' LIMIT $2'
+      query.text += ' ORDER BY name LIMIT $2'
       const { rows } = await this._pool.query(query)
       return rows
     } catch (error) {

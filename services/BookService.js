@@ -318,7 +318,8 @@ class BookingService {
           room,
           start_date AS "startDate",
           end_date AS "endDate",
-          paid
+          paid,
+          deposit
         `,
         values: [id]
       }
