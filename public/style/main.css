@@ -1142,6 +1142,14 @@ input:checked + .toggle-bg {
   top: 4.5rem;
 }
 
+.right-1 {
+  right: 0.25rem;
+}
+
+.top-1 {
+  top: 0.25rem;
+}
+
 .z-10 {
   z-index: 10;
 }
@@ -1378,6 +1386,10 @@ input:checked + .toggle-bg {
   height: 1px;
 }
 
+.h-12 {
+  height: 3rem;
+}
+
 .min-h-10 {
   min-height: 2.5rem;
 }
@@ -1440,6 +1452,10 @@ input:checked + .toggle-bg {
 
 .w-full {
   width: 100%;
+}
+
+.w-12 {
+  width: 3rem;
 }
 
 .min-w-full {
@@ -2067,6 +2083,11 @@ input:checked + .toggle-bg {
 .bg-yellow-400 {
   --tw-bg-opacity: 1;
   background-color: rgb(227 160 8 / var(--tw-bg-opacity));
+}
+
+.bg-red-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(224 36 36 / var(--tw-bg-opacity));
 }
 
 .fill-gray-500 {
@@ -3603,6 +3624,10 @@ input:checked + .toggle-bg {
 
 .hover\:underline:hover {
   text-decoration-line: underline;
+}
+
+.hover\:opacity-85:hover {
+  opacity: 0.85;
 }
 
 .focus\:z-10:focus {

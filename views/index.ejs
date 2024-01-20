@@ -3,10 +3,10 @@
     <div class="content_container bg-indigo-500">
       <a href="/room">
         <div class="relative text-white">
-          <p class="text-5xl font-extrabold"><%= numberOfRooms %></p>
+          <p class="text-4xl font-extrabold"><%= numberOfRooms %></p>
           <p>Total Kamar</p>
-          <div class="absolute right-2 top-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-indigo-800" viewBox="0 0 256 256">
+          <div class="absolute right-1 top-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-indigo-800" viewBox="0 0 256 256">
               <g fill="currentColor">
                 <path d="M200 40v184h-32V40a8 8 0 0 0-8-8h32a8 8 0 0 1 8 8" opacity=".2" />
                 <path
@@ -20,10 +20,10 @@
     <div class="content_container bg-teal-500">
       <a href="/checkout">
         <div class="relative text-white">
-          <p class="text-5xl font-extrabold"><%= guestSleepIn %></p>
+          <p class="text-4xl font-extrabold"><%= guestSleepIn %></p>
           <p>Tamu Yang Menginap</p>
-          <div class="absolute right-2 top-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-teal-800" viewBox="0 0 256 256">
+          <div class="absolute right-1 top-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-teal-800" viewBox="0 0 256 256">
               <g fill="currentColor">
                 <path
                   d="M210.69 158.18A88 88 0 1 1 97.82 45.31A96.08 96.08 0 0 0 192 160a96.78 96.78 0 0 0 18.69-1.82"
@@ -39,16 +39,35 @@
     <div class="content_container bg-pink-500">
       <a href="/room?clean=false">
         <div class="relative text-white">
-          <p class="text-5xl font-extrabold"><%= dirtyRooms %></p>
+          <p class="text-4xl font-extrabold"><%= dirtyRooms %></p>
           <p>Kamar Kotor</p>
-          <div class="absolute right-2 top-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-pink-800" viewBox="0 0 256 256">
+          <div class="absolute right-1 top-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-pink-800" viewBox="0 0 256 256">
               <g fill="currentColor">
                 <path
                   d="m163.48 131.48l9.21 9.21a16 16 0 0 1 0 22.62L152 184l-80-80l20.69-20.69a16 16 0 0 1 22.62 0l9.21 9.21a8 8 0 0 0 11.61-.32L191 31a24 24 0 0 1 34 34l-61.17 54.9a8 8 0 0 0-.35 11.58"
                   opacity=".2" />
                 <path
                   d="M230.64 25.36a32 32 0 0 0-45.26 0c-.1.1-.2.2-.29.31l-54.91 61.18l-9.18-9.21a24 24 0 0 0-33.95 0l-76.69 76.7a8 8 0 0 0 0 11.31l80 80a8 8 0 0 0 11.31 0L178.36 169a24 24 0 0 0 0-33.95l-9.21-9.2l61.18-54.91a2.91 2.91 0 0 0 .31-.3a32 32 0 0 0 0-45.28M96 228.69L79.32 212l22.34-22.35a8 8 0 0 0-11.31-11.31L68 200.68L55.32 188l22.34-22.35a8 8 0 0 0-11.31-11.31L44 176.68L27.31 160L72 115.31L140.69 184ZM219.46 59.16l-61 54.75a16 16 0 0 0-.62 23.22l9.2 9.21a8 8 0 0 1 0 11.31l-15 15L83.32 104l15-15a8 8 0 0 1 11.31 0l9.21 9.2a16 16 0 0 0 23.22-.62l54.75-61a16 16 0 0 1 22.62 22.62Z" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="content_container bg-red-500">
+      <a href="/cancelled?start=<%= todaysDateSimplified %>&end=<%= tommorowsDateSimplified %>">
+        <div class="relative text-white">
+          <p class="text-4xl font-extrabold"><%= cancelledBookings %></p>
+          <p>Booking Batal Hari Ini</p>
+          <div class="absolute right-1 top-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-red-800" viewBox="0 0 256 256">
+              <g fill="currentColor">
+                <path
+                  d="M224 56v152l-32-16l-32 16l-32-16l-32 16l-32-16l-32 16V56a8 8 0 0 1 8-8h176a8 8 0 0 1 8 8"
+                  opacity=".2" />
+                <path
+                  d="M216 40H40a16 16 0 0 0-16 16v152a8 8 0 0 0 11.58 7.15L64 200.94l28.42 14.21a8 8 0 0 0 7.16 0L128 200.94l28.42 14.21a8 8 0 0 0 7.16 0L192 200.94l28.42 14.21A8 8 0 0 0 232 208V56a16 16 0 0 0-16-16m0 155.06l-20.42-10.22a8 8 0 0 0-7.16 0L160 199.06l-28.42-14.22a8 8 0 0 0-7.16 0L96 199.06l-28.42-14.22a8 8 0 0 0-7.16 0L40 195.06V56h176ZM98.34 138.34L116.69 120l-18.35-18.34a8 8 0 0 1 11.32-11.32L128 108.69l18.34-18.35a8 8 0 0 1 11.32 11.32L139.31 120l18.35 18.34a8 8 0 0 1-11.32 11.32L128 131.31l-18.34 18.35a8 8 0 0 1-11.32-11.32" />
               </g>
             </svg>
           </div>

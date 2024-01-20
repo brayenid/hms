@@ -243,7 +243,7 @@ router.get('/supplies', authMiddlewareLogisticView.validate, dashboard.supplies)
 router.get('/supplies-print', authMiddlewareLogisticView.validate, dashboard.suppliesPrint)
 
 // CANCELLED BOOKING
-router.get('/cancelled', authMiddlewareManagerView.validate, dashboard.cancelReport)
-router.get('/cancelled-print', authMiddlewareManagerView.validate, dashboard.cancelReportPrint)
+router.get('/cancelled', authMiddlewareFDView.validate, dashboard.cancelReport)
+router.get('/cancelled-print', authMiddlewareFDView.validate, dashboard.cancelReportPrint)
 
 module.exports = router

@@ -42,6 +42,21 @@ class Dashboard {
   }
 
   async main(req, res) {
+    const simplifiedDate = (date) => {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(
+        2,
+        '0'
+      )}`
+    }
+
+    const todaysDate = new Date()
+    const tommorowsDate = new Date()
+    tommorowsDate.setDate(todaysDate.getDate() + 1)
+
+    const todaysDateSimplified = simplifiedDate(todaysDate)
+
+    const tommorowsDateSimplified = simplifiedDate(tommorowsDate)
+
     try {
       const { role, name: accName } = req.session.user
       const upcomingCheckIn = await bookingService.getBookInfoByCheckIn(5)
@@ -50,6 +65,12 @@ class Dashboard {
       const guestSleepIn = await bookingService.getGuestSleepIn()
       const { total } = await roomService.getRoomsDirty()
       const bookingSource = await bookingService.getBookingBySource()
+      const cancelledBookings = await cancelledService.getCancelled(
+        '',
+        20,
+        todaysDateSimplified,
+        tommorowsDateSimplified
+      )
 
       const hotel = await this._getHotelInfo()
       if (role === 'logistic') {
@@ -67,7 +88,10 @@ class Dashboard {
         dirtyRooms: total,
         hotel,
         bookingSource,
-        isToday
+        isToday,
+        cancelledBookings: cancelledBookings.length,
+        todaysDateSimplified,
+        tommorowsDateSimplified
       })
     } catch (error) {
       res.status(500).json({

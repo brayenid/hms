@@ -4,7 +4,7 @@
       <div class="flex flex-col md:flex-row justify-between gap-y-6 items-start">
         <div>
           <h2 class="subhead mb-1">Check Ketersediaan Kamar</h2>
-          <p class="text-sm mb-4">Atur tanggal awal dan akhir untuk mengecek ketersediaan kamar</p>
+          <p class="text-sm mb-4 dark:text-white">Atur tanggal awal dan akhir untuk mengecek ketersediaan kamar</p>
         </div>
         <div class="flex gap-4 justify-end">
           <div class="text-center">
@@ -33,7 +33,7 @@
       <% rooms.forEach(room => { %>
       <a href="/room/<%= room.id %>">
         <div
-          class="<%= !room.cleaned || !room.available ? 'bg-red-500' : 'bg-emerald-500' %> dark:bg-gray-700 rounded-lg shadow p-4 text-center">
+          class="<%= !room.cleaned || !room.available ? 'bg-red-500' : 'bg-emerald-500' %> rounded-lg shadow p-4 text-center hover:opacity-85">
           <p class="text-4xl font-extrabold text-white"># <%= room.number %></p>
           <p class="uppercase text-white mt-3 text-sm">
             <%= room.category %> <span class="text-white/40">-</span> <%= room.bed %>
