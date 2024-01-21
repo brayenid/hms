@@ -1198,6 +1198,10 @@ input:checked + .toggle-bg {
   margin-bottom: 1rem;
 }
 
+.\!mb-1 {
+  margin-bottom: 0.25rem !important;
+}
+
 .-mr-1 {
   margin-right: -0.25rem;
 }

@@ -3,6 +3,8 @@ const GoodsSalesService = require('../../services/GoodsSalesService')
 const GoodsService = require('../../services/GoodsService')
 const LogService = require('../../services/LogService')
 const BookingService = require('../../services/BookService')
+const SupplyService = require('../../services/SupplyService')
+const LogisticBalanceService = require('../../services/LogisticBalanceService')
 
 class GoodSalesController {
   constructor() {
@@ -10,6 +12,8 @@ class GoodSalesController {
     this.goodsService = new GoodsService()
     this.bookingService = new BookingService()
     this.logService = new LogService()
+    this.supplyService = new SupplyService()
+    this.balanceService = new LogisticBalanceService()
 
     autoBind(this)
   }
@@ -22,6 +26,8 @@ class GoodSalesController {
       if (!sales.length) {
         throw new Error('Tidak ada barang yang ingin dibeli')
       }
+      const currentBalance = await this.balanceService.getBalance()
+
       sales.forEach(async (sale) => {
         const payload = {
           booking: sale.booking,
@@ -31,7 +37,16 @@ class GoodSalesController {
         }
         await this.service.addGoodsSales(payload)
         const { name } = await this.goodsService.getGoodsById(payload.goods)
+
         await this.goodsService.goodsOperation({ goods: sale.goods, quantity: sale.quantity }, 'min')
+        await this.supplyService.addNewSupply({
+          goods: sale.goods,
+          quantity: Number(-sale.quantity),
+          price: 0,
+          supplier: 'Transaksi dari Front Office',
+          admin,
+          lastBalance: currentBalance
+        })
         await this.logService.addLog(`Transaksi POS : ${name}`, admin)
       })
       return res.status(201).json({
@@ -83,8 +98,12 @@ class GoodSalesController {
 
   async removeGoodsSales(req, res) {
     const { salesId } = req.params
+    const { id: admin } = req.session.user
+
     try {
-      await this.service.removeGoodsSales(salesId)
+      const { booking, goods } = await this.service.removeGoodsSales(salesId)
+      const { name } = await this.goodsService.getGoodsById(goods)
+      await this.logService.addLog(`Penghapusan barang : ${name} / BookingID : ${booking}`, admin)
 
       return res.status(200).json({
         status: 'success',

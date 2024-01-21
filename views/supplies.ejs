@@ -71,14 +71,14 @@
         </div>
       </div>
       <%- include('partials/supply-table-header.ejs') %>
-      <div class="table_container h-80 overflow-auto">
+      <div class="table_container">
         <table id="table-goods" class="table_fb">
           <thead class="table_fb__head">
             <tr>
               <th scope="col">Barang</th>
               <th scope="col">Keterangan/Supplier</th>
               <th scope="col">Kuantitas</th>
-              <th scope="col">Harga (Rp)</th>
+              <th scope="col">Pengeluaran (Rp)</th>
               <th scope="col">Tanggal</th>
               <th scope="col">Aksi</th>
             </tr>
@@ -86,11 +86,11 @@
           <tbody class="table_fb__body">
             <% if (supplies.length) { %> <% supplies.forEach(supply => { %>
             <tr>
-              <td class="px-6 py-4"><%= supply.name %></td>
-              <td class="px-6 py-4"><%= supply.supplier %></td>
+              <td class="px-6 py-4 text-left"><%= supply.name %></td>
+              <td class="px-6 py-4 text-left"><%= supply.supplier %></td>
               <td class="px-6 py-4"><%= supply.quantity %></td>
               <td class="px-6 py-4"><%= addSeparator(supply.price) %></td>
-              <td class="px-6 py-4"><%= moment(supply.settledDate).format('LLL') %></td>
+              <td class="px-6 py-4"><%= moment(supply.settledDate).format('DD/MM/YYYY, HH:mm') %></td>
               <td class="px-6 py-4">
                 <a class="cursor-pointer" onClick="deleteSupply('<%= supply.id %>')">
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" viewBox="0 0 256 256">

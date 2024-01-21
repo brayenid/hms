@@ -113,13 +113,14 @@ class GoodsSalesService {
   async removeGoodsSales(id) {
     const query = {
       text: `
-      DELETE FROM goods_sales WHERE id = $1
+      DELETE FROM goods_sales WHERE id = $1 RETURNING booking, goods
       `,
       values: [id]
     }
 
     try {
-      await this._pool.query(query)
+      const { rows } = await this._pool.query(query)
+      return rows[0]
     } catch (error) {
       throw new Error(`Remove goods sales : ${error.message}`)
     }
