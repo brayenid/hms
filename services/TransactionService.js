@@ -144,6 +144,8 @@ class TransactionService {
           COUNT(*) AS "transaction_freq"
         FROM
           settled_transactions
+        WHERE
+          EXTRACT(year FROM created_at) = EXTRACT(year FROM CURRENT_DATE)
         GROUP BY
           month
         ORDER BY
@@ -166,15 +168,17 @@ class TransactionService {
       const query = {
         text: `
         SELECT
-          TO_CHAR(created_at, 'mm') AS "month",
-          SUM(s.total_room + s.total_extra + s.total_fines + s.total_sales - s.discount) AS "transactionTotal"
+        TO_CHAR(created_at, 'mm') AS "month",
+        SUM(s.total_room + s.total_extra + s.total_fines + s.total_sales - s.discount) AS "transactionTotal"
         FROM
           settled_transactions s
+        WHERE
+          EXTRACT(year FROM created_at) = EXTRACT(year FROM CURRENT_DATE)
         GROUP BY
           month
         ORDER BY
           month
-        LIMIT $1
+        LIMIT $1;
         `,
         values: [limit]
       }
