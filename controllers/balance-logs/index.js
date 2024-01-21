@@ -25,7 +25,6 @@ class BalanceLogController {
           return currentBalance - amount
         }
       }
-      await this.service.addBalanceLog({ amount, detail, admin, action, lastBalance: newBalance() })
       let message
 
       if (action === 'add') {
@@ -44,6 +43,8 @@ class BalanceLogController {
 
         message = 'Berhasil mengurangi saldo'
       }
+
+      await this.service.addBalanceLog({ amount, detail, admin, action, lastBalance: newBalance() })
 
       return res.status(201).json({
         status: 'success',
