@@ -1,8 +1,8 @@
 <div class="w-full">
   <%- include('partials/pos-report-header-print.ejs') %>
-  <h1 class="text-xl font-bold text-center mb-1 mt-4">Laporan Transaksi Barang</h1>
+  <h1 class="text-xl font-bold text-center mb-1 mt-4">Laporan Transaksi Barang (POS)</h1>
   <p class="text-center mb-4 text-xs"><%= new Date() %></p>
-  <div class="overflow-x-auto">
+  <div class="overflow-x-auto max-w-5xl mx-auto">
     <table class="w-full text-gray-700 dark:text-white text-xs">
       <thead class="text-left">
         <tr>
@@ -10,6 +10,7 @@
           <th class="py-2 px-4 border-b">Qty</th>
           <th class="py-2 px-4 border-b">Total</th>
           <th class="py-2 px-4 border-b">Settled</th>
+          <th class="py-2 px-4 border-b">Admin</th>
         </tr>
       </thead>
       <tbody>
@@ -21,17 +22,18 @@
           <td class="py-2 px-4 border-b">
             <%= report.created_at.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
           </td>
+          <td class="py-2 px-4 border-b"><%= report.adminName %></td>
         </tr>
         <% }) %> <% } else { %>
 
         <tr>
-          <td class="py-2 border-b text-center" colspan="4">Tidak ada data</td>
+          <td class="py-2 border-b text-center" colspan="5">Tidak ada data</td>
         </tr>
         <% } %>
         <tr>
           <td class="py-2 px-4 border-b text-center" colspan="2">Total</td>
           <td class="py-2 px-4 border-b"><%= addSeparator(total) %></td>
-          <td class="py-2 px-4 border-b"></td>
+          <td class="py-2 px-4 border-b" colspan="2"></td>
         </tr>
       </tbody>
     </table>
