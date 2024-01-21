@@ -187,7 +187,7 @@ class TransactionService {
     }
   }
 
-  async transactionsReport(limit = 50, search = '', startDate, endDate) {
+  async transactionsReport(limit = 50, search = '', startDate, endDate, sort = 'DESC') {
     try {
       const query = {
         text: `
@@ -230,7 +230,21 @@ class TransactionService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ' ORDER BY t.created_at DESC LIMIT $2'
+      if (sort === 'ASC') {
+        query.text += `
+         ORDER BY 
+          t.created_at
+        ASC
+        LIMIT $2
+        `
+      } else if (sort === 'DESC') {
+        query.text += `
+        ORDER BY 
+         t.created_at
+        DESC
+        LIMIT $2
+        `
+      }
 
       const { rows } = await this._pool.query(query)
 

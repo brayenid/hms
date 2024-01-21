@@ -1,7 +1,7 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
   <div class="flex gap-4 flex-col">
     <div class="content_container">
-      <h2 class="subhead">Kelola Barang Masuk</h2>
+      <h2 class="subhead">Kelola Barang Keluar/Masuk</h2>
       <form id="form-goods" class="main_form">
         <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
           <div class="lg:col-span-2">
@@ -14,13 +14,13 @@
             </select>
           </div>
           <div class="lg:col-span-2">
-            <label for="supplier">Supplier</label>
+            <label for="supplier">Keterangan/Supplier</label>
             <input
               autocomplete="off"
               type="text"
               name="supplier"
               id="supplier"
-              placeholder="Masukan nama supplier"
+              placeholder="Masukan keterangan atau nama supplier"
               required=""
               value="<%= query.supplier || '' %>" />
           </div>
@@ -50,7 +50,7 @@
       </form>
     </div>
     <div class="content_container" id="supplied-list">
-      <h2 class="subhead">Riwayat Barang Masuk</h2>
+      <h2 class="subhead">Riwayat Barang Keluar/Masuk</h2>
       <div
         class="lg:col-span-4 flex items-center w-full p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
         role="alert">
@@ -67,6 +67,7 @@
         <div>
           Jika terdapat kesalahan peng-inputan data, data masih dapat dihapus dalam waktu 120 menit. Jika terlewat,
           hanya Super Admin yang dapat melakukan penghapusan.
+          <strong>Penghapusan lebih dari 120 menit tidak akan memengaruhi saldo.</strong>
         </div>
       </div>
       <%- include('partials/supply-table-header.ejs') %>
@@ -75,7 +76,7 @@
           <thead class="table_fb__head">
             <tr>
               <th scope="col">Barang</th>
-              <th scope="col">Supplier</th>
+              <th scope="col">Keterangan/Supplier</th>
               <th scope="col">Kuantitas</th>
               <th scope="col">Harga (Rp)</th>
               <th scope="col">Tanggal</th>

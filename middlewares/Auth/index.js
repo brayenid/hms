@@ -47,7 +47,6 @@ class AuthMiddleware {
           layout: 'partials/auth-layout'
         })
       }
-      console.log(user.role, this.role)
       return res.status(403).json({
         status: 'fail',
         message: 'Anda tidak berhak mengakses layanan ini'
@@ -91,7 +90,6 @@ class AuthMiddleware {
           layout: 'partials/auth-layout'
         })
       }
-      console.log(user.role, this.role)
       return res.status(403).json({
         status: 'fail',
         message: 'Anda tidak berhak mengakses layanan ini'

@@ -16,6 +16,8 @@ const GoodsService = require('../../../services/GoodsService.js')
 const SupplyService = require('../../../services/SupplyService.js')
 const CancelledTransactionService = require('../../../services/CancelledBookingService.js')
 const FinesService = require('../../../services/FinesService.js')
+const LogisticBalanceService = require('../../../services/LogisticBalanceService.js')
+const BalanceLogService = require('../../../services/BalanceLogService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -34,6 +36,8 @@ const goodsService = new GoodsService()
 const supplyService = new SupplyService()
 const cancelledService = new CancelledTransactionService()
 const finesService = new FinesService()
+const logisticBalanceService = new LogisticBalanceService()
+const balanceLogsService = new BalanceLogService()
 
 const moment = require('../../../public/scripts/moment.min.js')
 class Dashboard {
@@ -543,6 +547,32 @@ class Dashboard {
     }
   }
 
+  async goodsPrint(req, res) {
+    const { search, limit, stock } = req.query
+    try {
+      const { role, name: accName } = req.session.user
+      const hotel = await this._getHotelInfo()
+      const goods = await goodsService.getGoods(search, limit, stock)
+      const goodsFreq = await goodsService.getGoodsFreq()
+      const goodsUnderStock = await goodsService.getGoodsUnderStock()
+
+      res.render('goods-print.ejs', {
+        title: 'Cetak Daftar Barang',
+        layout: 'partials/print-layout',
+        role,
+        query: req.query,
+        accName,
+        hotel,
+        goods,
+        addSeparator,
+        goodsFreq,
+        goodsUnderStock
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
   async goodsDetail(req, res) {
     try {
       const { role, name: accName } = req.session.user
@@ -744,7 +774,7 @@ class Dashboard {
     const { limit, start, end, search } = req.query
 
     try {
-      const reports = await transactionService.transactionsReport(limit, search, start, end)
+      const reports = await transactionService.transactionsReport(limit, search, start, end, 'ASC')
       const hotel = await this._getHotelInfo()
 
       let total = 0
@@ -801,7 +831,7 @@ class Dashboard {
     const { limit, start, search, end } = req.query
 
     try {
-      const reports = await goodsSalesService.getGoodsSales(limit, search, start, end)
+      const reports = await goodsSalesService.getGoodsSales(limit, search, start, end, 'DESC')
       const hotel = await this._getHotelInfo()
 
       const total = reports.reduce((a, b) => {
@@ -1033,7 +1063,7 @@ class Dashboard {
 
     try {
       const goods = await goodsService.getGoods()
-      const supplies = await supplyService.getSupplies(search, limit, start, end)
+      const supplies = await supplyService.getSupplies(search, limit, start, end, 'ASC')
       const suppliesTotal = supplies.reduce((a, b) => {
         return a + b.price
       }, 0)
@@ -1095,7 +1125,7 @@ class Dashboard {
     const { limit, start, end, search } = req.query
 
     try {
-      const cancels = await cancelledService.getCancelled(search, limit, start, end)
+      const cancels = await cancelledService.getCancelled(search, limit, start, end, 'ASC')
 
       const hotel = await this._getHotelInfo()
 
@@ -1115,6 +1145,57 @@ class Dashboard {
         query: req.query,
         accName,
         hotel
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async logisticBalance(req, res) {
+    const { role, name: accName } = req.session.user
+    const { search, limit, start, end } = req.query
+
+    try {
+      const hotel = await this._getHotelInfo()
+      const balance = await logisticBalanceService.getBalance()
+      const balanceLogs = await balanceLogsService.getBalanceLogs(search, limit, start, end)
+
+      res.render('logistic-balance.ejs', {
+        title: 'Saldo Logistik',
+        hotel,
+        role,
+        accName,
+        balance,
+        addSeparator,
+        balanceLogs,
+        moment,
+        query: req.query
+      })
+    } catch (error) {
+      res.redirect('/')
+    }
+  }
+
+  async logisticBalancePrint(req, res) {
+    const { role, name: accName } = req.session.user
+    const { search, limit, start, end } = req.query
+
+    try {
+      const hotel = await this._getHotelInfo()
+      const balance = await logisticBalanceService.getBalance()
+      const balanceLogs = await balanceLogsService.getBalanceLogs(search, limit, start, end, 'ASC')
+
+      res.render('logistic-balance-print.ejs', {
+        title: 'Cetak Riwayat Saldo',
+        layout: 'partials/print-layout.ejs',
+        hotel,
+        role,
+        accName,
+        balance,
+        addSeparator,
+        balanceLogs,
+        moment,
+        query: req.query
       })
     } catch (error) {
       res.redirect('/')

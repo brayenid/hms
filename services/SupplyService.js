@@ -6,17 +6,17 @@ class SupplyService {
   }
 
   async addNewSupply(payload) {
-    const { goods, quantity, price, supplier, admin } = payload
+    const { goods, quantity, price, supplier, admin, lastBalance } = payload
 
     try {
       const query = {
         text: `
             INSERT INTO
-                goods_supply (goods, quantity, price, supplier, created_by, updated_by)
+              goods_supply (goods, quantity, price, supplier, created_by, updated_by, last_balance)
             VALUES
-                ($1, $2, $3, $4, $5, $5)
+              ($1, $2, $3, $4, $5, $5, $6)
             `,
-        values: [goods, quantity, price, supplier, admin]
+        values: [goods, quantity, price, supplier, admin, lastBalance]
       }
 
       await this._pool.query(query)
@@ -25,7 +25,7 @@ class SupplyService {
     }
   }
 
-  async getSupplies(search = '', limit = 50, startDate, endDate) {
+  async getSupplies(search = '', limit = 50, startDate, endDate, sort = 'DESC') {
     try {
       const query = {
         text: `
@@ -35,7 +35,8 @@ class SupplyService {
               s.quantity,
               s.price,
               s.supplier,
-              s.created_by AS "admin",
+              s.last_balance AS "lastBalance",
+              a.name AS "admin",
               s.created_at AS "settledDate"
             FROM
               goods_supply s
@@ -43,6 +44,10 @@ class SupplyService {
               goods g
             ON
               s.goods = g.id
+            JOIN
+              accounts a
+            ON
+              s.created_by = a.id
             WHERE
               (g.name ILIKE $1 OR s.supplier ILIKE $1)
            
@@ -57,13 +62,21 @@ class SupplyService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ` 
-      ORDER BY 
-        s.created_at
-      DESC 
-      LIMIT $2
-      `
-
+      if (sort === 'ASC') {
+        query.text += `
+         ORDER BY 
+          s.created_at
+        ASC
+        LIMIT $2
+        `
+      } else if (sort === 'DESC') {
+        query.text += `
+        ORDER BY 
+         s.created_at
+        DESC
+        LIMIT $2
+        `
+      }
       const { rows } = await this._pool.query(query)
 
       return rows

@@ -42,7 +42,7 @@
           value="<%= query.search %>" />
       </div>
       <div class="relative flex items-center gap-3 flex-[1.3]">
-        <label for="start-date" class="custom_label">In</label>
+        <label for="limit" class="custom_label">Limit</label>
         <input
           type="number"
           id="limit"
@@ -114,7 +114,9 @@
         <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Supplier</th>
         <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Kuantitas</th>
         <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Harga (Rp)</th>
+        <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Saldo Terakhir</th>
         <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Tanggal</th>
+        <th scope="col" class="py-2 px-4 border-b dark:border-gray-600">Admin</th>
       </tr>
     </thead>
     <tbody>
@@ -124,17 +126,19 @@
         <td class="py-2 px-4 border-b dark:border-gray-600"><%= supply.supplier %></td>
         <td class="py-2 px-4 border-b dark:border-gray-600"><%= supply.quantity %></td>
         <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(supply.price) %></td>
+        <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(supply.lastBalance) %></td>
         <td class="py-2 px-4 border-b dark:border-gray-600"><%= moment(supply.settledDate).format('LLL') %></td>
+        <td class="py-2 px-4 border-b dark:border-gray-600"><%= supply.admin %></td>
       </tr>
       <% }) %> <% } else { %>
       <tr class="text-center">
-        <td class="py-2 px-4 border-b dark:border-gray-600" colspan="5">Tidak ada data</td>
+        <td class="py-2 px-4 border-b dark:border-gray-600" colspan="7">Tidak ada data</td>
       </tr>
       <% } %>
       <tr>
         <td class="py-2 px-4 border-b dark:border-gray-600 text-center" colspan="3">Total</td>
         <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(suppliesTotal) %></td>
-        <td class="py-2 px-4 border-b dark:border-gray-600"></td>
+        <td class="py-2 px-4 border-b dark:border-gray-600" colspan="3"></td>
       </tr>
     </tbody>
   </table>

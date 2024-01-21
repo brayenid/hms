@@ -24,7 +24,7 @@ class CancelledTransactionService {
     }
   }
 
-  async getCancelled(search = '', limit = 20, startDate, endDate) {
+  async getCancelled(search = '', limit = 20, startDate, endDate, sort = 'DESC') {
     try {
       const query = {
         text: `
@@ -60,7 +60,21 @@ class CancelledTransactionService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ' ORDER BY c.created_at DESC LIMIT $2'
+      if (sort === 'ASC') {
+        query.text += `
+         ORDER BY 
+          c.created_at
+        ASC
+        LIMIT $2
+        `
+      } else if (sort === 'DESC') {
+        query.text += `
+        ORDER BY 
+         c.created_at
+        DESC
+        LIMIT $2
+        `
+      }
 
       const { rows } = await this._pool.query(query)
       return rows

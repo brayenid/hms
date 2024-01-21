@@ -24,6 +24,7 @@ const TransactionController = require('../controllers/transactions')
 const LogsController = require('../controllers/logs')
 const HotelInfoController = require('../controllers/hotel-info')
 const SupplyController = require('../controllers/supply')
+const BalanceLogController = require('../controllers/balance-logs')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -42,6 +43,7 @@ const transactionsController = new TransactionController()
 const logsController = new LogsController()
 const hotelInfoController = new HotelInfoController()
 const supplyController = new SupplyController()
+const balanceLogController = new BalanceLogController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
@@ -157,8 +159,11 @@ router.delete('/api/logs', authMiddlewareSudo.validateStrict, logsController.rem
 router.put('/api/hotel/info', authMiddlewareSudo.validate, hotelInfoController.putHotelInfo)
 
 // GOODS SUPPLY
-router.post('/api/supplies', authMiddlewareLogistic.validate, supplyController.addSupply)
-router.delete('/api/supplies/:id', authMiddlewareLogistic.validate, supplyController.removeSupply)
+router.post('/api/supplies', authMiddlewareLogistic.validateStrict, supplyController.addSupply)
+router.delete('/api/supplies/:id', authMiddlewareLogistic.validateStrict, supplyController.removeSupply)
+
+// BALANCE LOG
+router.post('/api/balance-log', authMiddlewareLogistic.validateStrict, balanceLogController.addBalanceLog)
 
 // VIEWS
 
@@ -207,6 +212,7 @@ router.get('/fine/:id', authMiddlewareManagerView.validate, dashboard.finesDetai
 
 // GOODS
 router.get('/goods', authMiddlewareLogisticView.validate, dashboard.goods)
+router.get('/goods-print', authMiddlewareLogisticView.validate, dashboard.goodsPrint)
 router.get('/goods/:id', authMiddlewareLogisticView.validate, dashboard.goodsDetail)
 
 // GOODS SALES (POS)
@@ -246,4 +252,7 @@ router.get('/supplies-print', authMiddlewareLogisticView.validate, dashboard.sup
 router.get('/cancelled', authMiddlewareFDView.validate, dashboard.cancelReport)
 router.get('/cancelled-print', authMiddlewareFDView.validate, dashboard.cancelReportPrint)
 
+// LOGISTIC BALANCE
+router.get('/balance', authMiddlewareLogisticView.validate, dashboard.logisticBalance)
+router.get('/balance-print', authMiddlewareLogisticView.validate, dashboard.logisticBalancePrint)
 module.exports = router

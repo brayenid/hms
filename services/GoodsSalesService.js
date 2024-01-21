@@ -25,7 +25,7 @@ class GoodsSalesService {
     }
   }
 
-  async getGoodsSales(limit = 20, search = '', startDate, endDate) {
+  async getGoodsSales(limit = 20, search = '', startDate, endDate, sort = 'DESC') {
     try {
       const query = {
         text: `
@@ -57,11 +57,21 @@ class GoodsSalesService {
         query.values.push(startDate, endDate)
       }
 
-      query.text += ` 
-      ORDER BY
-        goods_sales.created_at DESC
-      LIMIT $1
-       `
+      if (sort === 'ASC') {
+        query.text += `
+         ORDER BY 
+          goods_sales.created_at
+        ASC
+        LIMIT $1
+        `
+      } else if (sort === 'DESC') {
+        query.text += `
+        ORDER BY 
+         goods_sales.created_at
+        DESC
+        LIMIT $1
+        `
+      }
 
       const { rows } = await this._pool.query(query)
 

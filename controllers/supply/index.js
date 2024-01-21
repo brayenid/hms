@@ -3,12 +3,16 @@ const SupplyService = require('../../services/SupplyService')
 const LogService = require('../../services/LogService')
 const GoodsService = require('../../services/GoodsService')
 const { minuteDifference } = require('../../globals/helper')
+const LogisticBalanceService = require('../../services/LogisticBalanceService')
+const BalanceLogService = require('../../services/BalanceLogService')
 
 class SupplyController {
   constructor() {
     this.service = new SupplyService()
     this.logService = new LogService()
     this.goodsService = new GoodsService()
+    this.balanceService = new LogisticBalanceService()
+    this.balanceLogService = new BalanceLogService()
 
     autoBind(this)
   }
@@ -18,9 +22,28 @@ class SupplyController {
     const { id: admin } = req.session.user
 
     try {
-      await this.service.addNewSupply({ goods, quantity, price, supplier, admin })
+      const balance = await this.balanceService.getBalance()
+      if (balance < price) {
+        throw new Error('Saldo logistik tidak cukup')
+      }
+      const lastBalance = balance - price
+      await this.service.addNewSupply({ goods, quantity, price, supplier, admin, lastBalance })
+
+      // BALANCE
+      const { name: goodsName } = await this.goodsService.getGoodsById(goods)
+      await this.balanceService.balanceOperation(price, 'min')
+      await this.balanceLogService.addBalanceLog({
+        amount: price,
+        action: 'min',
+        detail: `Pembelian : ${goodsName}`,
+        admin,
+        lastBalance
+      })
+
+      // GOODS STOCK
       await this.goodsService.goodsOperation({ goods, quantity }, 'add')
       const { name } = await this.goodsService.getGoodsById(goods)
+
       await this.logService.addLog(`Suplai barang masuk : ${name} / ${quantity}`, admin)
 
       if (quantity < 0) {
@@ -47,7 +70,7 @@ class SupplyController {
     const { id: admin, role } = req.session.user
 
     try {
-      const { createdAt, quantity } = await this.service.getSupplyById(id)
+      const { createdAt, quantity, price } = await this.service.getSupplyById(id)
       if (minuteDifference(createdAt, 120) && role !== 'sudo') {
         throw new Error(
           'Data suplai barang yang telah dibuat lebih dari 120 menit yang lalu tidak dapat dihapus. Hubungi Super Admin.'
@@ -55,8 +78,21 @@ class SupplyController {
       }
 
       const { goods } = await this.service.deleteSupply(id)
+      const { name: goodsName } = await this.goodsService.getGoodsById(goods)
       await this.goodsService.goodsOperation({ goods, quantity }, 'min')
-      await this.logService.addLog(`Suplai barang dihapus : ${goods} / ${quantity}`, admin)
+      if (!minuteDifference(createdAt, 120)) {
+        await this.balanceService.balanceOperation(price, 'add')
+
+        const currentBalance = await this.balanceService.getBalance()
+        await this.balanceLogService.addBalanceLog({
+          amount: price,
+          action: 'add',
+          detail: `Suplai barang dihapus, saldo dikembalikan : ${goodsName}`,
+          admin,
+          lastBalance: currentBalance
+        })
+      }
+      await this.logService.addLog(`Suplai barang dihapus : ${goodsName} / ${quantity}`, admin)
 
       return res.status(200).json({
         status: 'success',

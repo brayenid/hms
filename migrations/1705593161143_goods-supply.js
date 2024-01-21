@@ -20,6 +20,10 @@ exports.up = (pgm) => {
       type: 'TEXT',
       default: 0
     },
+    last_balance: {
+      type: 'INTEGER',
+      notNull: true
+    },
     created_by: {
       type: 'VARCHAR(32)',
       notNull: true,
