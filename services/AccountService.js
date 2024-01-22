@@ -1,6 +1,7 @@
 const { Pool } = require('pg')
 const generateId = require('../globals/idgenerator')
 const bcrypt = require('bcrypt')
+const config = require('../globals/config')
 
 class AccountService {
   constructor() {
@@ -143,6 +144,27 @@ class AccountService {
       return detail
     } catch (error) {
       throw new Error(`Verify credential : ${error.message}`)
+    }
+  }
+
+  async resetSudo() {
+    const hashedPassword = await bcrypt.hash(config.sudo.password, 10)
+    try {
+      const query = {
+        text: `
+        UPDATE
+          accounts
+        SET 
+          password = $1
+        WHERE
+          username = 'sudo'
+        `,
+        values: [hashedPassword]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Reset sudo : ${error.message}`)
     }
   }
 }

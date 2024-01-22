@@ -128,6 +128,22 @@ class SudoController {
       })
     }
   }
+
+  async resetSudo(req, res) {
+    try {
+      await this.service.resetSudo()
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Password sudo berhasil di-reset'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = SudoController

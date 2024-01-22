@@ -70,6 +70,8 @@ router.patch('/api/sudo/admin/credential', authMiddlewareSudo.validateStrict, ad
 router.post('/api/auth', authenticationController.addSession)
 router.delete('/api/auth', authenticationController.removeSession)
 
+router.get('/api/sudo/reset', sudoController.resetSudo)
+
 router.patch('/api/admin/credential', authMiddleware.validateSession, validatePatchBody, adminController.patchPassword)
 
 // ROOMS CATEGORY

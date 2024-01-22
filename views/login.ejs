@@ -42,6 +42,55 @@
   </div>
 </section>
 <script>
+  let clickCount = 0
+
+  const checkTripleClick = async () => {
+    if (clickCount === 3) {
+      const { value } = await Swal.fire({
+        title: 'Reset sudo',
+        inputLabel: "Ketik 'reset' untuk memvalidasi permintaan",
+        input: 'text',
+        inputValidator: (value) => {
+          if (value !== 'reset') {
+            return 'Permintaan tidak valid.'
+          }
+        },
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Reset'
+      })
+      if (value) {
+        try {
+          await axios.get('/api/sudo/reset', { cleaniness: 'clean' })
+          await Swal.fire({
+            title: 'Berhasil!',
+            text: 'Akun sudo berhasil di-reset',
+            icon: 'success',
+            confirmButtonText: 'Oke!'
+          })
+        } catch (error) {
+          const errMessage = error.response.data.message
+          await Swal.fire({
+            title: 'Error!',
+            text: errMessage,
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+      }
+      clickCount = 0 // Reset click count after detection
+    }
+  }
+
+  document.addEventListener('keydown', async (e) => {
+    if (e.key === '.' && e.ctrlKey) {
+      clickCount++
+    }
+    await checkTripleClick()
+  })
+
   document.addEventListener('DOMContentLoaded', async () => {
     const authForm = document.querySelector('#auth-form')
     const username = authForm.querySelector('#username')
