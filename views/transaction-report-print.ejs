@@ -22,9 +22,7 @@
         </tr>
       </thead>
       <tbody>
-        <!-- Your transaction data loop goes here -->
-        <!-- Example row -->
-        <% reports.forEach(report => { %>
+        <% if (reports.length) { %> <% reports.forEach(report => { %>
         <tr>
           <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.id %></td>
           <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
@@ -44,8 +42,11 @@
           </td>
           <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.admin %></td>
         </tr>
-        <% }) %>
-        <!-- End of example row -->
+        <% }) %> <% } else { %>
+        <tr>
+          <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="13">Tidak ada data</td>
+        </tr>
+        <% } %>
         <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="10">Total</td>
         <td class="py-2 px-4 border-b dark:border-gray-600" colspan="3"><%= addSeparator(total) %></td>
       </tbody>

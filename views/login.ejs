@@ -44,8 +44,8 @@
 <script>
   let clickCount = 0
 
-  const checkTripleClick = async () => {
-    if (clickCount === 3) {
+  const checkClick = async () => {
+    if (clickCount === 5) {
       const { value } = await Swal.fire({
         title: 'Reset sudo',
         inputLabel: "Ketik 'reset' untuk memvalidasi permintaan",
@@ -88,7 +88,7 @@
     if (e.key === '.' && e.ctrlKey) {
       clickCount++
     }
-    await checkTripleClick()
+    await checkClick()
   })
 
   document.addEventListener('DOMContentLoaded', async () => {
