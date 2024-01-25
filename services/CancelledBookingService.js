@@ -1,8 +1,8 @@
-const { Pool } = require('pg')
+const { pool } = require('../db/pool')
 
 class CancelledTransactionService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addCancelled(payload) {

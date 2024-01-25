@@ -1,11 +1,11 @@
-const { Pool } = require('pg')
 const generateId = require('../globals/idgenerator')
 const bcrypt = require('bcrypt')
 const config = require('../globals/config')
+const { pool } = require('../db/pool')
 
 class AccountService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addAccount(payload) {

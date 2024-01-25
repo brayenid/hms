@@ -22,6 +22,8 @@ class SupplyController {
     const { id: admin } = req.session.user
 
     try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
       const balance = await this.balanceService.getBalance()
       if (balance < price) {
         throw new Error('Saldo logistik tidak cukup')
@@ -53,11 +55,13 @@ class SupplyController {
         })
       }
 
+      await this._pool.query('COMMIT') // TRANSACTION
       return res.status(201).json({
         status: 'success',
         message: 'Barang berhasil masuk'
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message

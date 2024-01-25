@@ -1,9 +1,9 @@
-const { Pool } = require('pg')
 const idgenerator = require('../globals/idgenerator')
+const { pool } = require('../db/pool')
 
 class GuestService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addGuest(payload) {

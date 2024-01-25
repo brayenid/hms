@@ -1,9 +1,9 @@
-const { Pool } = require('pg')
 const generateId = require('../globals/idgenerator')
+const { pool } = require('../db/pool')
 
 class RoomCatService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addRoomCategory(payload) {

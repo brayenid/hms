@@ -1,9 +1,9 @@
-const { Pool } = require('pg')
 const { invoiceNumberGenerator } = require('../globals/invoicegenerator')
+const { pool } = require('../db/pool')
 
 class TransactionService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addTransaction(payload) {

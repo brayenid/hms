@@ -1,9 +1,9 @@
 const { nanoid } = require('nanoid')
-const { Pool } = require('pg')
+const { pool } = require('../db/pool')
 
 class GoodsSalesService {
   constructor() {
-    this._pool = new Pool()
+    this._pool = pool
   }
 
   async addGoodsSales(payload) {

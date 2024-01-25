@@ -8,8 +8,12 @@ const TransactionService = require('../../services/TransactionService')
 const GoodsSalesService = require('../../services/GoodsSalesService')
 const CancelledTransactionService = require('../../services/CancelledBookingService')
 
+const { pool } = require('../../db/pool')
+
 class BookingController {
   constructor() {
+    this._pool = pool
+
     this.service = new BookingService()
     this.guestService = new GuestService()
     this.roomService = new RoomService()
@@ -81,6 +85,8 @@ class BookingController {
       if (guest && guest !== '0') {
         await this.guestService.getGuestById(guest)
       }
+      await this._pool.query('BEGIN') // TRANSACTION
+
       await this.roomService.getRoomById(room)
       await this.service.getBookInfo({ startDate, endDate, room })
       await this.roomService.checkRoomAvailability(room)
@@ -92,11 +98,14 @@ class BookingController {
         await this.logService.addLog(`Booking baru : ${startDate} > ${endDate}`, id)
       }
 
+      await this._pool.query('COMMIT') // TRANSACTION
+
       return res.status(201).json({
         status: 'success',
         message: 'Data booking baru berhasil dimasukan'
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -262,17 +271,21 @@ class BookingController {
     try {
       const { bookedBy } = await this.service.getBookInfoById(bookId)
 
+      await this._pool.query('BEGIN') // TRANSACTION
+
       await this.service.validateBookingBeforeRemove(bookId)
       const { startDate, endDate, room, paid, deposit } = await this.service.removeBooking(bookId)
       await this.cancelledService.addCancelled({ bookedBy, startDate, endDate, room, paid, admin: id, deposit })
       await this.logService.addLog(`Penghapusan booking : ${bookedBy}`, id)
+
+      await this._pool.query('COMMIT') // TRANSACTION
 
       return res.status(200).json({
         status: 'success',
         message: 'Booking berhasil dihapus'
       })
     } catch (error) {
-      console.log(error)
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -300,6 +313,8 @@ class BookingController {
     }
 
     try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
       if (Number(deposit) < initialDeposit) {
         throw new Error(`Deposit wajib lunas, sebesar Rp. ${this._addSeparator(initialDeposit)}`)
       }
@@ -314,15 +329,17 @@ class BookingController {
 
       const { room } = await this.service.getBookInfoById(bookId)
       await this.roomService.checkRoomCleanliness(room, true)
-
       await this.service.checkInBooking(payload)
       await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
+
+      await this._pool.query('COMMIT') // TRANSACTION
 
       return res.status(200).json({
         status: 'success',
         message: 'Tamu berhasil check-in'
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -343,6 +360,8 @@ class BookingController {
     }
 
     try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
       const { room: roomId, totalRoom, totalExtra } = await this.service.checkOutBooking(payload)
       await this.roomService.patchRoomCleaniness(roomId, 'dirty')
 
@@ -366,12 +385,15 @@ class BookingController {
       const invoiceNumber = await this.transactionService.addTransaction(transactionPayload)
       await this.logService.addLog(`Check-out baru : ${roomNumber}`, admin)
 
+      await this._pool.query('COMMIT') // TRANSACTION
+
       return res.status(200).json({
         status: 'success',
         message: 'Tamu berhasil check-out',
         data: invoiceNumber
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -397,6 +419,8 @@ class BookingController {
     }
 
     try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
       await this.roomService.checkRoomAvailability(room)
       await this.roomService.checkRoomCleanliness(room, true)
       await this.service.patchCheckOutRoom(payload)
@@ -406,11 +430,14 @@ class BookingController {
 
       await this.logService.addLog(`Perubahan detail booking : ${oldRoomNumber} > ${newRoomNumber}`, adminId)
 
+      await this._pool.query('COMMIT') // TRANSACTION
+
       return res.status(200).json({
         status: 'success',
         message: 'Perubahan kamar berhasil'
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message

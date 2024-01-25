@@ -17,6 +17,8 @@ class BalanceLogController {
     const { id: admin } = req.session.user
 
     try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
       const currentBalance = await this.balanceService.getBalance()
       const newBalance = () => {
         if (action === 'add') {
@@ -46,11 +48,13 @@ class BalanceLogController {
 
       await this.service.addBalanceLog({ amount, detail, admin, action, lastBalance: newBalance() })
 
+      await this._pool.query('COMMIT') // TRANSACTION
       return res.status(201).json({
         status: 'success',
         message
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message
