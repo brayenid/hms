@@ -5,9 +5,12 @@ const LogService = require('../../services/LogService')
 const BookingService = require('../../services/BookService')
 const SupplyService = require('../../services/SupplyService')
 const LogisticBalanceService = require('../../services/LogisticBalanceService')
+const { pool } = require('../../db/pool')
 
 class GoodSalesController {
   constructor() {
+    this._pool = pool
+
     this.service = new GoodsSalesService()
     this.goodsService = new GoodsService()
     this.bookingService = new BookingService()
@@ -26,6 +29,9 @@ class GoodSalesController {
       if (!sales.length) {
         throw new Error('Tidak ada barang yang ingin dibeli')
       }
+
+      await this._pool.query('BEGIN') // TRANSACTION
+
       const currentBalance = await this.balanceService.getBalance()
 
       sales.forEach(async (sale) => {
@@ -49,11 +55,14 @@ class GoodSalesController {
         })
         await this.logService.addLog(`Transaksi POS : ${name}`, admin)
       })
+
+      await this._pool.query('COMMIT') // TRANSACTION
       return res.status(201).json({
         status: 'success',
         message: 'Barang berhasil dibeli'
       })
     } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
       return res.status(400).json({
         status: 'fail',
         message: error.message

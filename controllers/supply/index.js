@@ -5,9 +5,12 @@ const GoodsService = require('../../services/GoodsService')
 const { minuteDifference } = require('../../globals/helper')
 const LogisticBalanceService = require('../../services/LogisticBalanceService')
 const BalanceLogService = require('../../services/BalanceLogService')
+const { pool } = require('../../db/pool')
 
 class SupplyController {
   constructor() {
+    this._pool = pool
+
     this.service = new SupplyService()
     this.logService = new LogService()
     this.goodsService = new GoodsService()

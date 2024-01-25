@@ -2,9 +2,12 @@ const autoBind = require('auto-bind')
 const BalanceLogService = require('../../services/BalanceLogService')
 const LogisticBalanceService = require('../../services/LogisticBalanceService')
 const LogService = require('../../services/LogService')
+const { pool } = require('../../db/pool')
 
 class BalanceLogController {
   constructor() {
+    this._pool = pool
+
     this.service = new BalanceLogService()
     this.balanceService = new LogisticBalanceService()
     this.logService = new LogService()
