@@ -81,6 +81,7 @@ class BookingController {
         if (guest === '0') {
           throw new Error('Data nama tamu yang langsung check-in wajib diisi dengan tamu terdaftar')
         }
+        await this.service.getActiveBookByRoom(room)
       }
       if (guest && guest !== '0') {
         await this.guestService.getGuestById(guest)
@@ -326,9 +327,9 @@ class BookingController {
       if (guest && guest !== '0') {
         await this.guestService.getGuestById(guest)
       }
-
       const { room } = await this.service.getBookInfoById(bookId)
       await this.roomService.checkRoomCleanliness(room, true)
+      await this.service.getActiveBookByRoom(room)
       await this.service.checkInBooking(payload)
       await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
 

@@ -106,6 +106,26 @@ class BookingService {
     }
   }
 
+  async getActiveBookByRoom(room) {
+    try {
+      const query = {
+        text: `
+        SELECT id
+        FROM bookings
+        WHERE room = $1 AND checked_in = true AND checked_out = false
+        `,
+        values: [room]
+      }
+      const { rowCount } = await this._pool.query(query)
+
+      if (rowCount) {
+        throw new Error('Kamar ini sedang digunakan')
+      }
+    } catch (error) {
+      throw new Error(`Get active book by room : ${error.message}`)
+    }
+  }
+
   async getBookInfoByDate(start, end, search = '') {
     try {
       const query = {
