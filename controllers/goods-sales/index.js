@@ -31,16 +31,16 @@ class GoodSalesController {
       }
 
       await this._pool.query('BEGIN') // TRANSACTION
-
       const currentBalance = await this.balanceService.getBalance()
 
-      sales.forEach(async (sale) => {
+      for (const sale of sales) {
         const payload = {
           booking: sale.booking,
           goods: sale.goods,
           quantity: sale.quantity,
           admin
         }
+
         await this.service.addGoodsSales(payload)
         const { name } = await this.goodsService.getGoodsById(payload.goods)
 
@@ -53,8 +53,9 @@ class GoodSalesController {
           admin,
           lastBalance: currentBalance
         })
+
         await this.logService.addLog(`Transaksi POS : ${name}`, admin)
-      })
+      }
 
       await this._pool.query('COMMIT') // TRANSACTION
       return res.status(201).json({
