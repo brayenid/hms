@@ -1036,7 +1036,7 @@ class Dashboard {
     const { role, name: accName } = req.session.user
 
     try {
-      const goods = await goodsService.getGoods()
+      const goods = await goodsService.getGoods('', 999999)
       const supplies = await supplyService.getSupplies(search, limit, start, end)
       const hotel = await this._getHotelInfo()
 
