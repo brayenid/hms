@@ -25,13 +25,13 @@ class SupplyController {
     const { id: admin } = req.session.user
 
     try {
-      await this._pool.query('BEGIN') // TRANSACTION
-
       const balance = await this.balanceService.getBalance()
       if (balance < price) {
         throw new Error('Saldo logistik tidak cukup')
       }
       const lastBalance = balance - price
+
+      await this._pool.query('BEGIN') // TRANSACTION
       await this.service.addNewSupply({ goods, quantity, price, supplier, admin, lastBalance })
 
       // BALANCE
@@ -52,6 +52,7 @@ class SupplyController {
       await this.logService.addLog(`Suplai barang masuk : ${name} / ${quantity}`, admin)
 
       if (quantity < 0) {
+        await this._pool.query('COMMIT') // TRANSACTION
         return res.status(201).json({
           status: 'success',
           message: 'Stok diperbaharui. Kuantitas minus akan mengurangi stok saat ini'
