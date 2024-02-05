@@ -237,7 +237,7 @@ router.get('/account', authMiddlewareSudoView.validateStrict, dashboard.accounts
 router.get('/account/:id', authMiddlewareSudoView.validateStrict, dashboard.accountDetail)
 
 // CREDENTIAL
-router.get('/credential', authMiddlewareFDView.validate, dashboard.credential)
+router.get('/credential', authMiddlewareSudoView.validateStrict, dashboard.credential)
 router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.resetCredential)
 
 // LOGS

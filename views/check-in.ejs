@@ -38,6 +38,7 @@
       '/api/bookings/checkin?search=<%= query.search %>&start=<%= query.start %>&end=<%= query.end %>'
     )
     bookings = response.data.data
+    console.log(bookings)
     const tableBody = document.querySelector('#table-cats tbody')
     if (bookings.length) {
       tableBody.innerHTML = ''

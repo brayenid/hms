@@ -313,6 +313,7 @@
           <% } %>
         </div>
         <ul class="py-1 text-gray-700 dark:text-gray-300" aria-labelledby="dropdown">
+          <% if (role === 'sudo') { %>
           <li>
             <a
               href="/credential"
@@ -320,6 +321,7 @@
               >Ubah Password</a
             >
           </li>
+          <% } %>
           <li>
             <a
               onClick="logOut()"

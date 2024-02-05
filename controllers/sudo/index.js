@@ -132,6 +132,7 @@ class SudoController {
   async resetSudo(req, res) {
     try {
       await this.service.resetSudo()
+      await this.logService.addLog('Akun Super Admin di-reset', 'system')
 
       return res.status(200).json({
         status: 'success',

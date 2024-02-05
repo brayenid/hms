@@ -71,9 +71,9 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const sudoEl = document.querySelector('#role')
     sudoEl.innerHTML = `
-    <option value="sudo" <%= account.role === 'frontdesk' ? 'selected' : '' %>>Front Desk/Front Office</option>
-    <option value="sudo" <%= account.role === 'manager' ? 'selected' : '' %>>Manager</option>
-    <option value="sudo" <%= account.role === 'logistic' ? 'selected' : '' %>>Logistic</option>
+    <option value="frontdesk" <%= account.role === 'frontdesk' ? 'selected' : '' %>>Front Desk/Front Office</option>
+    <option value="manager" <%= account.role === 'manager' ? 'selected' : '' %>>Manager</option>
+    <option value="logistic" <%= account.role === 'logistic' ? 'selected' : '' %>>Logistic</option>
     <option value="sudo" <%= account.role === 'sudo' ? 'selected' : '' %>>Super Admin/Owner</option>
     `
     // FORM STUFF
