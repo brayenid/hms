@@ -214,7 +214,7 @@ class BookingService {
     }
   }
 
-  async getBookInfoByCheckIn(limit = 15, startDate, endDate, search = '') {
+  async getBookInfoByCheckIn(limit = 50, startDate, endDate, search = '') {
     try {
       const query = {
         text: `
@@ -258,7 +258,7 @@ class BookingService {
     }
   }
 
-  async getBookInfoByCheckOut(limit = 15, startDate, endDate, search = '') {
+  async getBookInfoByCheckOut(limit = 50, startDate, endDate, search = '') {
     try {
       const query = {
         text: `
