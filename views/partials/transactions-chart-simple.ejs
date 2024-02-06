@@ -7,6 +7,13 @@
     transactions.forEach((tran) => {
       transactionArr.push(tran.transaction_freq)
     })
+
+    const monthLabels = [] // array untuk menyimpan label bulan
+
+    transactions.forEach((tran) => {
+      // Mendapatkan bulan dari tanggal transaksi dan menambahkannya ke array bulan jika belum ada
+      monthLabels.push(tran.month)
+    })
     const options = {
       series: [
         {
@@ -47,7 +54,7 @@
         size: 1
       },
       xaxis: {
-        categories: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+        categories: [...new Set(monthLabels)].sort(),
         title: {
           text: 'Bulan',
           style: {

@@ -29,7 +29,9 @@
         <tbody>
           <% if (reports.length) { %> <% reports.forEach(report => { %>
           <tr>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.id %></td>
+            <td class="py-2 px-4 border-b dark:border-gray-600">
+              <a class="text-blue-500 hover:underline" href="/transaction/<%= report.id %>"><%= report.id %></a>
+            </td>
             <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
             <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.source %></td>
             <td class="py-2 px-4 border-b dark:border-gray-600">

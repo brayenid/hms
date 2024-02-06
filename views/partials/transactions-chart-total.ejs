@@ -18,6 +18,13 @@
     transactionsTotal.forEach((tran) => {
       transactionsTotalArr.push(tran.transactionTotal / 1000)
     })
+
+    const monthLabels = [] // array untuk menyimpan label bulan
+    transactions.forEach((tran) => {
+      console.log(tran)
+      monthLabels.push(String(new Date(tran.settledDate).getMonth() + 1).padStart(2, 0))
+    })
+
     const options = {
       series: [
         {
@@ -61,7 +68,7 @@
         size: 1
       },
       xaxis: {
-        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sept', 'Okt', 'Nov', 'Des'],
+        categories: [...new Set(monthLabels)].sort(),
         title: {
           text: 'Bulan',
           style: {
