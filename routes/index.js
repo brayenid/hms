@@ -257,4 +257,7 @@ router.get('/cancelled-print', authMiddlewareFDView.validate, dashboard.cancelRe
 // LOGISTIC BALANCE
 router.get('/balance', authMiddlewareLogisticView.validate, dashboard.logisticBalance)
 router.get('/balance-print', authMiddlewareLogisticView.validate, dashboard.logisticBalancePrint)
+
+// ROOM TRANSACTION LOGS
+router.get('/report/logs', authMiddlewareFDView.validate, dashboard.roomTransactionLogs)
 module.exports = router

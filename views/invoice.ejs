@@ -48,23 +48,23 @@
   <!-- End Buttons -->
   <div class="mx-auto">
     <!-- Card -->
-    <div class="flex flex-col p-4 sm:p-10 dark:bg-gray-800">
+    <div class="flex flex-col p-4 sm:p-10">
       <!-- Grid -->
       <div class="flex justify-between">
         <div>
           <div class="max-w-36">
             <img src="/orbit.png" alt="" />
           </div>
-          <h1 class="mt-2 text-lg md:text-xl font-semibold text-red-600 dark:text-white"><%= hotel.name %></h1>
+          <h1 class="mt-2 text-lg md:text-xl font-semibold text-red-600"><%= hotel.name %></h1>
         </div>
         <!-- Col -->
 
         <div class="text-end">
-          <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200">GUEST BILL #</h2>
+          <h2 class="text-lg font-semibold text-gray-800">GUEST BILL #</h2>
           <p class="block text-gray-500 text-xs">No. <%= transaction.id %></p>
           <p class="block text-gray-500 text-xs">Settled Date. <%= moment(transaction.settledDate).format('LLL') %></p>
 
-          <address class="mt-2 not-italic text-xs text-gray-800 dark:text-gray-200">
+          <address class="mt-2 not-italic text-xs text-gray-800">
             <%= hotel.address %>, <%= hotel.city %>, <%= hotel.zip %>
           </address>
           <p class="text-xs"><%= hotel.phone %></p>
@@ -77,8 +77,8 @@
       <!-- Grid -->
       <div class="mt-8 grid sm:grid-cols-2 gap-3">
         <div>
-          <h3 class="text-gray-800 dark:text-gray-200 text-xs">Guest Name</h3>
-          <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200"><%= transaction.name %></h3>
+          <h3 class="text-gray-800 text-xs">Guest Name</h3>
+          <h3 class="text-sm font-semibold text-gray-800"><%= transaction.name %></h3>
           <address class="mt-2 not-italic text-gray-500 text-xs">
             <%= transaction.address %>,<br />
             <%= transaction.city %>.<br />
@@ -90,17 +90,17 @@
           <!-- Grid -->
           <div class="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-2 text-xs">
             <dl class="grid sm:grid-cols-5 gap-x-3">
-              <dt class="col-span-3 font-semibold text-gray-800 dark:text-gray-200">Room:</dt>
+              <dt class="col-span-3 font-semibold text-gray-800">Room:</dt>
               <dd class="col-span-2 text-gray-500"><%= transaction.number %></dd>
             </dl>
             <dl class="grid sm:grid-cols-5 gap-x-3">
-              <dt class="col-span-3 font-semibold text-gray-800 dark:text-gray-200">Arrival:</dt>
+              <dt class="col-span-3 font-semibold text-gray-800">Arrival:</dt>
               <dd class="col-span-2 text-gray-500">
                 <%= moment(new Date(transaction.startDate)).format('DD MMMM YYYY') %>
               </dd>
             </dl>
             <dl class="grid sm:grid-cols-5 gap-x-3">
-              <dt class="col-span-3 font-semibold text-gray-800 dark:text-gray-200">Departure:</dt>
+              <dt class="col-span-3 font-semibold text-gray-800">Departure:</dt>
               <dd class="col-span-2 text-gray-500">
                 <%= moment(new Date(transaction.endDate)).format('DD MMMM YYYY') %>
               </dd>

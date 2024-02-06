@@ -18,6 +18,7 @@ const CancelledTransactionService = require('../../../services/CancelledBookingS
 const FinesService = require('../../../services/FinesService.js')
 const LogisticBalanceService = require('../../../services/LogisticBalanceService.js')
 const BalanceLogService = require('../../../services/BalanceLogService.js')
+const RoomTransactionLogsService = require('../../../services/RoomTransactionLogsService.js')
 
 const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
 
@@ -38,6 +39,7 @@ const cancelledService = new CancelledTransactionService()
 const finesService = new FinesService()
 const logisticBalanceService = new LogisticBalanceService()
 const balanceLogsService = new BalanceLogService()
+const roomTransactionLogsService = new RoomTransactionLogsService()
 
 const moment = require('../../../public/scripts/moment.min.js')
 class Dashboard {
@@ -107,6 +109,9 @@ class Dashboard {
 
   async login(req, res) {
     try {
+      if (req.session.user) {
+        return res.status(301).redirect('/')
+      }
       const hotel = await this._getHotelInfo()
 
       res.render('login.ejs', {
@@ -1199,6 +1204,36 @@ class Dashboard {
       })
     } catch (error) {
       res.redirect('/')
+    }
+  }
+
+  async roomTransactionLogs(req, res) {
+    const { role, name: accName } = req.session.user
+    const { start, end, limit } = req.query
+    const hotel = await this._getHotelInfo()
+
+    const roomTransactionLogs = await roomTransactionLogsService.getRoomTransactionsLogs(start, end, limit)
+    let total = 0
+    if (roomTransactionLogs.length) {
+      total = roomTransactionLogs.reduce((a, b) => {
+        return a + b.paid
+      }, 0)
+    }
+    try {
+      return res.render('room-transaction-logs-print.ejs', {
+        title: 'Logs Transaksi Kamar',
+        layout: 'partials/print-layout.ejs',
+        hotel,
+        role,
+        accName,
+        addSeparator,
+        query: req.query,
+        roomTransactionLogs,
+        total
+      })
+    } catch (error) {
+      console.log(error)
+      return res.redirect('/report')
     }
   }
 

@@ -26,13 +26,16 @@ class BookingService {
       discount,
       source
     } = payload
-    const id = generateId(40, 'QWERTYUIOPASDFGJHKLZXCVBNM1234567890')
+    const id = generateId(40, 'qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGJHKLZXCVBNM1234567890')
     try {
       const query = {
         text: `
         INSERT INTO 
-        bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by, discount, source) 
-        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16, $17, $18)
+          bookings (id, guest, room, start_date, end_date, deposit, checked_in, paid, booked_by, total_room, total_extra, extra_person, extra_bed, extra_breakfast, extra_decor, created_by, updated_by, discount, source) 
+        VALUES
+          ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $16, $17, $18)
+        RETURNING
+          id
         `,
         values: [
           id,
@@ -56,7 +59,8 @@ class BookingService {
         ]
       }
 
-      await this._pool.query(query)
+      const { rows } = await this._pool.query(query)
+      return rows[0].id
     } catch (error) {
       throw new Error(`Add booking : ${error.message}`)
     }
@@ -223,6 +227,7 @@ class BookingService {
         bookings.end_date AS "endDate",
         bookings.deposit,
         bookings.paid,
+        bookings.discount,
         bookings.extra_person AS "extraPerson",
         bookings.extra_bed AS "extraBed",
         bookings.extra_decor AS "extraDecor",
@@ -533,7 +538,7 @@ class BookingService {
         ON 
           bookings.room = rooms.id
         ORDER BY 
-          bookings.start_date ASC
+          bookings.start_date DESC
         LIMIT $1
         `,
         values: [limit]

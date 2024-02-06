@@ -451,7 +451,7 @@
   let totalExtra = Number('<%= detail.totalExtra %>')
   let paid = Number('<%= detail.paid %>')
   let totalPrice = totalExtra + totalRoom
-  let pay = totalPrice - paid - totalDiscount
+  let pay = totalPrice - paid
 
   const triggerUpdateEvent = () => {
     document.dispatchEvent(new Event('update-info'))
@@ -696,7 +696,7 @@
     roomDetailEl.innerHTML = detail
     roomNightEl.innerHTML = nightCount
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
   })
 
   document.addEventListener('update-fines', () => {
@@ -704,7 +704,7 @@
     const finesTotalEl = document.querySelector('#room-fines')
     finesTotalEl.value = addSeparator(finesTotal)
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
   })
 
   document.addEventListener('update-info', () => {
@@ -723,10 +723,10 @@
 
     totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
     totalPrice = totalExtra + totalRoom
-    pay = totalPrice - paid - totalDiscount
+    pay = totalPrice - paid
 
     roomTotalEl.value = addSeparator(totalPrice)
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid - totalDiscount))
+    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
 
     // SAVE CHANGES STUFF
     const updateBtn = document.querySelector('#update-btn')
@@ -801,7 +801,8 @@
           fines: finesTotal,
           paid: totalPrice + finesTotal - totalDiscount,
           discount: totalDiscount,
-          roomNumber
+          roomNumber,
+          pay: finesTotal + salesTotal + (totalPrice - paid)
         }
         if (isRoomChanged) {
           throw new Error('Perubahan belum disimpan')

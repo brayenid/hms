@@ -10,7 +10,7 @@ class AccountService {
 
   async addAccount(payload) {
     const { username, name, password, role } = payload
-    const id = `${role.toUpperCase()}-${generateId(12)}`
+    const id = `ACC-${generateId(12)}`
     try {
       const query = {
         text: 'INSERT INTO accounts (id, username, name, password, role) VALUES($1, $2, $3, $4, $5)',

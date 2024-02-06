@@ -9,6 +9,7 @@ const GoodsSalesService = require('../../services/GoodsSalesService')
 const CancelledTransactionService = require('../../services/CancelledBookingService')
 
 const { pool } = require('../../db/pool')
+const RoomTransactionLogsService = require('../../services/RoomTransactionLogsService')
 
 class BookingController {
   constructor() {
@@ -22,6 +23,7 @@ class BookingController {
     this.transactionService = new TransactionService()
     this.salesService = new GoodsSalesService()
     this.cancelledService = new CancelledTransactionService()
+    this.roomTransactionLogsService = new RoomTransactionLogsService()
 
     autoBind(this)
   }
@@ -92,12 +94,13 @@ class BookingController {
       await this.service.getBookInfo({ startDate, endDate, room })
       await this.roomService.checkRoomAvailability(room)
       await this.roomService.checkRoomCleanliness(room, checkedIn)
-      await this.service.addBooking(payload)
+      const bookingId = await this.service.addBooking(payload)
       if (checkedIn) {
         await this.logService.addLog(`Booking baru : ${startDate} > ${endDate} (Direct_Check-In)`, id)
       } else {
         await this.logService.addLog(`Booking baru : ${startDate} > ${endDate}`, id)
       }
+      await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid })
 
       await this._pool.query('COMMIT') // TRANSACTION
 
@@ -295,7 +298,7 @@ class BookingController {
   }
 
   async checkInBooking(req, res) {
-    const { bed, breakfast, person, decor, deposit, guest, totalExtra, paid, startDate, endDate } = req.body
+    const { bed, breakfast, person, decor, deposit, guest, totalExtra, paid, startDate, endDate, pay } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
     const initialDeposit = await this.depositService.getDeposit()
@@ -332,6 +335,9 @@ class BookingController {
       await this.service.getActiveBookByRoom(room)
       await this.service.checkInBooking(payload)
       await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
+      if (pay > 0) {
+        await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookId, paid: pay })
+      }
 
       await this._pool.query('COMMIT') // TRANSACTION
 
@@ -349,7 +355,7 @@ class BookingController {
   }
 
   async checkOutBooking(req, res) {
-    const { fines, paid, discount, roomNumber } = req.body
+    const { fines, paid, discount, roomNumber, pay } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
 
@@ -385,6 +391,9 @@ class BookingController {
       }
       const invoiceNumber = await this.transactionService.addTransaction(transactionPayload)
       await this.logService.addLog(`Check-out baru : ${roomNumber}`, admin)
+      if (pay !== 0) {
+        await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookId, paid: pay })
+      }
 
       await this._pool.query('COMMIT') // TRANSACTION
 

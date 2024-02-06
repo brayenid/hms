@@ -43,13 +43,14 @@
     if (bookings.length) {
       tableBody.innerHTML = ''
       bookings.forEach((data) => {
+        console.log(data)
         const element = `
           <tr>
             <td>${data.bookedBy}</td>
             <td>${data.room}</td>
             <td>${data.startDate.split('-').reverse().join('-')}</td>
             <td>${data.endDate.split('-').reverse().join('-')}</td>
-            <td>${isSettled(data.paid, data.totalRoom + data.totalExtra) ? 'Lunas' : 'Belum Lunas'}</td>
+            <td>${isSettled(data.paid, data.totalRoom + data.totalExtra - data.discount) ? 'Lunas' : 'Belum Lunas'}</td>
             <td><a class="text-blue-500 hover:underline" href="/checkin/${data.id}">Check-In</a></td>
           </tr>
           `

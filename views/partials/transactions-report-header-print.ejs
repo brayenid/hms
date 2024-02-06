@@ -24,7 +24,7 @@
               placeholder="Search"
               value="<%= query.search %>" />
           </div>
-          <div class="flex-[1] flex items-center gap-3">
+          <div class="flex items-center gap-3">
             <label for="limit" class="custom_label flex-[1]">Limit</label>
             <input
               type="number"
@@ -34,7 +34,7 @@
               placeholder="Limit"
               value="<%= query.limit || 50 %>" />
           </div>
-          <div class="relative flex items-center gap-3 flex-[1.3]">
+          <div class="relative flex items-center gap-3">
             <label for="start-date" class="custom_label">In</label>
             <input
               type="date"
@@ -44,7 +44,7 @@
               placeholder="Tanggal check-in"
               value="<%= query.start %>" />
           </div>
-          <div class="relative flex items-center gap-3 flex-[1.3]">
+          <div class="relative flex items-center gap-3">
             <label for="end-date" class="custom_label">Out</label>
             <input
               type="date"
