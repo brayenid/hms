@@ -9,10 +9,9 @@
       transactionArr.push(tran.transaction_freq)
     })
 
-    const monthLabels = [] // array untuk menyimpan label bulan
+    const monthLabels = []
 
     transactions.forEach((tran) => {
-      // Mendapatkan bulan dari tanggal transaksi dan menambahkannya ke array bulan jika belum ada
       monthLabels.push(tran.month)
     })
     const options = {

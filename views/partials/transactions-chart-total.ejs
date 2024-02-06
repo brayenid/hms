@@ -19,10 +19,9 @@
       transactionsTotalArr.push(tran.transactionTotal / 1000)
     })
 
-    const monthLabels = [] // array untuk menyimpan label bulan
-    transactions.forEach((tran) => {
-      console.log(tran)
-      monthLabels.push(String(new Date(tran.settledDate).getMonth() + 1).padStart(2, 0))
+    const monthLabels = []
+    transactionsTotal.forEach((tran) => {
+      monthLabels.push(tran.month)
     })
 
     const options = {
