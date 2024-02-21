@@ -151,7 +151,10 @@
 
       <button type="submit">Check-In</button>
       <button type="button" class="cyan" onClick="setDepositFull()">100% Deposit</button>
-      <button type="button" class="red" onClick="deleteBooking()">Hapus</button>
+      <% if (role === 'sudo' || role === 'manager') { %>
+      <button type="button" class="red" onClick="deleteBooking()">Batalkan Booking</button>
+
+      <% } %>
     </form>
     <div class="flex-1">
       <div
@@ -526,7 +529,8 @@
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Hapus'
+      confirmButtonText: 'Batalkan',
+      cancelButtonText: 'Keluar'
     })
 
     if (isConfirmed) {

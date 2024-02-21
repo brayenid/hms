@@ -74,8 +74,8 @@ class BookingService {
         SELECT id, start_date AS "startDate", end_date AS "endDate" FROM bookings
         WHERE (
           ($1 >= start_date AND $1 < end_date) OR
-          ($2 >= start_date AND $2 < end_date) OR
-          (start_date >= $1 AND end_date < $2)
+          ($2 > start_date AND $2 <= end_date) OR
+          (start_date >= $1 AND end_date <= $2)
           ) AND room = $3
         LIMIT 1
         `,
@@ -154,9 +154,9 @@ class BookingService {
           SELECT room
           FROM bookings
           WHERE (
-              ($1 >= start_date AND $1 < end_date) OR
-              ($2 >= start_date AND $2 < end_date) OR
-              (start_date >= $1 AND end_date < $2)
+            ($1 >= start_date AND $1 < end_date) OR
+            ($2 > start_date AND $2 <= end_date) OR
+            (start_date >= $1 AND end_date <= $2)
           )
         ) 
           AND rooms.number::text ILIKE $3 OR rooms_cat.category ILIKE $3
@@ -191,15 +191,15 @@ class BookingService {
           rooms_cat
         ON 
           rooms.category = rooms_cat.id
-        WHERE rooms.id NOT IN (
-          SELECT room
-          FROM bookings
-          WHERE (
+          WHERE rooms.id NOT IN (
+            SELECT room
+            FROM bookings
+            WHERE (
               ($1 >= start_date AND $1 < end_date) OR
-              ($2 >= start_date AND $2 < end_date) OR
-              (start_date >= $1 AND end_date < $2)
+              ($2 > start_date AND $2 <= end_date) OR
+              (start_date >= $1 AND end_date <= $2)
+            )
           )
-        )
         ORDER BY
           rooms.number
         ASC
@@ -207,7 +207,6 @@ class BookingService {
         values: [start, end]
       }
       const { rows } = await this._pool.query(query)
-
       return rows
     } catch (error) {
       throw new Error(`Get book info by date : ${error.message}`)
@@ -538,7 +537,7 @@ class BookingService {
         ON 
           bookings.room = rooms.id
         ORDER BY 
-          bookings.start_date DESC
+          bookings.start_date ASC
         LIMIT $1
         `,
         values: [limit]

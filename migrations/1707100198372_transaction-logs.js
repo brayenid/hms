@@ -5,7 +5,6 @@ exports.up = (pgm) => {
     id: 'SERIAL PRIMARY KEY',
     booking: {
       type: 'VARCHAR(40)',
-      references: '"bookings"',
       notNull: true
     },
     paid: {

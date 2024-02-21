@@ -100,7 +100,9 @@ class BookingController {
       } else {
         await this.logService.addLog(`Booking baru : ${startDate} > ${endDate}`, id)
       }
-      await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid })
+      if (paid > 0) {
+        await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid })
+      }
 
       await this._pool.query('COMMIT') // TRANSACTION
 
