@@ -337,7 +337,7 @@ class BookingController {
       await this.service.getActiveBookByRoom(room)
       await this.service.checkInBooking(payload)
       await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
-      if (pay > 0) {
+      if (pay !== 0) {
         await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookId, paid: pay })
       }
 
@@ -485,6 +485,96 @@ class BookingController {
         data: response
       })
     } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async getBookingInfoByDateForExtends(req, res) {
+    const { start, end } = req.query
+    const { id } = req.params
+    try {
+      const response = await this.service.getBookInfoByDateForExtends(start, end, id)
+
+      return res.status(200).json({
+        status: 'success',
+        data: response
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async extendRoom(req, res) {
+    const { startDate, endDate, bookingId, roomPrice, roomId } = req.body
+    const { id: adminId } = req.session.user
+
+    try {
+      if (startDate === endDate) {
+        throw new Error('Tanggal check-in tidak boleh sama dengan tanggal check-out')
+      }
+      if (startDate > endDate) {
+        throw new Error('Tanggal check-in tidak boleh lebih besar dari tanggal check-out')
+      }
+
+      const response = await this.service.getBookInfoByDateForExtends(startDate, endDate, bookingId)
+
+      const checkAvailability = () => {
+        const isAvailable = response.filter((data) => data.id === roomId)
+        if (isAvailable.length < 1) {
+          throw new Error('Kamar ini tidak tersedia untuk tanggal tersebut')
+        }
+      }
+
+      await this._pool.query('BEGIN') // TRANSACTION
+      checkAvailability()
+      await this.service.extendRoom({ bookingId, endDate, roomPrice })
+      await this.logService.addLog(`Pembaharuan durasi menginap : ${bookingId}`, adminId)
+
+      await this._pool.query('COMMIT') // TRANSACTION
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Durasi menginap berhasil diperbaharui'
+      })
+    } catch (error) {
+      console.log(error)
+      await this._pool.query('ROLLBACK') // TRANSACTION
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async payOffBook(req, res) {
+    const { newPaid } = req.body
+    const { bookingId } = req.params
+    const { id: adminId } = req.session.user
+
+    try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
+      await this.service.payOffBook({ newPaid, bookingId })
+      if (newPaid !== 0) {
+        await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid: newPaid })
+      }
+      await this.logService.addLog(`Pelunasan pembayaran : ${bookingId}`, adminId)
+
+      await this._pool.query('COMMIT') // TRANSACTION
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Booking berhasil dilunasi'
+      })
+    } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
+
       return res.status(400).json({
         status: 'fail',
         message: error.message

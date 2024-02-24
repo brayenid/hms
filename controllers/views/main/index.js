@@ -20,7 +20,7 @@ const LogisticBalanceService = require('../../../services/LogisticBalanceService
 const BalanceLogService = require('../../../services/BalanceLogService.js')
 const RoomTransactionLogsService = require('../../../services/RoomTransactionLogsService.js')
 
-const { addSeparator, calculateNights, isToday } = require('../../../globals/helper')
+const { addSeparator, calculateNights, isToday, capitalized } = require('../../../globals/helper')
 
 const bookingService = new BookingService()
 const roomService = new RoomService()
@@ -698,7 +698,8 @@ class Dashboard {
         calculateNights,
         moment,
         accName,
-        hotel
+        hotel,
+        capitalized
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -736,7 +737,8 @@ class Dashboard {
         calculateNights,
         moment,
         accName,
-        hotel
+        hotel,
+        capitalized
       })
     } catch (error) {
       res.redirect('/transaction')
@@ -1234,6 +1236,35 @@ class Dashboard {
     } catch (error) {
       console.log(error)
       return res.redirect('/report')
+    }
+  }
+
+  async extendsRoom(req, res) {
+    const { role, name: accName } = req.session.user
+    const { id } = req.params
+    const hotel = await this._getHotelInfo()
+    try {
+      const detail = await bookingService.getBookInfoById(id)
+      const { category } = await roomService.getRoomById(detail.room)
+      const { price } = await roomCatService.getRoomById(category)
+      const initialNight = calculateNights(detail.startDate, detail.endDate)
+      const { number } = await roomService.getRoomById(detail.room)
+
+      detail.roomNumber = number
+
+      return res.render('extends-room.ejs', {
+        title: 'Atur Durasi Menginap Tamu',
+        hotel,
+        role,
+        accName,
+        addSeparator,
+        detail,
+        price,
+        initialNight
+      })
+    } catch (error) {
+      console.log(error)
+      return res.redirect('/')
     }
   }
 

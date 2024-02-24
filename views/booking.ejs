@@ -694,12 +694,14 @@
     e.preventDefault()
 
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menambahkan data booking baru?',
+      title: 'Penambahan Booking',
+      text: 'Yakin menambahkan data booking baru?',
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Tambahkan'
+      confirmButtonText: 'Tambahkan',
+      cancelButtonText: 'Batal'
     })
 
     if (isConfirmed) {

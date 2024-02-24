@@ -9,9 +9,6 @@
 ::-webkit-scrollbar-thumb {
   background-color: #aaa;
 }
-* {
-  @apply !box-border;
-}
 
 .nav_layout {
   @apply bg-white border-b border-gray-200 px-4 py-2.5 dark:bg-gray-800 dark:border-gray-700 fixed left-0 right-0 top-0 z-50;
@@ -74,6 +71,9 @@
 }
 .main_form button.cyan {
   @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-cyan-700 rounded-lg focus:ring-4 focus:ring-cyan-200 dark:focus:ring-cyan-900 hover:bg-cyan-800;
+}
+.main_form button.emerald {
+  @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-emerald-700 rounded-lg focus:ring-4 focus:ring-emerald-200 dark:focus:ring-emerald-900 hover:bg-emerald-800;
 }
 .main_form button.blue {
   @apply inline-flex items-center px-5 py-2.5 mt-4 sm:mt-6 text-sm font-medium text-center text-white bg-blue-700 rounded-lg focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900 hover:bg-blue-800;

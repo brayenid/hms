@@ -491,12 +491,14 @@
     }
 
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menambah check-in?',
+      title: 'Check-In',
+      text: 'Yakin mengubah status tamu menjadi check-in?',
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Tambahkan'
+      confirmButtonText: 'Check-In',
+      cancelButtonText: 'Batal'
     })
 
     if (isConfirmed) {
@@ -523,8 +525,8 @@
 
   const deleteBooking = async () => {
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menghapus booking?',
-      text: 'Berhati-hati dalam penghapusan booking, karena tindakan ini tidak dapat dikembalikan, pastikan penghapusan dilakukan dengan tujuan yang tepat.',
+      title: 'Yakin membatalkan booking?',
+      text: 'Berhati-hati dalam pembatalan booking, karena tindakan ini tidak dapat dikembalikan, pastikan pembatalan dilakukan dengan tujuan yang tepat.',
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
@@ -538,7 +540,7 @@
         await axios.delete(`/api/bookings/${bookingId}`)
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Anda berhasil menghapus booking',
+          text: 'Anda berhasil membatalkan booking',
           icon: 'success',
           confirmButtonText: 'Oke!'
         })

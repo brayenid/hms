@@ -179,11 +179,11 @@
       <div class="flex gap-40 text-xs justify-end">
         <div class="text-center">
           <p>Guest Signature</p>
-          <p class="mt-10">(<%= transaction.name %>)</p>
+          <p class="mt-10">(<%= capitalized(transaction.name) %>)</p>
         </div>
         <div class="text-center">
           <p>Cashier</p>
-          <p class="mt-10">(<%= transaction.adminName %>)</p>
+          <p class="mt-10">(<%= capitalized(transaction.adminName) %>)</p>
         </div>
       </div>
     </div>

@@ -213,6 +213,50 @@ class BookingService {
     }
   }
 
+  async getBookInfoByDateForExtends(start, end, bookingId) {
+    try {
+      const query = {
+        text: `
+        SELECT 
+          rooms.id, 
+          rooms.number, 
+          rooms.smoking, 
+          rooms.bed, 
+          rooms_cat.category, 
+          rooms.category AS "categoryId", 
+          rooms_cat.price, 
+          rooms.cleaned,
+          rooms.available
+        FROM 
+          rooms
+        JOIN 
+          rooms_cat
+        ON 
+          rooms.category = rooms_cat.id
+          WHERE rooms.id NOT IN (
+            SELECT room
+            FROM bookings
+            WHERE (
+              ($1 >= start_date AND $1 < end_date) OR
+              ($2 > start_date AND $2 <= end_date) OR
+              (start_date >= $1 AND end_date <= $2)
+            ) AND
+            id != $3
+          )
+        ORDER BY
+          rooms.number
+        ASC
+        `,
+        values: [start, end, bookingId]
+      }
+      const { rows } = await this._pool.query(query)
+
+      return rows
+    } catch (error) {
+      throw new Error(`Get book info by date : ${error.message}`)
+    }
+  }
+
   async getBookInfoByCheckIn(limit = 50, startDate, endDate, search = '') {
     try {
       const query = {
@@ -236,7 +280,7 @@ class BookingService {
         bookings.created_by AS "receivedBy",
         bookings.created_at AS "createdAt"
         FROM bookings
-        WHERE checked_in = false AND booked_by ILIKE $2
+        WHERE checked_in = false AND (bookings.id ILIKE $2 OR bookings.booked_by ILIKE $2)
         `,
         values: [limit, `%${search}%`]
       }
@@ -290,7 +334,7 @@ class BookingService {
           guests
         ON bookings.guest = guests.id
         WHERE 
-          checked_out = false AND checked_in = true AND (booked_by ILIKE $2 OR guests.name ILIKE $2)
+          checked_out = false AND checked_in = true AND (bookings.id ILIKE $2 OR bookings.booked_by ILIKE $2 OR guests.name ILIKE $2)
         `,
         values: [limit, `%${search}%`]
       }
@@ -599,6 +643,50 @@ class BookingService {
       return rows
     } catch (error) {
       throw new Error(`Get booking by source : ${error.message}`)
+    }
+  }
+
+  async extendRoom(payload) {
+    const { bookingId, endDate, roomPrice } = payload
+    try {
+      const query = {
+        text: `
+        UPDATE
+          bookings
+        SET
+          end_date = $1,
+          total_room = total_room + $2
+        WHERE
+          id = $3
+        `,
+        values: [endDate, roomPrice, bookingId]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Extend Room : ${error.message}`)
+    }
+  }
+
+  async payOffBook(payload) {
+    const { newPaid, bookingId } = payload
+
+    try {
+      const query = {
+        text: `
+        UPDATE
+          bookings
+        SET
+          paid = paid + $1
+        WHERE
+          id = $2
+        `,
+        values: [newPaid, bookingId]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Pay off book : ${error.message}`)
     }
   }
 }

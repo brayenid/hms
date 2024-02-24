@@ -1,5 +1,5 @@
 <div class="content_container">
-  <div class="flex justify-between">
+  <div class="flex flex-col lg:flex-row lg:justify-between">
     <div class="flex-[1]">
       <h2 class="subhead mb-2">Logs</h2>
       <p class="text-sm dark:text-white">Logs akan terhapus jika lebih dari 1 minggu.</p>
@@ -10,7 +10,7 @@
     <table class="table_fb">
       <thead class="table_fb__head">
         <tr>
-          <th scope="col">Case</th>
+          <th scope="col" class="w-20">Case</th>
           <th scope="col">Admin</th>
           <th scope="col">Tanggal</th>
         </tr>
@@ -20,7 +20,7 @@
         <tr>
           <td class="px-2 py-2 !text-left"><%= log.cases %></td>
           <td class="px-2 py-2"><%= log.createdBy %></td>
-          <td class="px-2 py-2"><%= log.createdAt %></td>
+          <td class="px-2 py-2 !text-left"><%= log.createdAt %></td>
         </tr>
         <% }) %> <% } else { %>
         <tr>
@@ -34,13 +34,14 @@
 <script>
   const deleteLogs = async () => {
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menghapus seluruh logs ini?',
-      text: 'Tindakan penghapusan ini tidak dapat dikembalikan',
+      title: 'Penghapusan Logs',
+      text: 'Tindakan penghapusan ini tidak dapat dikembalikan, yakin menghapus seluruh logs?',
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Hapus'
+      confirmButtonText: 'Hapus',
+      cancelButtonText: 'Batal'
     })
 
     if (isConfirmed) {

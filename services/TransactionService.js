@@ -28,13 +28,13 @@ class TransactionService {
     }
   }
 
-  async getTransactions(limit = 15, search = '', startDate, endDate) {
+  async getTransactions(limit = 25, search = '', startDate, endDate) {
     try {
       const query = {
         text: `
         SELECT
           t.id,
-          g.name,
+          COALESCE(g.name, 'Nama Kosong') AS name,
           b.booked_by AS "bookedBy",
           b.start_date AS "startDate",
           b.end_date AS "endDate",
@@ -45,12 +45,12 @@ class TransactionService {
           bookings b
         ON 
           t.booking = b.id
-        JOIN 
+        LEFT JOIN 
           guests g
         ON 
           b.guest = g.id
         WHERE
-          t.id ILIKE $1 OR g.name ILIKE $1
+          t.id ILIKE $1 OR g.name ILIKE $1 OR b.id ILIKE $1 OR b.booked_by ILIKE $1
         `,
         values: [`%${search}%`, limit]
       }
@@ -63,6 +63,8 @@ class TransactionService {
       query.text += ' ORDER BY t.created_at DESC LIMIT $2'
 
       const { rows } = await this._pool.query(query)
+
+      console.log(rows)
 
       return rows
     } catch (error) {
@@ -224,7 +226,7 @@ class TransactionService {
           ON
             t.created_by = a.id
           WHERE
-            t.id ILIKE $1
+            t.id ILIKE $1 OR b.id ILIKE $1
           `,
         values: [`%${search}%`, limit]
       }

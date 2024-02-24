@@ -40,9 +40,20 @@ const minuteDifference = (inputDate, minutes = 30) => {
   return minutesDifference > minutes
 }
 
+const capitalized = (sentence) => {
+  const words = sentence.split(' ')
+
+  const capitalizedWords = words.map((word) => {
+    return word.charAt(0).toUpperCase() + word.substring(1).toLowerCase()
+  })
+
+  return capitalizedWords.join(' ')
+}
+
 module.exports = {
   addSeparator,
   calculateNights,
   isToday,
-  minuteDifference
+  minuteDifference,
+  capitalized
 }

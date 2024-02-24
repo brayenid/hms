@@ -120,6 +120,13 @@ router.get('/api/bookings/active', authMiddlewareFD.validate, bookingController.
 router.patch('/api/bookings/checkin/:bookId', authMiddlewareFD.validate, bookingController.checkInBooking)
 router.patch('/api/bookings/checkout/:bookId', authMiddlewareFD.validate, bookingController.checkOutBooking)
 router.patch('/api/bookings/checkout/room/:bookId', authMiddlewareFD.validate, bookingController.patchCheckOutRoom)
+router.get(
+  '/api/bookings/availability/extends/:id',
+  authMiddlewareFD.validate,
+  bookingController.getBookingInfoByDateForExtends
+)
+router.patch('/api/bookings/extends/room', authMiddlewareFD.validate, bookingController.extendRoom)
+router.patch('/api/bookings/payoff/:bookingId', authMiddlewareFD.validate, bookingController.payOffBook)
 
 // EXTRA PRICE
 router.put('/api/extraprice', authMiddlewareSudo.validateStrict, extraPriceController.putExtraPrice)
@@ -260,4 +267,7 @@ router.get('/balance-print', authMiddlewareLogisticView.validate, dashboard.logi
 
 // ROOM TRANSACTION LOGS
 router.get('/report/logs', authMiddlewareFDView.validate, dashboard.roomTransactionLogs)
+
+// EXTENDS ROOM
+router.get('/checkout/:id/extends', authMiddlewareFDView.validate, dashboard.extendsRoom)
 module.exports = router
