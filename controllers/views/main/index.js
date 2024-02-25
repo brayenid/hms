@@ -950,7 +950,8 @@ class Dashboard {
         accName,
         logs,
         query: req.query,
-        hotel
+        hotel,
+        moment
       })
     } catch (error) {
       res.redirect('/')

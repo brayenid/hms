@@ -159,7 +159,8 @@ class BookingService {
             (start_date >= $1 AND end_date <= $2)
           )
         ) 
-          AND rooms.number::text ILIKE $3 OR rooms_cat.category ILIKE $3
+          AND (rooms.number::text ILIKE $3 OR rooms_cat.category ILIKE $3)
+          ORDER BY rooms.number
         `,
         values: [start, end, `%${search}%`]
       }

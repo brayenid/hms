@@ -10,7 +10,7 @@
     <table class="table_fb">
       <thead class="table_fb__head">
         <tr>
-          <th scope="col" class="w-20">Case</th>
+          <th scope="col">Case</th>
           <th scope="col">Admin</th>
           <th scope="col">Tanggal</th>
         </tr>
@@ -20,7 +20,7 @@
         <tr>
           <td class="px-2 py-2 !text-left"><%= log.cases %></td>
           <td class="px-2 py-2"><%= log.createdBy %></td>
-          <td class="px-2 py-2 !text-left"><%= log.createdAt %></td>
+          <td class="px-2 py-2 !text-left"><%= moment(log.createdAt).format('MMMM Do YYYY, h:mm:ss a') %></td>
         </tr>
         <% }) %> <% } else { %>
         <tr>
