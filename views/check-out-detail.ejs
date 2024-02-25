@@ -559,7 +559,9 @@
     roomSuggestion.innerHTML = ''
     response.forEach((data) => {
       roomSuggestion.innerHTML += `
-      <li onClick="clickToFillRoomElValue('${data.id}')" class="suggestions_list">${data.number} - ${data.category}</li>
+      <li onClick="clickToFillRoomElValue('${data.id}')" class="suggestions_list">${data.number} / ${data.category} / ${
+        data.available ? 'Tersedia' : 'Tdk. Tersedia'
+      }</li>
         `
     })
   }
