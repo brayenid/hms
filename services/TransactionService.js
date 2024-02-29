@@ -50,21 +50,19 @@ class TransactionService {
         ON 
           b.guest = g.id
         WHERE
-          t.id ILIKE $1 OR g.name ILIKE $1 OR b.id ILIKE $1 OR b.booked_by ILIKE $1
+          (t.id ILIKE $1 OR g.name ILIKE $1 OR b.id ILIKE $1 OR b.booked_by ILIKE $1)
         `,
         values: [`%${search}%`, limit]
       }
 
       if (startDate && endDate) {
-        query.text += 'AND t.created_at >= $3 AND t.created_at <= $4'
+        query.text += 'AND b.start_date >= $3 AND b.end_date <= $4'
         query.values.push(startDate, endDate)
       }
 
       query.text += ' ORDER BY t.created_at DESC LIMIT $2'
 
       const { rows } = await this._pool.query(query)
-
-      console.log(rows)
 
       return rows
     } catch (error) {
@@ -226,7 +224,7 @@ class TransactionService {
           ON
             t.created_by = a.id
           WHERE
-            t.id ILIKE $1 OR b.id ILIKE $1
+            (t.id ILIKE $1 OR b.id ILIKE $1)
           `,
         values: [`%${search}%`, limit]
       }
