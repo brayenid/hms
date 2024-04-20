@@ -582,7 +582,7 @@ class BookingService {
         ON 
           bookings.room = rooms.id
         ORDER BY 
-          bookings.start_date ASC
+          bookings.start_date DESC
         LIMIT $1
         `,
         values: [limit]

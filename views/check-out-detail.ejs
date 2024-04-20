@@ -502,6 +502,15 @@
     return value.replace(/[^0-9.]/g, '')
   }
 
+  /**
+   * Make a right total price towards discount
+   */
+  const getTotalComplete = () => {
+    const all = finesTotal + salesTotal + totalPrice - paid
+
+    return all - totalDiscount
+  }
+
   // ROOM SUGGESTION STUFF
   const roomListInputEl = document.querySelector('#room-list')
   const roomSuggestion = document.querySelector('#rooms-list-suggestion')
@@ -706,7 +715,7 @@
     roomDetailEl.innerHTML = detail
     roomNightEl.innerHTML = nightCount
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(getTotalComplete())
   })
 
   document.addEventListener('update-fines', () => {
@@ -714,7 +723,7 @@
     const finesTotalEl = document.querySelector('#room-fines')
     finesTotalEl.value = addSeparator(finesTotal)
 
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(getTotalComplete())
   })
 
   document.addEventListener('update-info', () => {
@@ -736,7 +745,7 @@
     pay = totalPrice - paid
 
     roomTotalEl.value = addSeparator(totalPrice)
-    roomCOTotal.value = addSeparator(finesTotal + salesTotal + (totalPrice - paid))
+    roomCOTotal.value = addSeparator(getTotalComplete())
 
     // SAVE CHANGES STUFF
     const updateBtn = document.querySelector('#update-btn')
@@ -806,7 +815,7 @@
 
     if (isConfirmed) {
       try {
-        const newPaid = finesTotal + salesTotal + (totalPrice - paid)
+        const newPaid = getTotalComplete()
         if (isRoomChanged) {
           throw new Error('Perubahan belum disimpan')
         }
@@ -859,7 +868,7 @@
           paid: totalPrice + finesTotal - totalDiscount,
           discount: totalDiscount,
           roomNumber,
-          pay: finesTotal + salesTotal + (totalPrice - paid)
+          pay: getTotalComplete()
         }
         if (isRoomChanged) {
           throw new Error('Perubahan belum disimpan')
