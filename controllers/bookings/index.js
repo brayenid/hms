@@ -482,8 +482,9 @@ class BookingController {
     }
 
     try {
-      if (!Number(guest)) {
-        throw new Error('Tindakan tidak sesuai')
+      const guestStr = String(guest ?? '').trim()
+      if (!guestStr || guestStr === 'null' || guestStr === 'undefined') {
+        throw new Error('Data tamu belum terhubung pada booking ini. Silakan pilih tamu terlebih dahulu.')
       }
       await this._pool.query('BEGIN') // TRANSACTION
 
