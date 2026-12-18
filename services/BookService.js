@@ -917,7 +917,8 @@ class BookingService {
           bookings.start_date AS "startDate",
           bookings.end_date AS "endDate",
           bookings.checked_in AS "checkIn",
-          bookings.checked_out AS "checkOut"
+          bookings.checked_out AS "checkOut",
+          t.id AS "invoiceId"
         FROM
           bookings
         JOIN
@@ -928,6 +929,10 @@ class BookingService {
           guests
         ON
           bookings.guest = guests.id
+        LEFT JOIN
+          settled_transactions t
+        ON
+          t.booking = bookings.id
         WHERE
           bookings.start_date <= $2
           AND bookings.end_date >= $1

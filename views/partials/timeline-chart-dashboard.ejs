@@ -379,7 +379,11 @@
     const getBookingStatus = (b) => {
       const startStr = String(b.startDate).slice(0, 10)
       if (b.checkOut) {
-        return { label: 'Sudah Check-Out', color: '#db2777', href: `/transaction/${b.id}` }
+        return {
+          label: 'Sudah Check-Out',
+          color: '#db2777',
+          href: b.invoiceId ? `/transaction/${b.invoiceId}` : '/transaction'
+        }
       }
       if (b.checkIn) {
         return { label: 'Sedang Menginap', color: '#0d9488', href: `/checkout/${b.id}` }
