@@ -1,16 +1,23 @@
 const { Pool } = require('pg')
+const { getSystemConfig } = require('./system-config')
 
-const ONE_WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000
 const pool = new Pool()
 
-const clearOldLogs = async () => {
+const clearOldLogs = async (daysOverride) => {
   try {
-    const oneWeekAgo = new Date(Date.now() - ONE_WEEK_IN_MILLISECONDS).toISOString()
+    const cfg = getSystemConfig()
+    if (!cfg.logRetentionEnabled && !daysOverride) return 0
+    const days = Math.max(parseInt(daysOverride || cfg.logRetentionDays, 10) || 7, 1)
 
-    const deleteQuery = 'DELETE FROM logs WHERE created_at < $1'
-    await pool.query(deleteQuery, [oneWeekAgo])
+    const { rowCount } = await pool.query({
+      text: "DELETE FROM logs WHERE created_at < NOW() - ($1 || ' days')::interval",
+      values: [days]
+    })
+    return rowCount
   } catch (error) {
-    console.error('Error:', error)
+    console.error('Clear old logs error:', error)
+    return 0
   }
 }
+
 module.exports = { clearOldLogs }

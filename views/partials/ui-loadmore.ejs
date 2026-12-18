@@ -1,0 +1,64 @@
+<%
+  const _id = typeof id !== 'undefined' ? id : 'ui-loadmore'
+  const _loaded = typeof loaded !== 'undefined' ? Number(loaded) : 0
+  const _total = typeof total !== 'undefined' ? Number(total) : 0
+  const _hasMore = typeof hasMore !== 'undefined' ? Boolean(hasMore) : _loaded < _total
+  const _label = typeof label !== 'undefined' ? label : 'Muat Lebih Banyak'
+%>
+<div id="<%= _id %>" class="flex flex-wrap items-center justify-between gap-3 pt-3 mt-3 border-t border-gray-100 dark:border-gray-700">
+  <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+    Menampilkan <span data-lm-loaded class="font-medium text-gray-700 dark:text-gray-200"><%= _loaded %></span>
+    dari <span data-lm-total class="font-medium text-gray-700 dark:text-gray-200"><%= _total %></span> data
+  </p>
+  <button
+    type="button"
+    data-lm-btn
+    class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed <%= _hasMore ? '' : 'hidden' %>">
+    <span data-lm-btn-text><%= _label %></span>
+  </button>
+</div>
+<script>
+  if (!window.__uiLoadMoreInitialized) {
+    window.__uiLoadMoreInitialized = true
+
+    window.updateUiLoadMore = (id, { loaded, total, hasMore, loading } = {}) => {
+      const root = document.getElementById(id)
+      if (!root) return
+      const loadedEl = root.querySelector('[data-lm-loaded]')
+      const totalEl = root.querySelector('[data-lm-total]')
+      const btn = root.querySelector('[data-lm-btn]')
+      const btnText = root.querySelector('[data-lm-btn-text]')
+
+      if (typeof loaded === 'number' && loadedEl) loadedEl.textContent = loaded
+      if (typeof total === 'number' && totalEl) totalEl.textContent = total
+
+      if (btn) {
+        if (typeof hasMore === 'boolean') {
+          btn.classList.toggle('hidden', !hasMore)
+        }
+        if (typeof loading === 'boolean') {
+          btn.disabled = loading
+          if (btnText) {
+            if (!btn.dataset.defaultLabel) btn.dataset.defaultLabel = btnText.textContent
+            btnText.textContent = loading ? 'Memuat...' : btn.dataset.defaultLabel
+          }
+        }
+      }
+    }
+
+    window.bindUiLoadMore = (id, onLoadMore) => {
+      const root = document.getElementById(id)
+      if (!root) return
+      const btn = root.querySelector('[data-lm-btn]')
+      if (!btn) return
+      btn.addEventListener('click', async () => {
+        window.updateUiLoadMore(id, { loading: true })
+        try {
+          await onLoadMore()
+        } finally {
+          window.updateUiLoadMore(id, { loading: false })
+        }
+      })
+    }
+  }
+</script>

@@ -1,176 +1,431 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="flex flex-col lg:flex-row gap-4">
-    <div class="content_container bg-indigo-500">
-      <div class="relative text-white">
-        <p class="text-5xl font-extrabold"><%= goodsFreq %></p>
-        <p>Total Barang</p>
-        <div class="absolute right-2 top-3">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-indigo-800" viewBox="0 0 256 256">
-            <g fill="currentColor">
-              <path
-                d="m231.93 97.06l-13.87 104a8 8 0 0 1-7.93 6.94H45.87a8 8 0 0 1-7.93-6.94l-13.87-104A8 8 0 0 1 32 88h192a8 8 0 0 1 7.93 9.06"
-                opacity=".2" />
-              <path
-                d="M136 120v56a8 8 0 0 1-16 0v-56a8 8 0 0 1 16 0m103.86-21.89L226 202.12A16 16 0 0 1 210.13 216H45.87A16 16 0 0 1 30 202.12l-13.87-104A16 16 0 0 1 32 80h36.37L122 18.73a8 8 0 0 1 12 0L187.63 80H224a16 16 0 0 1 15.85 18.11ZM89.63 80h76.74L128 36.15ZM224 96H32l13.87 104h164.26Zm-51.16 23.2l-5.6 56a8 8 0 0 0 7.16 8.8a7.44 7.44 0 0 0 .81 0a8 8 0 0 0 7.95-7.2l5.6-56a8 8 0 0 0-15.92-1.6m-89.68 0a8 8 0 0 0-15.92 1.6l5.6 56a8 8 0 0 0 8 7.2a7.44 7.44 0 0 0 .81 0a8 8 0 0 0 7.16-8.76Z" />
-            </g>
-          </svg>
-        </div>
-      </div>
-    </div>
-    <div class="content_container bg-red-500">
-      <a href="/goods?stock=10">
-        <div class="relative text-white">
-          <p class="text-5xl font-extrabold"><%= goodsUnderStock %></p>
-          <p>Stok Barang Dibawah 10</p>
-          <div class="absolute right-2 top-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-red-800" viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="m208 96l-80 80l-80-80Z" opacity=".2" />
-                <path
-                  d="M215.39 92.94A8 8 0 0 0 208 88H48a8 8 0 0 0-5.66 13.66l80 80a8 8 0 0 0 11.32 0l80-80a8 8 0 0 0 1.73-8.72M128 164.69L67.31 104h121.38Z" />
-              </g>
-            </svg>
-          </div>
-        </div>
-      </a>
-    </div>
+  <!-- KPI Stat Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Barang',
+      value: goodsFreq,
+      subtitle: 'Seluruh item terdaftar',
+      href: '/goods',
+      variant: 'indigo',
+      icon: '<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 256 256"><g fill="currentColor"><path d="m231.93 97.06l-13.87 104a8 8 0 0 1-7.93 6.94H45.87a8 8 0 0 1-7.93-6.94l-13.87-104A8 8 0 0 1 32 88h192a8 8 0 0 1 7.93 9.06" opacity=".2"/><path d="M136 120v56a8 8 0 0 1-16 0v-56a8 8 0 0 1 16 0m103.86-21.89L226 202.12A16 16 0 0 1 210.13 216H45.87A16 16 0 0 1 30 202.12l-13.87-104A16 16 0 0 1 32 80h36.37L122 18.73a8 8 0 0 1 12 0L187.63 80H224a16 16 0 0 1 15.85 18.11ZM89.63 80h76.74L128 36.15ZM224 96H32l13.87 104h164.26Z"/></g></svg>'
+    }) %>
+
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Stok di Bawah 10',
+      value: goodsUnderStock,
+      subtitle: 'Perlu restock segera',
+      href: '/goods?stock=10',
+      variant: 'red',
+      icon: '<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 256 256"><g fill="currentColor"><path d="m208 96l-80 80l-80-80Z" opacity=".2"/><path d="M215.39 92.94A8 8 0 0 0 208 88H48a8 8 0 0 0-5.66 13.66l80 80a8 8 0 0 0 11.32 0l80-80a8 8 0 0 0 1.73-8.72M128 164.69L67.31 104h121.38Z"/></g></svg>'
+    }) %>
   </div>
-  <div class="flex gap-4 flex-col md:flex-row">
-    <div class="content_container flex-[1]">
-      <h2 class="subhead">Tambahkan Barang</h2>
-      <form id="form-goods" class="main_form">
-        <div class="flex flex-col gap-4">
-          <div>
-            <label for="goods">Nama Barang</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="goods"
-              id="goods"
-              placeholder="Masukan nama barang"
-              required="" />
-          </div>
-          <div>
-            <label for="price">Harga Barang</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="price"
-              id="price"
-              placeholder="Masukan harga barang dalam angka"
-              required="" />
-          </div>
-        </div>
-        <button type="submit">Tambah</button>
-      </form>
+
+  <!-- Daftar Barang -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar Barang',
+    subtitle: 'Kelola daftar barang POS, harga jual, dan stok tersedia.',
+    badge: `${totalGoods} item`
+  }) %>
+    <%- include('partials/goods-table-header.ejs') %>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-goods" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Nama Barang</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Harga (Rp)</th>
+            <th scope="col" class="px-4 py-3 font-medium text-center">Stok</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (goods.length) { %>
+            <% goods.forEach(good => { %>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><%= good.name %></td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+                Rp <%= addSeparator(good.price) %>
+              </td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <% if (Number(good.stock) <= 0) { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-gray-700 dark:text-red-400 tabular-nums">
+                  Habis (0)
+                </span>
+                <% } else if (Number(good.stock) < 10) { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-gray-700 dark:text-amber-400 tabular-nums">
+                  <%= good.stock %>
+                </span>
+                <% } else { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-gray-700 dark:text-emerald-400 tabular-nums">
+                  <%= good.stock %>
+                </span>
+                <% } %>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <%- include('partials/ui-button.ejs', {
+                  label: 'Edit',
+                  variant: 'ghost',
+                  size: 'sm',
+                  attrs: `data-edit-goods data-id="${good.id}" data-name="${good.name}" data-price="${good.price}" data-stock="${good.stock}"`
+                }) %>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+          <tr>
+            <td colspan="4" class="px-4 py-6 text-center text-xs text-gray-400">Tidak ada data barang.</td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
     </div>
-    <div class="content_container flex-[2]">
-      <h2 class="subhead">Daftar Barang</h2>
-      <%- include('partials/goods-table-header.ejs') %>
-      <div class="table_container h-80 overflow-auto">
-        <table id="table-goods" class="table_fb">
-          <thead class="table_fb__head">
-            <tr>
-              <th scope="col">Nama</th>
-              <th scope="col">Harga (Rp)</th>
-              <th scope="col">Stok</th>
-              <th scope="col">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="table_fb__body">
-            <% if (goods.length) { %> <% goods.forEach(good => { %>
-            <tr>
-              <td><%= good.name %></td>
-              <td><%= addSeparator(good.price) %></td>
-              <td><%= good.stock %></td>
-              <td><a class="text-blue-500 hover:underline" href="/goods/<%= good.id %>">Edit</a></td>
-            </tr>
-            <% }) %> <% } else { %>
-            <tr>
-              <td colspan="4">Tidak ada data !</td>
-            </tr>
-            <% } %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-goods',
+      loaded: goods.length,
+      total: totalGoods,
+      hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
+<!-- Reusable Modal: Tambah Barang -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-add-goods',
+  title: 'Tambah Barang Baru',
+  subtitle: 'Tambahkan item baru ke katalog POS hotel.',
+  maxWidth: 'max-w-md'
+}) %>
+  <form id="form-goods" class="flex flex-col gap-4">
+    <div>
+      <label for="goods" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Nama Barang</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="goods"
+        id="goods"
+        placeholder="Contoh: Air Mineral, Nasi Goreng"
+        class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+        required />
+    </div>
+    <div>
+      <label for="price" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Harga Jual (Rp)</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="price"
+        id="price"
+        placeholder="Contoh: 20.000"
+        class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+        required />
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        variant: 'secondary',
+        size: 'md',
+        attrs: 'data-modal-close="modal-add-goods"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Barang',
+        type: 'submit',
+        variant: 'primary',
+        size: 'md'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
+<!-- Reusable Modal: Edit Barang -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-edit-goods',
+  title: 'Edit Barang',
+  subtitle: 'Perbarui nama, harga jual, atau stok barang.',
+  maxWidth: 'max-w-md'
+}) %>
+  <form id="form-edit-goods" class="flex flex-col gap-4">
+    <input type="hidden" id="edit-goods-id" />
+    <div>
+      <label for="edit-goods-name" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Nama Barang</label>
+      <input
+        autocomplete="off"
+        type="text"
+        id="edit-goods-name"
+        class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+        required />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="edit-goods-price" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Harga Jual (Rp)</label>
+        <input
+          autocomplete="off"
+          type="text"
+          id="edit-goods-price"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums"
+          required />
+      </div>
+      <div>
+        <label for="edit-goods-stock" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Stok</label>
+        <input
+          autocomplete="off"
+          type="number"
+          min="0"
+          id="edit-goods-stock"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums"
+          required />
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Hapus',
+        variant: 'danger',
+        size: 'md',
+        attrs: 'id="delete-goods-btn"'
+      }) %>
+      <div class="flex items-center gap-2">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Batal',
+          variant: 'secondary',
+          size: 'md',
+          attrs: 'data-modal-close="modal-edit-goods"'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Perubahan',
+          type: 'submit',
+          variant: 'primary',
+          size: 'md'
+        }) %>
+      </div>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
-  document.addEventListener('DOMContentLoaded', async () => {
-    const addCurrency = (number, currency) => {
-      const processed = number
+  document.addEventListener('DOMContentLoaded', () => {
+    const addCurrency = (number) => {
+      return number
         .split('.')
         .join('')
         .toString()
         .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      if (currency) {
-        return `${currency}. ${processed}`
-      }
-      return processed
     }
     const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
+      const parts = Number(number || 0).toString().split('.')
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
+      return parts.join('.')
+    }
+    const removeCurrency = (number) => parseFloat(number.toString().replace(/\./g, '')) || 0
+    const sanitizeNonNumber = (value) => value.replace(/[^0-9.]/g, '')
 
-      return formattedNumber
-    }
-    const removeCurrency = (number) => {
-      return parseFloat(number.toString().replace(/\./g, ''))
-    }
-    const sanitizeNonNumber = (value) => {
-      return value.replace(/[^0-9.]/g, '')
-    }
-    const price = document.querySelector('#price')
+    const priceInput = document.querySelector('#price')
+    const editPriceInput = document.querySelector('#edit-goods-price')
 
-    price.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
-      e.target.value = addCurrency(e.target.value)
+    ;[priceInput, editPriceInput].forEach((el) => {
+      if (!el) return
+      el.addEventListener('input', (e) => {
+        e.target.value = addCurrency(sanitizeNonNumber(e.target.value))
+      })
     })
 
-    // FORM STUFF
-    const formgoods = document.querySelector('#form-goods')
-    formgoods.addEventListener('submit', async (e) => {
-      e.preventDefault()
+    // LOAD MORE GOODS
+    let loadedGoods = Number('<%= goods.length %>')
+    const pageLimit = Number('<%= query.limit || 25 %>') || 25
+    const goodsTbody = document.querySelector('#table-goods tbody')
 
-      const goodsName = formgoods.querySelector('#goods').value
-      const goodsPrice = removeCurrency(formgoods.querySelector('#price').value)
+    const buildGoodsRow = (good) => {
+      const stockNum = Number(good.stock || 0)
+      const stockBadge =
+        stockNum <= 0
+          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-gray-700 dark:text-red-400 tabular-nums">Habis (0)</span>'
+          : stockNum < 10
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-gray-700 dark:text-amber-400 tabular-nums">${good.stock}</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-gray-700 dark:text-emerald-400 tabular-nums">${good.stock}</span>`
 
-      const payload = {
-        name: goodsName,
-        price: goodsPrice
+      return `
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+          <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">${good.name}</td>
+          <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+            Rp ${addSeparator(good.price)}
+          </td>
+          <td class="px-4 py-3 text-center whitespace-nowrap">${stockBadge}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button
+              type="button"
+              data-edit-goods
+              data-id="${good.id}"
+              data-name="${good.name}"
+              data-price="${good.price}"
+              data-stock="${good.stock}"
+              class="inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 px-2.5 py-1.5 text-xs">
+              Edit
+            </button>
+          </td>
+        </tr>
+      `
+    }
+
+    window.bindUiLoadMore('loadmore-goods', async () => {
+      const params = new URLSearchParams(window.location.search)
+      params.set('limit', pageLimit)
+      params.set('offset', loadedGoods)
+
+      const { goods = [], total = 0, hasMore = false } = (
+        await axios.get(`/api/goods?${params.toString()}`)
+      ).data.data
+
+      if (goods.length) {
+        goodsTbody.insertAdjacentHTML('beforeend', goods.map(buildGoodsRow).join(''))
+        loadedGoods += goods.length
       }
 
+      window.updateUiLoadMore('loadmore-goods', {
+        loaded: loadedGoods,
+        total,
+        hasMore
+      })
+    })
+
+    // ADD GOODS
+    const formGoods = document.querySelector('#form-goods')
+    formGoods.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const goodsName = formGoods.querySelector('#goods').value
+      const goodsPrice = removeCurrency(priceInput.value)
+
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin menambahkan barang baru?',
+        title: 'Tambahkan barang baru?',
+        text: `Barang "${goodsName}" akan ditambahkan ke katalog.`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Tambahkan',
+        cancelButtonText: 'Batal'
       })
 
-      if (isConfirmed) {
-        try {
-          await axios.post('/api/goods', payload)
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil menambahkan barang baru',
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.reload()
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      if (!isConfirmed) return
+
+      try {
+        await axios.post('/api/goods', { name: goodsName, price: goodsPrice })
+        window.closeUiModal('modal-add-goods')
+        await Swal.fire({
+          title: 'Barang Ditambahkan',
+          text: 'Barang baru berhasil disimpan.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Menambahkan',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // OPEN EDIT MODAL
+    const editIdEl = document.querySelector('#edit-goods-id')
+    const editNameEl = document.querySelector('#edit-goods-name')
+    const editStockEl = document.querySelector('#edit-goods-stock')
+
+    document.querySelector('#table-goods').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-edit-goods]')
+      if (!btn) return
+      editIdEl.value = btn.dataset.id
+      editNameEl.value = btn.dataset.name
+      editPriceInput.value = addSeparator(btn.dataset.price)
+      editStockEl.value = btn.dataset.stock
+      window.openUiModal('modal-edit-goods')
+    })
+
+    // SUBMIT EDIT GOODS
+    const formEditGoods = document.querySelector('#form-edit-goods')
+    formEditGoods.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const id = editIdEl.value
+      const name = editNameEl.value
+      const price = removeCurrency(editPriceInput.value)
+      const stock = Number(editStockEl.value)
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Simpan perubahan barang?',
+        text: `Perubahan pada "${name}" akan langsung diterapkan.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Simpan',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        await axios.put(`/api/goods/${id}`, { name, price, stock })
+        window.closeUiModal('modal-edit-goods')
+        await Swal.fire({
+          title: 'Perubahan Disimpan',
+          text: 'Data barang berhasil diperbarui.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Menyimpan',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // DELETE GOODS
+    document.querySelector('#delete-goods-btn').addEventListener('click', async () => {
+      const id = editIdEl.value
+      const name = editNameEl.value
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Hapus barang ini?',
+        text: `Barang "${name}" yang dihapus tidak dapat dikembalikan.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        await axios.delete(`/api/goods/${id}`)
+        window.closeUiModal('modal-edit-goods')
+        await Swal.fire({
+          title: 'Barang Dihapus',
+          text: 'Barang berhasil dihapus dari katalog.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Menghapus',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
   })

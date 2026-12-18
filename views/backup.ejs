@@ -1,0 +1,620 @@
+<%
+  const formatBytes = (bytes) => {
+    const b = Number(bytes || 0)
+    if (b < 1024) return b + ' B'
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB'
+    return (b / (1024 * 1024)).toFixed(2) + ' MB'
+  }
+  const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+%>
+<div class="flex flex-col gap-5">
+  <!-- Pengaturan Backup Otomatis -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Pengaturan Backup Otomatis',
+    subtitle: 'Konfigurasi tersimpan di file lokal (system-config.json) dan aktif tanpa restart server.'
+  }) %>
+    <form id="form-backup-config" class="space-y-4">
+      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-200 dark:bg-gray-700 dark:border-gray-600">
+        <div>
+          <div class="text-sm font-medium text-gray-900 dark:text-white">Backup Otomatis</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">Jalankan pg_dump secara berkala sesuai jadwal</div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="cfg-backup-enabled" class="sr-only peer" <%= systemConfig.backupEnabled ? 'checked' : '' %> />
+          <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="cfg-frequency" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Frekuensi</label>
+          <select
+            id="cfg-frequency"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <option value="daily" <%= systemConfig.backupFrequency === 'daily' ? 'selected' : '' %>>Harian</option>
+            <option value="weekly" <%= systemConfig.backupFrequency === 'weekly' ? 'selected' : '' %>>Mingguan</option>
+            <option value="monthly" <%= systemConfig.backupFrequency === 'monthly' ? 'selected' : '' %>>Bulanan</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="cfg-time" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Jam Backup</label>
+          <input
+            type="time"
+            id="cfg-time"
+            value="<%= systemConfig.backupTime %>"
+            required
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+        </div>
+
+        <div id="wrap-day-of-week" class="<%= systemConfig.backupFrequency === 'weekly' ? '' : 'hidden' %>">
+          <label for="cfg-dow" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Hari Backup</label>
+          <select
+            id="cfg-dow"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <% dayNames.forEach((dName, idx) => { %>
+              <option value="<%= idx %>" <%= Number(systemConfig.backupDayOfWeek) === idx ? 'selected' : '' %>><%= dName %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div id="wrap-day-of-month" class="<%= systemConfig.backupFrequency === 'monthly' ? '' : 'hidden' %>">
+          <label for="cfg-dom" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Tanggal (1 - 28)</label>
+          <input
+            type="number"
+            id="cfg-dom"
+            min="1"
+            max="28"
+            value="<%= systemConfig.backupDayOfMonth %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+        </div>
+
+        <div>
+          <label for="cfg-backup-retention" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Retensi Backup (Hari)</label>
+          <input
+            type="number"
+            id="cfg-backup-retention"
+            min="1"
+            max="365"
+            value="<%= systemConfig.backupRetentionDays %>"
+            required
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Konfigurasi',
+          type: 'submit',
+          variant: 'primary'
+        }) %>
+      </div>
+    </form>
+  <%- include('partials/ui-card-end.ejs') %>
+
+  <!-- Daftar File Backup & Aksi Manual / Restore -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar File Backup',
+    subtitle: 'File tersimpan di folder backup/ dalam format PostgreSQL custom (.pgsql).'
+  }) %>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="text-xs text-gray-500 dark:text-gray-400">
+        Total <span class="font-semibold text-gray-900 dark:text-white"><%= backups.length %></span> file backup tersedia
+      </div>
+      <div class="flex items-center gap-2">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Restore dari File',
+          type: 'button',
+          variant: 'secondary',
+          size: 'sm',
+          attrs: 'data-modal-open="modal-restore-upload"'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Backup Sekarang',
+          type: 'button',
+          variant: 'primary',
+          size: 'sm',
+          attrs: 'id="btn-backup-now"'
+        }) %>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Nama File</th>
+            <th scope="col" class="px-4 py-3 text-right">Ukuran</th>
+            <th scope="col" class="px-4 py-3">Dibuat</th>
+            <th scope="col" class="px-4 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="backups-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (backups.length) { %>
+            <% backups.forEach(item => { %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white font-mono text-xs"><%= item.fileName %></td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-600 dark:text-gray-300 whitespace-nowrap"><%= formatBytes(item.sizeBytes) %></td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400 text-xs">
+                  <%= moment(item.createdAt).format('DD/MM/YYYY HH:mm') %>
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href="/api/backup/download/<%= encodeURIComponent(item.fileName) %>"
+                      class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                      Unduh
+                    </a>
+                    <button
+                      type="button"
+                      class="btn-restore-backup inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800"
+                      data-file="<%= item.fileName %>">
+                      Restore
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-delete-backup inline-flex items-center px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800"
+                      data-file="<%= item.fileName %>">
+                      Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                Belum ada file backup. Klik "Backup Sekarang" untuk membuat backup pertama.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <%- include('partials/ui-card-end.ejs') %>
+
+  <% if (typeof isDev !== 'undefined' && isDev && role === 'sudo') { %>
+  <!-- Developer Tools (Hanya Mode Dev) -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Developer Tools',
+    subtitle: 'Alat bantu pengujian lokal. Hanya tampil saat NODE_ENV=dev dan login sebagai Super Admin.',
+    badge: 'DEV ONLY'
+  }) %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-xs text-gray-500 dark:text-gray-400">
+        <strong>Format</strong> menghapus seluruh booking, transaksi, jurnal pembayaran, & pembatalan (master kamar/tamu/barang tetap aman).
+        <strong>Seed</strong> mengisi 7 data uji (2 Check-In, 2 Menginap, 3 Invoice).
+      </p>
+      <div class="flex items-center gap-2 shrink-0">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Seed Data Uji',
+          type: 'button',
+          variant: 'secondary',
+          size: 'sm',
+          attrs: 'id="btn-dev-seed"'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Format Booking & Transaksi',
+          type: 'button',
+          variant: 'danger',
+          size: 'sm',
+          attrs: 'id="btn-dev-format"'
+        }) %>
+      </div>
+    </div>
+  <%- include('partials/ui-card-end.ejs') %>
+  <% } %>
+</div>
+
+<!-- Modal Restore dari Upload File -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-restore-upload',
+  title: 'Restore Database dari File',
+  subtitle: 'Unggah file backup berformat .pgsql untuk memulihkan database.'
+}) %>
+  <form id="form-restore-upload" class="space-y-4">
+    <div>
+      <label class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">File Backup (.pgsql)</label>
+      <label
+        for="restore-file-input"
+        class="flex flex-col items-center justify-center w-full px-4 py-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600">
+        <svg class="w-7 h-7 mb-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+        </svg>
+        <span id="restore-file-label" class="text-sm font-medium text-gray-700 dark:text-gray-200">Klik untuk memilih file .pgsql</span>
+        <span id="restore-file-meta" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Format PostgreSQL custom dump (maks. 200 MB)</span>
+        <input type="file" id="restore-file-input" accept=".pgsql" class="hidden" required />
+      </label>
+
+      <div id="restore-validation-box" class="hidden mt-3 px-3 py-2.5 rounded-lg text-xs font-medium"></div>
+
+      <p class="mt-2.5 text-xs text-red-600 dark:text-red-400">
+        Peringatan: Seluruh data database saat ini akan ditimpa dengan isi file backup yang diunggah.
+      </p>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        type: 'button',
+        variant: 'secondary',
+        attrs: 'data-modal-close="modal-restore-upload"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Unggah & Restore',
+        type: 'submit',
+        variant: 'danger',
+        attrs: 'id="btn-submit-restore-upload" disabled'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const freqSelect = document.querySelector('#cfg-frequency')
+    const wrapDow = document.querySelector('#wrap-day-of-week')
+    const wrapDom = document.querySelector('#wrap-day-of-month')
+
+    freqSelect.addEventListener('change', () => {
+      wrapDow.classList.toggle('hidden', freqSelect.value !== 'weekly')
+      wrapDom.classList.toggle('hidden', freqSelect.value !== 'monthly')
+    })
+
+    // Save Config (backup fields only; server preserves log retention fields)
+    document.querySelector('#form-backup-config').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const payload = {
+        backupEnabled: document.querySelector('#cfg-backup-enabled').checked,
+        backupFrequency: freqSelect.value,
+        backupTime: document.querySelector('#cfg-time').value,
+        backupDayOfWeek: Number(document.querySelector('#cfg-dow').value),
+        backupDayOfMonth: Number(document.querySelector('#cfg-dom').value),
+        backupRetentionDays: Number(document.querySelector('#cfg-backup-retention').value)
+      }
+
+      try {
+        const res = await axios.put('/api/backup/config', payload)
+        await Swal.fire({
+          title: 'Tersimpan!',
+          text: res.data?.message || 'Konfigurasi backup berhasil disimpan.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal menyimpan konfigurasi.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // Manual Backup
+    const btnBackupNow = document.querySelector('#btn-backup-now')
+    btnBackupNow.addEventListener('click', async () => {
+      const { isConfirmed } = await Swal.fire({
+        title: 'Buat backup database sekarang?',
+        text: 'Proses ini akan menjalankan pg_dump ke folder backup/.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Backup Sekarang',
+        cancelButtonText: 'Batal'
+      })
+      if (!isConfirmed) return
+
+      btnBackupNow.disabled = true
+      const origText = btnBackupNow.textContent
+      btnBackupNow.textContent = 'Memproses...'
+
+      try {
+        const res = await axios.post('/api/backup/run')
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: res.data?.message || 'Backup berhasil dibuat.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal membuat backup.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+        btnBackupNow.disabled = false
+        btnBackupNow.textContent = origText
+      }
+    })
+
+    // Validate & Restore from uploaded file
+    const restoreFileInput = document.querySelector('#restore-file-input')
+    const restoreFileLabel = document.querySelector('#restore-file-label')
+    const restoreFileMeta = document.querySelector('#restore-file-meta')
+    const validationBox = document.querySelector('#restore-validation-box')
+    const btnSubmitRestore = document.querySelector('#btn-submit-restore-upload')
+    let validatedFile = null
+
+    const setValidationState = (state, message) => {
+      validationBox.classList.remove(
+        'hidden',
+        'bg-blue-50', 'text-blue-700', 'dark:bg-blue-900', 'dark:text-blue-200',
+        'bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-900', 'dark:text-emerald-200',
+        'bg-red-50', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200'
+      )
+      if (state === 'loading') {
+        validationBox.classList.add('bg-blue-50', 'text-blue-700', 'dark:bg-blue-900', 'dark:text-blue-200')
+      } else if (state === 'valid') {
+        validationBox.classList.add('bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-900', 'dark:text-emerald-200')
+      } else if (state === 'error') {
+        validationBox.classList.add('bg-red-50', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200')
+      }
+      validationBox.textContent = message
+    }
+
+    restoreFileInput.addEventListener('change', async () => {
+      const file = restoreFileInput.files && restoreFileInput.files[0]
+      validatedFile = null
+      btnSubmitRestore.disabled = true
+
+      if (!file) {
+        restoreFileLabel.textContent = 'Klik untuk memilih file .pgsql'
+        restoreFileMeta.textContent = 'Format PostgreSQL custom dump (maks. 200 MB)'
+        validationBox.classList.add('hidden')
+        return
+      }
+
+      restoreFileLabel.textContent = file.name
+      const kb = (file.size / 1024).toFixed(1)
+      restoreFileMeta.textContent = file.size >= 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : `${kb} KB`
+
+      if (!file.name.toLowerCase().endsWith('.pgsql')) {
+        setValidationState('error', 'Format file tidak valid. Harus berakhiran .pgsql.')
+        return
+      }
+
+      setValidationState('loading', 'Memeriksa struktur file backup...')
+      try {
+        const buffer = await file.arrayBuffer()
+        const res = await axios.post('/api/backup/validate-upload', buffer, {
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'x-backup-filename': encodeURIComponent(file.name)
+          }
+        })
+        validatedFile = file
+        btnSubmitRestore.disabled = false
+        setValidationState('valid', res.data?.message || 'Struktur file valid dan siap di-restore.')
+      } catch (error) {
+        setValidationState('error', error.response?.data?.message || 'Struktur file backup tidak valid.')
+      }
+    })
+
+    document.querySelector('#form-restore-upload').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const file = validatedFile
+      if (!file) return
+
+      const { value: confirmWord, isConfirmed } = await Swal.fire({
+        title: 'Restore dari File Unggahan?',
+        html: `Seluruh data saat ini akan ditimpa dengan isi dari <b>${file.name}</b>.<br/>Ketik <b>RESTORE</b> untuk melanjutkan.`,
+        input: 'text',
+        inputPlaceholder: 'Ketik RESTORE',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Restore',
+        cancelButtonText: 'Batal',
+        preConfirm: (val) => {
+          if (val !== 'RESTORE') {
+            Swal.showValidationMessage('Ketik RESTORE (huruf besar) untuk konfirmasi')
+          }
+          return val
+        }
+      })
+
+      if (!isConfirmed || confirmWord !== 'RESTORE') return
+
+      if (window.closeUiModal) window.closeUiModal('modal-restore-upload')
+      Swal.fire({
+        title: 'Mengunggah & me-restore database...',
+        text: 'Mohon tunggu dan jangan tutup halaman ini.',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      })
+
+      try {
+        const buffer = await file.arrayBuffer()
+        const res = await axios.post('/api/backup/restore-upload', buffer, {
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'x-backup-filename': encodeURIComponent(file.name)
+          }
+        })
+        await Swal.fire({
+          title: 'Restore Berhasil!',
+          text: res.data?.message || 'Database berhasil di-restore.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal Restore!',
+          text: error.response?.data?.message || 'Terjadi kesalahan saat restore.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // Dev-only Format & Seed handlers
+    const btnDevFormat = document.querySelector('#btn-dev-format')
+    if (btnDevFormat) {
+      btnDevFormat.addEventListener('click', async () => {
+        const { value: confirmWord, isConfirmed } = await Swal.fire({
+          title: 'Format Booking & Transaksi?',
+          html: 'Seluruh data booking, transaksi, jurnal pembayaran, dan pembatalan akan dihapus permanen.<br/>Ketik <b>FORMAT</b> untuk melanjutkan.',
+          input: 'text',
+          inputPlaceholder: 'Ketik FORMAT',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc2626',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Ya, Format',
+          cancelButtonText: 'Batal',
+          preConfirm: (val) => {
+            if (val !== 'FORMAT') Swal.showValidationMessage('Ketik FORMAT (huruf besar) untuk konfirmasi')
+            return val
+          }
+        })
+        if (!isConfirmed || confirmWord !== 'FORMAT') return
+
+        try {
+          const res = await axios.post('/api/dev/format-transactions')
+          await Swal.fire({
+            title: 'Berhasil!',
+            text: res.data?.message || 'Data berhasil diformat.',
+            icon: 'success',
+            confirmButtonText: 'Oke'
+          })
+          location.reload()
+        } catch (error) {
+          await Swal.fire({
+            title: 'Gagal!',
+            text: error.response?.data?.message || 'Gagal memformat data.',
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+      })
+    }
+
+    const btnDevSeed = document.querySelector('#btn-dev-seed')
+    if (btnDevSeed) {
+      btnDevSeed.addEventListener('click', async () => {
+        const { isConfirmed } = await Swal.fire({
+          title: 'Jalankan Seed Data Uji?',
+          text: 'Akan menambahkan 7 data uji (2 Check-In, 2 Menginap, 3 Invoice Selesai).',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#2563eb',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Jalankan Seed',
+          cancelButtonText: 'Batal'
+        })
+        if (!isConfirmed) return
+
+        try {
+          const res = await axios.post('/api/dev/seed-transactions')
+          await Swal.fire({
+            title: 'Berhasil!',
+            text: res.data?.message || 'Seed data uji berhasil dibuat.',
+            icon: 'success',
+            confirmButtonText: 'Oke'
+          })
+        } catch (error) {
+          await Swal.fire({
+            title: 'Gagal!',
+            text: error.response?.data?.message || 'Gagal menjalankan seed.',
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+      })
+    }
+
+    // Delete & Restore actions
+    const tbody = document.querySelector('#backups-tbody')
+    tbody.addEventListener('click', async (e) => {
+      const delBtn = e.target.closest('.btn-delete-backup')
+      if (delBtn) {
+        const fileName = delBtn.dataset.file
+        const { isConfirmed } = await Swal.fire({
+          title: 'Hapus file backup?',
+          text: `File "${fileName}" akan dihapus permanen.`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc2626',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Hapus',
+          cancelButtonText: 'Batal'
+        })
+        if (!isConfirmed) return
+
+        try {
+          await axios.delete(`/api/backup/${encodeURIComponent(fileName)}`)
+          await Swal.fire({
+            title: 'Terhapus!',
+            text: 'File backup berhasil dihapus.',
+            icon: 'success',
+            confirmButtonText: 'Oke'
+          })
+          location.reload()
+        } catch (error) {
+          await Swal.fire({
+            title: 'Gagal!',
+            text: error.response?.data?.message || 'Gagal menghapus file backup.',
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+        return
+      }
+
+      const restoreBtn = e.target.closest('.btn-restore-backup')
+      if (restoreBtn) {
+        const fileName = restoreBtn.dataset.file
+        const { value: confirmWord, isConfirmed } = await Swal.fire({
+          title: 'Restore Database?',
+          html: `Seluruh data saat ini akan ditimpa dengan isi dari <b>${fileName}</b>.<br/>Ketik <b>RESTORE</b> untuk melanjutkan.`,
+          input: 'text',
+          inputPlaceholder: 'Ketik RESTORE',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc2626',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Ya, Restore',
+          cancelButtonText: 'Batal',
+          preConfirm: (val) => {
+            if (val !== 'RESTORE') {
+              Swal.showValidationMessage('Ketik RESTORE (huruf besar) untuk konfirmasi')
+            }
+            return val
+          }
+        })
+        if (!isConfirmed || confirmWord !== 'RESTORE') return
+
+        Swal.fire({
+          title: 'Sedang me-restore database...',
+          text: 'Mohon tunggu dan jangan tutup halaman ini.',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        })
+
+        try {
+          const res = await axios.post(`/api/backup/restore/${encodeURIComponent(fileName)}`)
+          await Swal.fire({
+            title: 'Restore Berhasil!',
+            text: res.data?.message || 'Database berhasil di-restore.',
+            icon: 'success',
+            confirmButtonText: 'Oke'
+          })
+          location.reload()
+        } catch (error) {
+          await Swal.fire({
+            title: 'Gagal Restore!',
+            text: error.response?.data?.message || 'Terjadi kesalahan saat restore.',
+            icon: 'error',
+            confirmButtonText: 'Tutup'
+          })
+        }
+      }
+    })
+  })
+</script>

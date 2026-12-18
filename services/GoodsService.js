@@ -92,6 +92,53 @@ class GoodsService {
     }
   }
 
+  async getGoodsPaginated(search = '', limit = 25, offset = 0, stock) {
+    try {
+      const parsedLimit = Math.max(1, parseInt(limit, 10) || 25)
+      const parsedOffset = Math.max(0, parseInt(offset, 10) || 0)
+      const values = [`%${search || ''}%`]
+      let whereClause = 'WHERE (name ILIKE $1 OR id ILIKE $1)'
+
+      if (stock !== undefined && stock !== '' && Number(stock) > 0) {
+        values.push(Number(stock))
+        whereClause += ` AND stock <= $${values.length}`
+      }
+
+      const countQuery = {
+        text: `SELECT COUNT(*)::int AS total FROM goods ${whereClause}`,
+        values: [...values]
+      }
+
+      const dataValues = [...values, parsedLimit, parsedOffset]
+      const dataQuery = {
+        text: `
+        SELECT id, name, price, stock
+        FROM goods
+        ${whereClause}
+        ORDER BY name ASC
+        LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      }
+
+      const [countRes, dataRes] = await Promise.all([
+        this._pool.query(countQuery),
+        this._pool.query(dataQuery)
+      ])
+
+      const total = countRes.rows[0]?.total || 0
+      const hasMore = parsedOffset + dataRes.rows.length < total
+
+      return {
+        total,
+        hasMore,
+        goods: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get goods paginated : ${error.message}`)
+    }
+  }
+
   async getGoods(search = '', limit = 25, stock) {
     try {
       const query = {

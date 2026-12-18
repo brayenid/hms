@@ -81,6 +81,52 @@ class GuestService {
     }
   }
 
+  async getGuestsPaginated(search = '', limit = 20, offset = 0) {
+    try {
+      const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100)
+      const safeOffset = Math.max(Number(offset) || 0, 0)
+      const searchVal = `%${search}%`
+
+      const countRes = await this._pool.query({
+        text: `
+          SELECT COUNT(*)::int AS total
+          FROM guests
+          WHERE identity_number ILIKE $1 OR name ILIKE $1 OR city ILIKE $1
+        `,
+        values: [searchVal]
+      })
+      const total = countRes.rows[0]?.total || 0
+
+      const dataRes = await this._pool.query({
+        text: `
+          SELECT
+            id,
+            identity_type AS "idType",
+            identity_number AS "idNumber",
+            name,
+            gender,
+            address,
+            city,
+            nationality,
+            created_at AS "createdAt"
+          FROM guests
+          WHERE identity_number ILIKE $1 OR name ILIKE $1 OR city ILIKE $1
+          ORDER BY created_at DESC
+          LIMIT $2 OFFSET $3
+        `,
+        values: [searchVal, safeLimit, safeOffset]
+      })
+
+      return {
+        total,
+        hasMore: safeOffset + dataRes.rows.length < total,
+        guests: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get guests paginated : ${error.message}`)
+    }
+  }
+
   async deleteGuestById(id) {
     try {
       await this.getGuestById(id)
@@ -124,6 +170,55 @@ class GuestService {
       return rows[0]
     } catch (error) {
       throw new Error(error.message)
+    }
+  }
+
+  async getGuestStayHistory(guestId, limit = 15, offset = 0) {
+    try {
+      const safeLimit = Math.min(Math.max(Number(limit) || 15, 1), 100)
+      const safeOffset = Math.max(Number(offset) || 0, 0)
+
+      const countRes = await this._pool.query({
+        text: 'SELECT COUNT(*)::int AS total FROM bookings WHERE guest = $1',
+        values: [guestId]
+      })
+      const total = countRes.rows[0]?.total || 0
+
+      const dataRes = await this._pool.query({
+        text: `
+          SELECT
+            b.id AS "bookingId",
+            t.id AS "invoiceId",
+            r.number AS "roomNumber",
+            b.booked_by AS "bookedBy",
+            COALESCE(NULLIF(TRIM(b.source), ''), 'Walk-In') AS source,
+            b.start_date AS "startDate",
+            b.end_date AS "endDate",
+            b.checked_in AS "checkedIn",
+            b.checked_out AS "checkedOut",
+            b.paid,
+            CASE
+              WHEN t.id IS NOT NULL THEN (t.total_room + t.total_extra + t.total_fines + t.total_sales - t.discount)
+              ELSE (b.total_room + b.total_extra - b.discount)
+            END AS "grandTotal",
+            b.created_at AS "createdAt"
+          FROM bookings b
+          JOIN rooms r ON b.room = r.id
+          LEFT JOIN settled_transactions t ON t.booking = b.id
+          WHERE b.guest = $1
+          ORDER BY b.start_date DESC, b.created_at DESC
+          LIMIT $2 OFFSET $3
+        `,
+        values: [guestId, safeLimit, safeOffset]
+      })
+
+      return {
+        total,
+        hasMore: safeOffset + dataRes.rows.length < total,
+        stays: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get guest stay history : ${error.message}`)
     }
   }
 }

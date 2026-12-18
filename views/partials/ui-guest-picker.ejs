@@ -1,0 +1,150 @@
+<%
+  const _id = typeof id !== 'undefined' ? id : 'room-guest'
+  const _label = typeof label !== 'undefined' ? label : 'Tamu (kosongkan jika tidak ada)'
+  const _placeholder = typeof placeholder !== 'undefined' ? placeholder : 'Cari nama tamu terdaftar...'
+  const _initialId = typeof initialId !== 'undefined' ? initialId : '0'
+  const _initialName = typeof initialName !== 'undefined' ? initialName : ''
+  const _showAddLink = typeof showAddLink !== 'undefined' ? showAddLink : true
+%>
+<div class="relative" data-guest-picker="<%= _id %>">
+  <div class="flex items-center justify-between mb-1.5">
+    <label for="<%= _id %>-display" class="text-xs font-medium text-gray-700 dark:text-gray-300">
+      <%= _label %>
+    </label>
+    <% if (_showAddLink) { %>
+    <a
+      class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+      onclick="window.open('/popup/guest','Tambah Tamu Baru','width=600,height=500')">
+      + Tambah Tamu
+    </a>
+    <% } %>
+  </div>
+
+  <!-- Hidden input menyimpan ID yang dikirim ke server -->
+  <input type="hidden" id="<%= _id %>" value="<%= _initialId %>" />
+
+  <!-- Visible input menampilkan nama tamu -->
+  <div class="relative">
+    <input
+      autocomplete="off"
+      type="text"
+      id="<%= _id %>-display"
+      value="<%= _initialName %>"
+      placeholder="<%= _placeholder %>"
+      class="block w-full px-3 py-2 pr-8 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+    <button
+      type="button"
+      data-gp-clear
+      title="Hapus pilihan tamu"
+      class="<%= _initialName ? '' : 'hidden' %> absolute inset-y-0 right-2 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 256 256">
+        <path
+          fill="currentColor"
+          d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Dropdown hasil pencarian -->
+  <div
+    data-gp-list
+    class="hidden absolute left-0 right-0 mt-1 rounded-lg bg-white dark:bg-gray-800 dark:text-white z-30 max-h-56 overflow-y-auto border border-gray-200 dark:border-gray-600 shadow-lg">
+    <ul class="divide-y divide-gray-100 dark:divide-gray-700 text-xs"></ul>
+  </div>
+</div>
+
+<script>
+  if (!window.__uiGuestPickerInitialized) {
+    window.__uiGuestPickerInitialized = true
+
+    const initGuestPickers = () => {
+      document.querySelectorAll('[data-guest-picker]').forEach((root) => {
+        if (root.dataset.gpReady) return
+        root.dataset.gpReady = '1'
+
+        const targetId = root.dataset.guestPicker
+        const hiddenInput = document.getElementById(targetId)
+        const displayInput = document.getElementById(`${targetId}-display`)
+        const clearBtn = root.querySelector('[data-gp-clear]')
+        const listWrap = root.querySelector('[data-gp-list]')
+        const listUl = listWrap.querySelector('ul')
+        let debounceTimer = null
+
+        const hideList = () => listWrap.classList.add('hidden')
+        const showList = () => listWrap.classList.remove('hidden')
+
+        const selectGuest = (id, label) => {
+          hiddenInput.value = id
+          displayInput.value = label
+          clearBtn.classList.toggle('hidden', !label)
+          hideList()
+          hiddenInput.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+
+        clearBtn.addEventListener('click', () => {
+          selectGuest('0', '')
+          displayInput.focus()
+        })
+
+        displayInput.addEventListener('input', () => {
+          const keyword = displayInput.value.trim()
+          clearBtn.classList.toggle('hidden', !keyword)
+
+          // Reset ke 0 saat user mengetik ulang sampai memilih dari daftar
+          if (!keyword) {
+            hiddenInput.value = '0'
+            hideList()
+            return
+          }
+
+          clearTimeout(debounceTimer)
+          debounceTimer = setTimeout(async () => {
+            try {
+              const guests = (await axios.get(`/api/guests?search=${encodeURIComponent(keyword)}`)).data.data || []
+              if (!guests.length) {
+                listUl.innerHTML =
+                  '<li class="px-3 py-2.5 text-gray-400 text-center">Tamu tidak ditemukan</li>'
+                showList()
+                return
+              }
+
+              listUl.innerHTML = guests
+                .map(
+                  (g) => `
+                  <li
+                    data-gp-item
+                    data-id="${g.id}"
+                    data-label="${g.name}${g.city ? ` (${g.city})` : ''}"
+                    class="px-3 py-2 hover:bg-blue-50 dark:hover:bg-gray-700 cursor-pointer flex items-center justify-between gap-2">
+                    <span class="font-medium text-gray-900 dark:text-white truncate">${g.name}</span>
+                    <span class="text-[11px] text-gray-400 shrink-0">${g.city || '-'}</span>
+                  </li>
+                `
+                )
+                .join('')
+              showList()
+            } catch (err) {
+              hideList()
+            }
+          }, 200)
+        })
+
+        listUl.addEventListener('click', (e) => {
+          const item = e.target.closest('[data-gp-item]')
+          if (!item) return
+          selectGuest(item.dataset.id, item.dataset.label)
+        })
+
+        document.addEventListener('click', (e) => {
+          if (!root.contains(e.target)) hideList()
+        })
+      })
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGuestPickers)
+    } else {
+      initGuestPickers()
+    }
+  }
+</script>

@@ -1,0 +1,107 @@
+<%
+  const _query = typeof query !== 'undefined' && query ? query : {}
+  const _action = typeof action !== 'undefined' ? action : ''
+  const _backHref = typeof backHref !== 'undefined' ? backHref : '/'
+  const _showSearch = typeof showSearch !== 'undefined' ? showSearch : false
+  const _searchPlaceholder = typeof searchPlaceholder !== 'undefined' ? searchPlaceholder : 'Cari data...'
+  const _showStock = typeof showStock !== 'undefined' ? showStock : false
+  const _showDates = typeof showDates !== 'undefined' ? showDates : false
+  const _showLimit = typeof showLimit !== 'undefined' ? showLimit : false
+  const _defaultLimit = typeof defaultLimit !== 'undefined' ? defaultLimit : 50
+
+  const hasFilters = _showSearch || _showStock || _showDates || _showLimit
+  const hasActiveFilter = Boolean(_query.search || _query.stock || _query.start || _query.end || _query.limit)
+%>
+<div class="w-full max-w-5xl mx-auto mb-5 no-print">
+  <div class="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <% if (hasFilters) { %>
+      <form method="GET" action="<%= _action %>" class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <% if (_showSearch) { %>
+          <div class="relative flex-1 min-w-[170px] max-w-[240px]">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              name="search"
+              value="<%= _query.search || '' %>"
+              placeholder="<%= _searchPlaceholder %>"
+              class="w-full h-9 pl-10 pr-3 text-xs bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        <% } %>
+
+        <% if (_showStock) { %>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-500">Stok &lt;</span>
+            <input
+              type="number"
+              name="stock"
+              value="<%= _query.stock || '' %>"
+              placeholder="Batas"
+              class="w-20 h-9 px-2.5 text-xs bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        <% } %>
+
+        <% if (_showDates) { %>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-500">Dari</span>
+            <input
+              type="date"
+              name="start"
+              value="<%= _query.start || '' %>"
+              class="h-9 px-2.5 text-xs bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-500">Sampai</span>
+            <input
+              type="date"
+              name="end"
+              value="<%= _query.end || '' %>"
+              class="h-9 px-2.5 text-xs bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        <% } %>
+
+        <% if (_showLimit) { %>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-500">Limit</span>
+            <input
+              type="number"
+              name="limit"
+              min="1"
+              value="<%= _query.limit || _defaultLimit %>"
+              class="w-20 h-9 px-2.5 text-xs bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        <% } %>
+
+        <%- include('ui-button.ejs', { label: 'Terapkan', type: 'submit', variant: 'secondary', size: 'sm' }) %>
+        <% if (hasActiveFilter && _action) { %>
+          <%- include('ui-button.ejs', { label: 'Reset', href: _action, variant: 'ghost', size: 'sm' }) %>
+        <% } %>
+      </form>
+    <% } else { %>
+      <div class="text-xs font-medium text-gray-600">Pratinjau Cetak Dokumen</div>
+    <% } %>
+
+    <div class="flex items-center gap-2 shrink-0 ml-auto">
+      <%- include('ui-button.ejs', {
+        label: 'Kembali',
+        href: _backHref,
+        variant: 'secondary',
+        size: 'sm'
+      }) %>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect width="12" height="8" x="6" y="14" />
+        </svg>
+        <span>Cetak</span>
+      </button>
+    </div>
+  </div>
+</div>

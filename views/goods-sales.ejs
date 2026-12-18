@@ -1,369 +1,426 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="flex flex-col lg:flex-row gap-4">
-    <div class="content_container flex-[1]">
-      <h2 class="subhead">Tambahkan transaksi barang</h2>
-      <div
-        class="lg:col-span-4 flex items-center w-full p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
-        role="alert">
-        <svg
-          class="flex-shrink-0 inline w-4 h-4 me-3"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="currentColor"
-          viewBox="0 0 20 20">
-          <path
-            d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-        </svg>
-        <span class="sr-only">Info</span>
-        <div>
-          Kotak booking diisi dengan data booking aktif.
-          <strong>Pastikan dalam 1 transaksi tidak memiliki ID booking yang berbeda-beda.</strong>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- SISI KIRI: KATALOG BARANG (7 kolom) -->
+    <%- include('partials/ui-card-start.ejs', {
+      title: 'Katalog Barang & Minuman',
+      subtitle: 'Klik produk untuk langsung menambahkan ke keranjang.',
+      extraClass: 'lg:col-span-7'
+    }) %>
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="relative flex-1 min-w-[180px]">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none">
+            <svg aria-hidden="true" class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                clip-rule="evenodd" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="pos-search"
+            autocomplete="off"
+            placeholder="Cari nama barang..."
+            class="block w-full py-1.5 pl-8 pr-3 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
+
+        <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+          <input
+            type="checkbox"
+            id="pos-only-instock"
+            checked
+            class="w-3.5 h-3.5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-600" />
+          <span>Stok Tersedia</span>
+        </label>
+
+        <span id="pos-catalog-count" class="text-xs text-gray-400 tabular-nums">Memuat...</span>
       </div>
-      <form id="form-goods" class="main_form">
+
+      <!-- Product Grid -->
+      <div id="pos-catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[62vh] overflow-y-auto p-1">
+        <div class="col-span-full py-10 text-center text-xs text-gray-400">Memuat katalog barang...</div>
+      </div>
+    <%- include('partials/ui-card-end.ejs') %>
+
+    <!-- SISI KANAN: PANEL KASIR / KERANJANG (5 kolom, sticky) -->
+    <div class="lg:col-span-5 lg:sticky lg:top-20">
+      <%- include('partials/ui-card-start.ejs', {
+        title: 'Keranjang Transaksi',
+        subtitle: 'Pilih kamar aktif lalu proses pembayaran.'
+      }) %>
         <div class="flex flex-col gap-4">
-          <div class="relative">
-            <label for="bookings">ID Booking</label>
-            <input
-              autocomplete="off"
-              type="text"
-              id="bookings"
-              placeholder="Masukan masukan data booking"
-              required="" />
-            <div
-              class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 border border-gray-300 hide cursor-pointer"
-              id="bookings-list">
-              <ul></ul>
-            </div>
-          </div>
-          <div class="relative">
-            <label for="goods">ID Barang</label>
-            <input type="text" autocomplete="off" id="goods" placeholder="Masukan nama barang" required="" />
-            <div
-              class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 border border-gray-300 hide cursor-pointer"
-              id="goods-list">
-              <ul></ul>
-            </div>
-          </div>
+          <!-- Selector Booking Aktif -->
           <div>
-            <label for="quantity">Kuantitas</label>
-            <input
-              type="number"
-              id="quantity"
-              autocomplete="off"
-              placeholder="Masukan kuantitas pembelian"
-              required=""
-              value="1" />
+            <label for="pos-booking-select" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+              Kamar / Tamu Aktif
+            </label>
+            <select
+              id="pos-booking-select"
+              class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+              <option value="">Memuat kamar aktif...</option>
+            </select>
+          </div>
+
+          <!-- Cart Items -->
+          <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 min-h-[180px] max-h-[38vh] overflow-y-auto">
+            <div id="pos-cart-list" class="divide-y divide-gray-100 dark:divide-gray-700">
+              <div class="py-12 text-center text-xs text-gray-400">
+                Keranjang masih kosong. Klik produk di sebelah kiri untuk menambahkan.
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary & Checkout -->
+          <div class="pt-2 border-t border-gray-100 dark:border-gray-700 space-y-3">
+            <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+              <span>Total Item</span>
+              <span id="pos-total-qty" class="font-medium text-gray-800 dark:text-gray-200 tabular-nums">0 item</span>
+            </div>
+
+            <div class="p-3 rounded-lg bg-blue-50 dark:bg-gray-700 border border-blue-200 dark:border-gray-600 flex items-center justify-between">
+              <span class="text-xs font-medium text-blue-800 dark:text-blue-300">Total Tagihan</span>
+              <span class="text-lg font-semibold text-blue-700 dark:text-blue-300 tabular-nums">
+                Rp <span id="pos-total-price">0</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <%- include('partials/ui-button.ejs', {
+                label: 'Kosongkan',
+                variant: 'secondary',
+                size: 'md',
+                attrs: 'id="pos-clear-btn"'
+              }) %>
+              <%- include('partials/ui-button.ejs', {
+                label: 'Proses Transaksi',
+                variant: 'primary',
+                size: 'md',
+                extraClass: 'flex-1',
+                attrs: 'id="settlement-btn"'
+              }) %>
+            </div>
           </div>
         </div>
-        <button type="submit">Tambah</button>
-      </form>
-    </div>
-    <div class="content_container flex-[2]">
-      <div class="table_container">
-        <table id="table-goods" class="table_fb">
-          <thead class="table_fb__head">
-            <tr>
-              <th scope="col">Nama Barang</th>
-              <th scope="col">Harga (Rp)</th>
-              <th scope="col">Kuantitas</th>
-              <th scope="col">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="table_fb__body">
-            <tr>
-              <td class="px-6 py-4" colspan="4">Belum ada barang</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div
-        class="w-full justify-end font-bold mt-4 flex gap-4 p-2 border-b-2 border-gray-200 dark:border-gray-700 dark:text-white">
-        <p>TOTAL : Rp</p>
-        <span class="sales-total">0</span>
-      </div>
-      <div class="flex justify-end mt-4">
-        <button
-          type="button"
-          id="settlement-btn"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center me-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-          <svg
-            class="w-3.5 h-3.5 me-2"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 18 21">
-            <path
-              d="M15 12a1 1 0 0 0 .962-.726l2-7A1 1 0 0 0 17 3H3.77L3.175.745A1 1 0 0 0 2.208 0H1a1 1 0 0 0 0 2h.438l.6 2.255v.019l2 7 .746 2.986A3 3 0 1 0 9 17a2.966 2.966 0 0 0-.184-1h2.368c-.118.32-.18.659-.184 1a3 3 0 1 0 3-3H6.78l-.5-2H15Z" />
-          </svg>
-          Selesaikan
-        </button>
-      </div>
+      <%- include('partials/ui-card-end.ejs') %>
     </div>
   </div>
 </section>
+
 <script>
-  let sales = []
-  let salesTotal = 0
-
-  // BOOKINGS INFO STUFF
-  const bookingsInputEl = document.querySelector('#bookings')
-  const bookingsListEl = document.querySelector('#bookings-list')
-
-  const addHideClass = (el) => {
-    const element = document.querySelector(el)
-    element.classList.add('hide')
-  }
-  const removeHideClass = (el) => {
-    const element = document.querySelector(el)
-    element.classList.remove('hide')
-  }
-
-  const clickToFillBookingsElValue = (value) => {
-    const goodsInputValue = document.querySelector('#bookings')
-
-    goodsInputValue.value = value
-
-    addHideClass('#bookings-list')
-  }
-
-  const checkIsBookingsAvailable = (arr) => {
-    if (!arr.length) {
-      addHideClass('#bookings-list')
-    } else {
-      removeHideClass('#bookings-list')
+  document.addEventListener('DOMContentLoaded', async () => {
+    const addSeparator = (number) => {
+      const parts = Number(number || 0).toString().split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      return parts.join('.')
     }
-  }
 
-  const bookingsBySearch = async () => {
-    const bookingsInputValue = document.querySelector('#bookings').value
-    const bookingsListEl = document.querySelector('#bookings-list ul')
+    const catalogGridEl = document.getElementById('pos-catalog-grid')
+    const catalogCountEl = document.getElementById('pos-catalog-count')
+    const searchInputEl = document.getElementById('pos-search')
+    const onlyInStockEl = document.getElementById('pos-only-instock')
+    const bookingSelectEl = document.getElementById('pos-booking-select')
+    const cartListEl = document.getElementById('pos-cart-list')
+    const totalQtyEl = document.getElementById('pos-total-qty')
+    const totalPriceEl = document.getElementById('pos-total-price')
+    const clearBtn = document.getElementById('pos-clear-btn')
+    const settlementBtn = document.getElementById('settlement-btn')
 
-    const response = (await axios.get(`/api/bookings/active?search=${bookingsInputValue}`)).data.data
+    let allGoods = []
+    let cart = [] // { goods, name, price, quantity, stock }
 
-    checkIsBookingsAvailable(response)
-
-    bookingsListEl.innerHTML = ''
-    response.forEach((data) => {
-      bookingsListEl.innerHTML += `
-      <li onClick="clickToFillBookingsElValue('${data.id}')" class="suggestions_list">${data.number}</li>
-        `
-    })
-  }
-
-  bookingsInputEl.addEventListener('input', () => {
-    bookingsBySearch()
-  })
-
-  // CLOSE GOODS LIST OUTSIDE CLICK
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#bookings-list') && !e.target.closest('#bookings')) {
-      addHideClass('#bookings-list')
+    const getCartQty = (goodsId) => {
+      const found = cart.find((item) => item.goods === goodsId)
+      return found ? found.quantity : 0
     }
-  })
 
-  // GOODS STUFF
-  const goodsInputEl = document.querySelector('#goods')
-  const goodsListEl = document.querySelector('#goods-list')
+    const renderCatalog = () => {
+      const q = searchInputEl.value.trim().toLowerCase()
+      const onlyInStock = onlyInStockEl.checked
 
-  const clickToFillGoodsElValue = (value) => {
-    const goodsInputValue = document.querySelector('#goods')
-
-    goodsInputValue.value = value
-
-    addHideClass('#goods-list')
-  }
-
-  const checkIsGoodsAvailable = (arr) => {
-    if (!arr.length) {
-      addHideClass('#goods-list')
-    } else {
-      removeHideClass('#goods-list')
-    }
-  }
-
-  const goodsBySearch = async () => {
-    const goodsInputValue = document.querySelector('#goods').value
-    const goodsListEl = document.querySelector('#goods-list ul')
-
-    const response = (await axios.get(`/api/goods?search=${goodsInputValue}&limit=5`)).data.data
-
-    checkIsGoodsAvailable(response)
-    goodsListEl.innerHTML = ''
-    response.forEach((data) => {
-      goodsListEl.innerHTML += `
-      <li onClick="clickToFillGoodsElValue('${data.id}')" class="suggestions_list">${data.name}</li>
-        `
-    })
-  }
-
-  goodsInputEl.addEventListener('input', () => {
-    goodsBySearch()
-  })
-
-  // CLOSE GOODS LIST OUTSIDE CLICK
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#goods-list') && !e.target.closest('#goods')) {
-      addHideClass('#goods-list')
-    }
-  })
-
-  // CURRENCY STUFF
-  const addSeparator = (number) => {
-    const numString = number.toString()
-    const parts = numString.split('.')
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-    const formattedNumber = parts.join('.')
-
-    return formattedNumber
-  }
-  const removeCurrency = (number) => {
-    return parseFloat(number.toString().replace(/\./g, ''))
-  }
-
-  // CHECK WHETER ADD NEW OR UPDATE EXISTING ITEM
-  const addItem = (payload, dbStock) => {
-    const { goods, quantity, booking } = payload
-    const existingItem = sales.find((obj) => obj.goods === goods)
-
-    try {
-      if (existingItem) {
-        existingItem.quantity += Number(quantity)
-        if (dbStock.stock < existingItem?.quantity) {
-          existingItem.quantity -= Number(quantity)
-          throw new Error(`Kuantitas pembelian ${dbStock.name} melebihi ketersediaan stok/stok habis`)
-        }
-        existingItem.booking = booking
-      } else {
-        if (dbStock.stock < quantity) {
-          throw new Error(`Kuantitas pembelian ${dbStock.name} melebihi ketersediaan stok/stok habis`)
-        }
-        sales.push(payload)
-      }
-    } catch (error) {
-      console.log(error)
-      throw new Error(error.message)
-    }
-  }
-
-  // FORM STUFF
-  const formgoods = document.querySelector('#form-goods')
-  formgoods.addEventListener('submit', async (e) => {
-    e.preventDefault()
-    try {
-      const goods = formgoods.querySelector('#goods').value
-      const booking = formgoods.querySelector('#bookings').value
-      const goodsQty = Number(formgoods.querySelector('#quantity').value)
-
-      const goodsDetail = (await axios.get(`/api/goods/${goods}`)).data.data
-      if (!goodsDetail) {
-        throw new Error('Barang tidak ada, silahkan tambahkan barang')
-      }
-
-      const payload = {
-        goods: goodsDetail?.id,
-        name: goodsDetail?.name,
-        booking,
-        price: goodsDetail?.price,
-        quantity: goodsQty
-      }
-
-      addItem(payload, goodsDetail)
-      goodsInputEl.value = ''
-      triggerUpdateCartEvent()
-    } catch (error) {
-      await Swal.fire({
-        title: 'Error!',
-        text: error.message,
-        icon: 'error',
-        confirmButtonText: 'Tutup'
+      const filtered = allGoods.filter((g) => {
+        const matchSearch = !q || String(g.name).toLowerCase().includes(q)
+        const matchStock = !onlyInStock || Number(g.stock) > 0
+        return matchSearch && matchStock
       })
-    }
-  })
 
-  const triggerUpdateCartEvent = () => {
-    document.dispatchEvent(new Event('update-cart'))
-  }
+      catalogCountEl.textContent = `${filtered.length} barang`
 
-  const deleteCartItem = (id) => {
-    const salesMapped = sales.filter((sale) => sale.goods !== id)
-    sales = salesMapped
+      if (!filtered.length) {
+        catalogGridEl.innerHTML =
+          '<div class="col-span-full py-10 text-center text-xs text-gray-400">Tidak ada barang yang cocok.</div>'
+        return
+      }
 
-    triggerUpdateCartEvent()
-  }
+      catalogGridEl.innerHTML = filtered
+        .map((g) => {
+          const stock = Number(g.stock || 0)
+          const outOfStock = stock <= 0
+          const inCart = getCartQty(g.id)
+          const remaining = stock - inCart
 
-  document.addEventListener('update-cart', () => {
-    const tableBody = document.querySelector('.table_fb__body')
-    if (sales.length) {
-      tableBody.innerHTML = ''
-      sales.forEach((sale) => {
-        tableBody.innerHTML += `
-        <tr>
-          <td class="px-6 py-4">${sale.name}</td>
-          <td class="px-6 py-4">${addSeparator(sale.price)}</td>
-          <td class="px-6 py-4">${sale.quantity}</td>
-          <td class="px-6 py-4 flex justify-center">
-            <a class="cursor-pointer" onClick="deleteCartItem('${sale.goods}')">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" viewBox="0 0 256 256">
-                <g fill="currentColor"><path d="M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56Z" opacity=".2"/><path d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0"/></g>
-              </svg>
-            </a>
-          </td>
-        </tr>
-        `
-      })
-    } else {
-      tableBody.innerHTML = `
-      <tr>
-        <td class="px-6 py-4" colspan="4">Belum ada barang</td>
-      </tr>
-      `
-    }
-
-    const salesTotalEl = document.querySelector('.sales-total')
-    salesTotal = sales.reduce((a, b) => {
-      return a + b.price * b.quantity
-    }, 0)
-
-    salesTotalEl.innerHTML = addSeparator(salesTotal)
-  })
-
-  document.addEventListener('DOMContentLoaded', () => {
-    triggerUpdateCartEvent()
-  })
-
-  // SETTLEMENT
-  const settlementBtn = document.querySelector('#settlement-btn')
-  settlementBtn.addEventListener('click', async () => {
-    const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menyelesaikan transaksi?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Tambahkan'
-    })
-
-    if (isConfirmed) {
-      try {
-        await axios.post('/api/sales', { sales })
-        await Swal.fire({
-          title: 'Berhasil!',
-          text: 'Transaksi berhasil diselesaikan',
-          icon: 'success',
-          confirmButtonText: 'Oke!'
+          return `
+            <button
+              type="button"
+              data-pos-add="${g.id}"
+              ${outOfStock ? 'disabled' : ''}
+              class="relative text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                outOfStock
+                  ? 'border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 opacity-55 cursor-not-allowed'
+                  : inCart > 0
+                    ? 'border-blue-500 bg-blue-50 dark:bg-gray-700 shadow-sm cursor-pointer'
+                    : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-blue-400 hover:shadow-sm cursor-pointer'
+              }">
+              ${
+                inCart > 0
+                  ? `<span class="absolute top-2 right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">${inCart}</span>`
+                  : ''
+              }
+              <div class="font-medium text-xs text-gray-900 dark:text-white line-clamp-2 leading-snug ${inCart > 0 ? 'pr-6' : ''}">
+                ${g.name}
+              </div>
+              <div class="flex items-end justify-between gap-1 pt-1">
+                <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
+                  Rp ${addSeparator(g.price)}
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded font-medium tabular-nums ${
+                  outOfStock
+                    ? 'bg-red-100 text-red-700 dark:bg-gray-800 dark:text-red-400'
+                    : remaining <= 3
+                      ? 'bg-amber-100 text-amber-700 dark:bg-gray-800 dark:text-amber-400'
+                      : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                }">
+                  ${outOfStock ? 'Habis' : `Stok ${stock}`}
+                </span>
+              </div>
+            </button>
+          `
         })
-        sales = []
+        .join('')
+    }
+
+    const renderCart = () => {
+      if (!cart.length) {
+        cartListEl.innerHTML =
+          '<div class="py-12 text-center text-xs text-gray-400">Keranjang masih kosong. Klik produk di sebelah kiri untuk menambahkan.</div>'
+      } else {
+        cartListEl.innerHTML = cart
+          .map(
+            (item) => `
+            <div class="p-3 bg-white dark:bg-gray-800 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium text-gray-900 dark:text-white truncate">${item.name}</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums">
+                  Rp ${addSeparator(item.price)} &times; ${item.quantity} =
+                  <span class="font-medium text-gray-800 dark:text-gray-200">Rp ${addSeparator(item.price * item.quantity)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  data-cart-dec="${item.goods}"
+                  class="w-6 h-6 rounded border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-medium text-gray-700 dark:text-gray-200 flex items-center justify-center cursor-pointer">
+                  -
+                </button>
+                <span class="w-6 text-center text-xs font-medium text-gray-900 dark:text-white tabular-nums">${item.quantity}</span>
+                <button
+                  type="button"
+                  data-cart-inc="${item.goods}"
+                  class="w-6 h-6 rounded border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-medium text-gray-700 dark:text-gray-200 flex items-center justify-center cursor-pointer">
+                  +
+                </button>
+                <button
+                  type="button"
+                  data-cart-del="${item.goods}"
+                  title="Hapus item"
+                  class="ml-1 p-1 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-gray-700 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 256 256" fill="currentColor">
+                    <path d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `
+          )
+          .join('')
+      }
+
+      const totalQty = cart.reduce((sum, i) => sum + i.quantity, 0)
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
+      totalQtyEl.textContent = `${totalQty} item`
+      totalPriceEl.textContent = addSeparator(totalPrice)
+      renderCatalog()
+    }
+
+    const addToCart = (goodsId) => {
+      const product = allGoods.find((g) => g.id === goodsId)
+      if (!product) return
+      const stock = Number(product.stock || 0)
+      const existing = cart.find((i) => i.goods === goodsId)
+
+      if (existing) {
+        if (existing.quantity + 1 > stock) {
+          Swal.fire({
+            title: 'Stok Tidak Cukup',
+            text: `Stok "${product.name}" hanya tersedia ${stock}.`,
+            icon: 'warning',
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'Oke'
+          })
+          return
+        }
+        existing.quantity += 1
+      } else {
+        if (stock <= 0) return
+        cart.push({
+          goods: product.id,
+          name: product.name,
+          price: Number(product.price || 0),
+          quantity: 1,
+          stock
+        })
+      }
+      renderCart()
+    }
+
+    // Event delegation: Catalog click
+    catalogGridEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pos-add]')
+      if (!btn || btn.disabled) return
+      addToCart(btn.dataset.posAdd)
+    })
+
+    // Event delegation: Cart controls
+    cartListEl.addEventListener('click', (e) => {
+      const incBtn = e.target.closest('[data-cart-inc]')
+      if (incBtn) {
+        addToCart(incBtn.dataset.cartInc)
+        return
+      }
+      const decBtn = e.target.closest('[data-cart-dec]')
+      if (decBtn) {
+        const id = decBtn.dataset.cartDec
+        const item = cart.find((i) => i.goods === id)
+        if (!item) return
+        if (item.quantity <= 1) {
+          cart = cart.filter((i) => i.goods !== id)
+        } else {
+          item.quantity -= 1
+        }
+        renderCart()
+        return
+      }
+      const delBtn = e.target.closest('[data-cart-del]')
+      if (delBtn) {
+        cart = cart.filter((i) => i.goods !== delBtn.dataset.cartDel)
+        renderCart()
+      }
+    })
+
+    clearBtn.addEventListener('click', () => {
+      if (!cart.length) return
+      cart = []
+      renderCart()
+    })
+
+    searchInputEl.addEventListener('input', renderCatalog)
+    onlyInStockEl.addEventListener('change', renderCatalog)
+
+    // Load initial data (Active Bookings + Goods)
+    try {
+      const [bookingsRes, goodsRes] = await Promise.all([
+        axios.get('/api/bookings/active?limit=100'),
+        axios.get('/api/goods?limit=200')
+      ])
+
+      const activeBookings = bookingsRes.data.data || []
+      if (!activeBookings.length) {
+        bookingSelectEl.innerHTML = '<option value="">Tidak ada tamu yang sedang menginap</option>'
+      } else {
+        bookingSelectEl.innerHTML = '<option value="">-- Pilih Kamar / Tamu Aktif --</option>'
+        activeBookings.forEach((b) => {
+          const opt = document.createElement('option')
+          opt.value = b.id
+          opt.textContent = `#${b.number} - ${b.name || b.bookedBy || 'Tamu'}`
+          bookingSelectEl.appendChild(opt)
+        })
+      }
+
+      allGoods = goodsRes.data.data || []
+      renderCart()
+    } catch (err) {
+      catalogGridEl.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-red-500">Gagal memuat data POS: ${err.message}</div>`
+    }
+
+    // Settlement
+    settlementBtn.addEventListener('click', async () => {
+      const selectedBooking = bookingSelectEl.value
+      if (!selectedBooking) {
+        await Swal.fire({
+          title: 'Pilih Kamar Aktif',
+          text: 'Silakan pilih kamar / tamu aktif terlebih dahulu sebelum memproses transaksi.',
+          icon: 'warning',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        return
+      }
+      if (!cart.length) {
+        await Swal.fire({
+          title: 'Keranjang Kosong',
+          text: 'Tambahkan minimal 1 barang ke keranjang terlebih dahulu.',
+          icon: 'warning',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        return
+      }
+
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
+      const roomLabel = bookingSelectEl.options[bookingSelectEl.selectedIndex]?.textContent || selectedBooking
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Proses Transaksi POS?',
+        text: `${cart.length} jenis barang (Rp ${addSeparator(totalPrice)}) akan dicatat ke tagihan ${roomLabel}.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Proses',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        const salesPayload = cart.map((item) => ({
+          goods: item.goods,
+          name: item.name,
+          booking: selectedBooking,
+          price: item.price,
+          quantity: item.quantity
+        }))
+
+        await axios.post('/api/sales', { sales: salesPayload })
+        await Swal.fire({
+          title: 'Transaksi Berhasil',
+          text: 'Pembelian barang berhasil ditambahkan ke tagihan kamar.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        cart = []
         location.reload()
       } catch (error) {
-        const errMessage = error.response.data.message
+        const errMessage = error.response?.data?.message || error.message
         await Swal.fire({
-          title: 'Error!',
+          title: 'Gagal Memproses',
           text: errMessage,
           icon: 'error',
+          confirmButtonColor: '#dc2626',
           confirmButtonText: 'Tutup'
         })
       }
-    }
+    })
   })
 </script>

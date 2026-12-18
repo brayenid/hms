@@ -5,11 +5,9 @@ const router = require('./routes')
 const app = express()
 const { Pool } = require('pg')
 const expressEjsLayouts = require('express-ejs-layouts')
-const { backupDb } = require('./globals/backuppg')
+const { initScheduler } = require('./globals/scheduler')
 const PgSession = require('connect-pg-simple')(session)
 const pgPool = new Pool()
-const cron = require('node-cron')
-const { clearOldLogs } = require('./globals/logs-control')
 
 app.use(
   session({
@@ -39,13 +37,7 @@ app.use((req, res) => {
   })
 })
 
-cron.schedule('0 15 * * *', () => {
-  backupDb('backup', 7)
-})
-
-cron.schedule('0 15 * * *', async () => {
-  clearOldLogs()
-})
+initScheduler()
 
 app.listen(config.port, () => {
   /* eslint-disable no-console */

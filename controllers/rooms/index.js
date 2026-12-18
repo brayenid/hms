@@ -93,10 +93,10 @@ class RoomController {
   }
 
   async getRooms(req, res) {
-    const { search, smoking, bed } = req.query
+    const { search, smoking, bed, clean, limit, offset, category } = req.query
 
     try {
-      const response = await this.service.getRooms(search, smoking, bed)
+      const response = await this.service.getRooms(search, smoking, bed, clean, limit, offset, category)
       return res.status(200).json({
         status: 'success',
         data: response
@@ -132,13 +132,44 @@ class RoomController {
 
     try {
       const { number } = await this.service.getRoomById(roomId)
+      const isClean = cleaniness === 'clean' || cleaniness === true
 
       await this.service.patchRoomCleaniness(roomId, cleaniness)
-      await this.logService.addLog(`Kamar dibersihkan : ${number}`, id)
+      await this.logService.addLog(
+        isClean ? `Kamar #${number} ditandai bersih` : `Kamar #${number} ditandai kotor`,
+        id
+      )
 
       return res.status(200).json({
         status: 'success',
-        message: 'Kamar berhasil dibersihkan'
+        message: isClean ? 'Kamar berhasil ditandai bersih' : 'Kamar berhasil ditandai kotor'
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async setRoomAvailability(req, res) {
+    const { available } = req.body
+    const { roomId } = req.params
+    const { id } = req.session.user
+
+    try {
+      const { number } = await this.service.getRoomById(roomId)
+      const isAvailable = available === true || available === 'true' || available === 'open'
+
+      await this.service.patchRoomAvailability(roomId, isAvailable)
+      await this.logService.addLog(
+        isAvailable ? `Kamar #${number} dibuka (tersedia)` : `Kamar #${number} ditutup (tidak tersedia)`,
+        id
+      )
+
+      return res.status(200).json({
+        status: 'success',
+        message: isAvailable ? 'Kamar berhasil dibuka' : 'Kamar berhasil ditutup'
       })
     } catch (error) {
       return res.status(400).json({

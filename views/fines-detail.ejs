@@ -1,142 +1,139 @@
-<section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Ubah denda</h2>
-    <form id="form-fines" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="fines">Nama Denda</label>
+<div class="max-w-2xl">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Ubah Denda',
+    subtitle: 'Perbarui nama atau nominal denda kamar.',
+    actionHref: '/fine',
+    actionLabel: 'Kembali ke Daftar'
+  }) %>
+    <form id="form-fines" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="fines" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Nama Denda</label>
           <input
             type="text"
             name="fines"
             id="fines"
-            placeholder="Masukan nama denda"
-            required=""
-            value="<%= fines.fine %>" />
+            placeholder="Masukkan nama denda"
+            required
+            value="<%= fines.fine %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="price">Harga Denda</label>
+
+        <div>
+          <label for="price" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Harga Denda (Rp)</label>
           <input
             type="text"
             name="price"
             id="price"
-            placeholder="Masukan harga denda kamar dalam angka"
-            required=""
-            value="<%= addSeparator(fines.price) %>" />
+            placeholder="Masukkan nominal denda"
+            required
+            value="<%= addSeparator(fines.price) %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
       </div>
-      <button type="submit">Ubah</button>
-      <button type="button" onClick="deleteFines()" class="red">Hapus</button>
-      <a href="/fine" class="red-link">Kembali</a>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Hapus Denda',
+          type: 'button',
+          variant: 'danger',
+          attrs: 'onClick="deleteFines()"'
+        }) %>
+        <div class="flex items-center gap-2">
+          <%- include('partials/ui-button.ejs', {
+            label: 'Kembali',
+            href: '/fine',
+            variant: 'secondary'
+          }) %>
+          <%- include('partials/ui-button.ejs', {
+            label: 'Simpan Perubahan',
+            type: 'submit',
+            variant: 'primary'
+          }) %>
+        </div>
+      </div>
     </form>
-  </div>
-</section>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
 <script>
-  // DELETE STUFF
   const deleteFines = async () => {
     const { isConfirmed } = await Swal.fire({
       title: 'Yakin menghapus denda?',
-      icon: 'question',
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Hapus'
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Hapus',
+      cancelButtonText: 'Batal'
     })
+    if (!isConfirmed) return
 
-    if (isConfirmed) {
-      try {
-        await axios.delete('/api/fines/<%= fines.id %>')
-        await Swal.fire({
-          title: 'Berhasil!',
-          text: 'Anda berhasil menghapus denda',
-          icon: 'success',
-          confirmButtonText: 'Oke!'
-        })
-        location.replace('/fine')
-      } catch (error) {
-        const errMessage = error.response.data.message
-        await Swal.fire({
-          title: 'Error!',
-          text: errMessage,
-          icon: 'error',
-          confirmButtonText: 'Tutup'
-        })
-      }
+    try {
+      await axios.delete('/api/fines/<%= fines.id %>')
+      await Swal.fire({
+        title: 'Terhapus!',
+        text: 'Denda berhasil dihapus.',
+        icon: 'success',
+        confirmButtonText: 'Oke'
+      })
+      location.replace('/fine')
+    } catch (error) {
+      await Swal.fire({
+        title: 'Gagal!',
+        text: error.response?.data?.message || 'Gagal menghapus denda.',
+        icon: 'error',
+        confirmButtonText: 'Tutup'
+      })
     }
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    // CURRENCY STUFF
-    const addCurrency = (number, currency) => {
-      const processed = number
-        .split('.')
-        .join('')
-        .toString()
-        .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      if (currency) {
-        return `${currency}. ${processed}`
-      }
-      return processed
-    }
-    const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
+  document.addEventListener('DOMContentLoaded', () => {
+    const addCurrency = (number) => number.toString().split('.').join('').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    const removeCurrency = (number) => parseFloat(number.toString().replace(/\./g, '')) || 0
+    const sanitizeNonNumber = (value) => value.replace(/[^0-9]/g, '')
 
-      return formattedNumber
-    }
-    const removeCurrency = (number) => {
-      return parseFloat(number.toString().replace(/\./g, ''))
-    }
-    const sanitizeNonNumber = (value) => {
-      return value.replace(/[^0-9.]/g, '')
-    }
     const input = document.querySelector('#price')
     input.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
-      e.target.value = addCurrency(e.target.value)
+      const clean = sanitizeNonNumber(e.target.value)
+      e.target.value = clean ? addCurrency(clean) : ''
     })
 
-    // FORM STUFF
     const formFines = document.querySelector('#form-fines')
     formFines.addEventListener('submit', async (e) => {
       e.preventDefault()
-      const finesName = formFines.querySelector('#fines').value
-      const finePrice = removeCurrency(formFines.querySelector('#price').value)
-
       const payload = {
-        fine: finesName,
-        price: finePrice
+        fine: formFines.querySelector('#fines').value.trim(),
+        price: removeCurrency(formFines.querySelector('#price').value)
       }
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin memperbaharui denda?',
+        title: 'Simpan perubahan denda?',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal'
       })
+      if (!isConfirmed) return
 
-      if (isConfirmed) {
-        try {
-          await axios.put('/api/fines/<%= fines.id %>', payload)
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil memperbaharui denda',
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.replace('/fine')
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      try {
+        await axios.put('/api/fines/<%= fines.id %>', payload)
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Denda berhasil diperbarui.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.replace('/fine')
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal memperbarui denda.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
   })

@@ -86,10 +86,10 @@ class RoomCatController {
   }
 
   async getCategories(req, res) {
-    const { search } = req.query
+    const { search, limit, offset } = req.query
 
     try {
-      const response = await this.service.getCategories(search)
+      const response = await this.service.getCategories(search, limit, offset)
       return res.status(200).json({
         status: 'success',
         data: response

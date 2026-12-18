@@ -52,7 +52,7 @@ class GoodsSalesService {
 
       if (startDate && endDate) {
         query.text += `
-         AND goods_sales.created_at >= $3 AND goods_sales.created_at <= $4
+         AND goods_sales.created_at >= $3::date AND goods_sales.created_at < ($4::date + interval '1 day')
         `
         query.values.push(startDate, endDate)
       }
@@ -78,6 +78,72 @@ class GoodsSalesService {
       return rows
     } catch (error) {
       throw new Error(`Get goods sales : ${error.message}`)
+    }
+  }
+
+  async getGoodsSalesPaginated(search = '', limit = 20, offset = 0, startDate, endDate, sort = 'DESC') {
+    try {
+      const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100)
+      const safeOffset = Math.max(Number(offset) || 0, 0)
+      const orderDir = sort === 'ASC' ? 'ASC' : 'DESC'
+
+      const whereClauses = ['(goods.name ILIKE $1 OR accounts.name ILIKE $1)']
+      const values = [`%${search}%`]
+
+      if (startDate && endDate) {
+        values.push(startDate, endDate)
+        whereClauses.push(`goods_sales.created_at >= $${values.length - 1}::date AND goods_sales.created_at < ($${values.length}::date + interval '1 day')`)
+      }
+
+      const whereSql = whereClauses.join(' AND ')
+
+      const aggRes = await this._pool.query({
+        text: `
+          SELECT
+            COUNT(*)::int AS total,
+            COALESCE(SUM(goods_sales.quantity), 0)::bigint AS "totalQty",
+            COALESCE(SUM(goods_sales.quantity * goods.price), 0)::bigint AS "totalRevenue"
+          FROM goods_sales
+          JOIN goods ON goods_sales.goods = goods.id
+          JOIN accounts ON goods_sales.created_by = accounts.id
+          WHERE ${whereSql}
+        `,
+        values
+      })
+
+      const total = aggRes.rows[0]?.total || 0
+      const totalQty = Number(aggRes.rows[0]?.totalQty || 0)
+      const totalRevenue = Number(aggRes.rows[0]?.totalRevenue || 0)
+
+      const dataValues = [...values, safeLimit, safeOffset]
+      const dataRes = await this._pool.query({
+        text: `
+          SELECT
+            goods.name,
+            goods.price AS "unitPrice",
+            goods_sales.quantity,
+            goods_sales.quantity * goods.price AS "totalSales",
+            goods_sales.created_at AS "createdAt",
+            accounts.name AS "adminName"
+          FROM goods_sales
+          JOIN goods ON goods_sales.goods = goods.id
+          JOIN accounts ON goods_sales.created_by = accounts.id
+          WHERE ${whereSql}
+          ORDER BY goods_sales.created_at ${orderDir}
+          LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      })
+
+      return {
+        total,
+        totalQty,
+        totalRevenue,
+        hasMore: safeOffset + dataRes.rows.length < total,
+        reports: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get goods sales paginated : ${error.message}`)
     }
   }
 

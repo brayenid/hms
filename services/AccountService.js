@@ -58,6 +58,43 @@ class AccountService {
     }
   }
 
+  async getAccountsPaginated(search = '', limit = 20, offset = 0) {
+    try {
+      const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100)
+      const safeOffset = Math.max(Number(offset) || 0, 0)
+      const searchVal = `%${search}%`
+
+      const countRes = await this._pool.query({
+        text: `
+          SELECT COUNT(*)::int AS total
+          FROM accounts
+          WHERE (username ILIKE $1 OR name ILIKE $1 OR role ILIKE $1) AND id != 'system'
+        `,
+        values: [searchVal]
+      })
+      const total = countRes.rows[0]?.total || 0
+
+      const dataRes = await this._pool.query({
+        text: `
+          SELECT id, username, role, name
+          FROM accounts
+          WHERE (username ILIKE $1 OR name ILIKE $1 OR role ILIKE $1) AND id != 'system'
+          ORDER BY username ASC
+          LIMIT $2 OFFSET $3
+        `,
+        values: [searchVal, safeLimit, safeOffset]
+      })
+
+      return {
+        total,
+        hasMore: safeOffset + dataRes.rows.length < total,
+        accounts: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get accounts paginated : ${error.message}`)
+    }
+  }
+
   async getAccountById(id) {
     const query = {
       text: `

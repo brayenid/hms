@@ -1,213 +1,341 @@
-<section class="dark:bg-gray-900 flex gap-4">
-  <div class="content_container">
-    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Tambahkan data booking baru</h2>
-    <div class="flex flex-col lg:flex-row gap-4">
-      <form id="form-booking" class="main_form flex-[2]">
-        <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
-          <div class="lg:col-span-2">
-            <label for="check-in">Tanggal Check-In</label>
-            <input type="date" id="check-in" placeholder="Masukan tanggal Check-In" required="" />
-          </div>
-          <div class="lg:col-span-2">
-            <label for="check-out">Tanggal Check-Out</label>
-            <input type="date" id="check-out" placeholder="Masukan tanggal Check-Out" required="" />
-          </div>
-          <div class="lg:col-span-2">
-            <label for="room-number">Kamar Tersedia </label>
-            <select id="room-number">
-              <option>-- Pilih Kamar Tersedia --</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="room-booker">Pemesan</label>
-            <input
-              autocomplete="off"
-              autocapitalize="words"
-              type="text"
-              id="room-booker"
-              placeholder="Masukan nama pemesan"
-              required="" />
-          </div>
-          <div class="lg:col-span-2 relative">
-            <label for="room-guest"
-              >Tamu (0 jika tidak ada) -
-              <a
-                class="text-blue-500 hover:underline cursor-pointer"
-                onClick="javascript:window.open('/popup/guest','Tambah Tamu Baru','width=600,height=500')"
-                >Tambah Tamu</a
-              ></label
-            >
-            <input
-              autocomplete="off"
-              type="text"
-              id="room-guest"
-              placeholder="Masukan nama tamu terdaftar"
-              required="" />
-            <div
-              class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 max-h-96 overflow-y-auto border border-gray-300 hide cursor-pointer"
-              id="guests-list">
-              <ul></ul>
+<section class="dark:bg-gray-900 flex flex-col gap-4">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Form Pemesanan -->
+    <%- include('partials/ui-card-start.ejs', {
+      title: 'Buat Pemesanan Kamar',
+      subtitle: 'Pilih tanggal menginap, kamar tersedia, data pemesan, dan rincian pembayaran.',
+      actionHref: '/',
+      actionLabel: 'Lihat Tape Chart',
+      extraClass: 'lg:col-span-8'
+    }) %>
+      <form id="form-booking" class="flex flex-col gap-5">
+        <!-- Bagian 1: Jadwal & Kamar -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            1. Jadwal &amp; Kamar
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="check-in" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal Check-In</label>
+              <input
+                type="date"
+                id="check-in"
+                placeholder="Masukan tanggal Check-In"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                required />
             </div>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="room-deposit">Deposit (0 jika tidak ada)</label>
-            <input autocomplete="off" type="text" id="room-deposit" placeholder="Masukan jumlah deposit" required="" />
-          </div>
-          <div class="lg:col-span-2">
-            <label for="room-booking-source">Asal Pemesanan</label>
-            <select id="room-booking-source">
-              <% OTAS.forEach(ota => { %>
-              <option value="<%= ota %>"><%= ota %></option>
-              <% }) %>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="room-check">Check In Langsung</label>
-            <select id="room-check">
-              <option value="0">Tidak</option>
-              <option value="1">Ya</option>
-            </select>
-          </div>
-          <div class="extra-container lg:col-span-4 gap-4 lg:grid-cols-4 lg:gap-6 hidden">
-            <div class="lg:col-span-4">
-              <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
+            <div>
+              <label for="check-out" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal Check-Out</label>
+              <input
+                type="date"
+                id="check-out"
+                placeholder="Masukan tanggal Check-Out"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                required />
             </div>
-            <div class="lg:col-span-4">
-              <h2 class="my-2 text-xl font-bold text-gray-900 dark:text-white">Ekstra :</h2>
-            </div>
-            <div class="lg:col-span-1">
-              <label for="room-person">Orang (<span class="add-person-init"></span>)</label>
-              <select id="room-person">
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
+            <div class="sm:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="room-number" class="text-xs font-medium text-gray-700 dark:text-gray-300">Kamar Tersedia</label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <!-- Filter Kategori -->
+                  <div class="inline-flex items-center pl-2 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                      <path d="M243.31 136L144 36.69A15.86 15.86 0 0 0 132.69 32H40a8 8 0 0 0-8 8v92.69A15.86 15.86 0 0 0 36.69 144L136 243.31a16 16 0 0 0 22.63 0l84.68-84.68a16 16 0 0 0 0-22.63M147.31 232L48 132.69V48h84.69L232 147.31ZM96 84a12 12 0 1 1-12-12a12 12 0 0 1 12 12" />
+                    </svg>
+                    <select
+                      id="filter-room-cat"
+                      class="!h-7 !py-0 !pl-1.5 !pr-6 !text-[11px] text-gray-700 bg-transparent border-0 focus:ring-0 dark:text-gray-200">
+                      <option value="">Kategori</option>
+                    </select>
+                  </div>
+
+                  <!-- Filter Bed -->
+                  <div class="inline-flex items-center pl-2 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                      <path d="M208 72H24V48a8 8 0 0 0-16 0v160a8 8 0 0 0 16 0v-32h208v32a8 8 0 0 0 16 0v-96a40 40 0 0 0-40-40M24 88h72v72H24Zm88 72V88h96a24 24 0 0 1 24 24v48Z" />
+                    </svg>
+                    <select
+                      id="filter-room-bed"
+                      class="!h-7 !py-0 !pl-1.5 !pr-6 !text-[11px] text-gray-700 bg-transparent border-0 focus:ring-0 dark:text-gray-200">
+                      <option value="">Bed</option>
+                      <option value="Single">Single</option>
+                      <option value="Double">Double</option>
+                      <option value="Twin">Twin</option>
+                      <option value="King Size">King Size</option>
+                    </select>
+                  </div>
+
+                  <!-- Filter Jenis (Smoking) -->
+                  <div class="inline-flex items-center pl-2 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 12H2v4h16" />
+                      <path d="M22 12v4" />
+                      <path d="M7 12v4" />
+                      <path d="M18 8c0-2.5-2-2.5-2-5" />
+                      <path d="M22 8c0-2.5-2-2.5-2-5" />
+                    </svg>
+                    <select
+                      id="filter-room-smoke"
+                      class="!h-7 !py-0 !pl-1.5 !pr-6 !text-[11px] text-gray-700 bg-transparent border-0 focus:ring-0 dark:text-gray-200">
+                      <option value="">Jenis</option>
+                      <option value="false">Non-Smoking</option>
+                      <option value="true">Smoking</option>
+                    </select>
+                  </div>
+
+                  <!-- Filter Kondisi (Kebersihan) -->
+                  <div class="inline-flex items-center pl-2 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                      <path d="M230.64 25.36a32 32 0 0 0-45.26 0c-.1.1-.2.2-.29.31l-54.91 61.18l-9.18-9.21a24 24 0 0 0-33.95 0l-76.69 76.7a8 8 0 0 0 0 11.31l80 80a8 8 0 0 0 11.31 0L178.36 169a24 24 0 0 0 0-33.95l-9.21-9.2l61.18-54.91a2.91 2.91 0 0 0 .31-.3a32 32 0 0 0 0-45.28M96 228.69L79.32 212l22.34-22.35a8 8 0 0 0-11.31-11.31L68 200.68L55.32 188l22.34-22.35a8 8 0 0 0-11.31-11.31L44 176.68L27.31 160L72 115.31L140.69 184ZM219.46 59.16l-61 54.75a16 16 0 0 0-.62 23.22l9.2 9.21a8 8 0 0 1 0 11.31l-15 15L83.32 104l15-15a8 8 0 0 1 11.31 0l9.21 9.2a16 16 0 0 0 23.22-.62l54.75-61a16 16 0 0 1 22.62 22.62Z" />
+                    </svg>
+                    <select
+                      id="filter-room-clean"
+                      class="!h-7 !py-0 !pl-1.5 !pr-6 !text-[11px] text-gray-700 bg-transparent border-0 focus:ring-0 dark:text-gray-200">
+                      <option value="">Kondisi</option>
+                      <option value="true">Bersih</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <select
+                id="room-number"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <option value="">-- Pilih Kamar Tersedia --</option>
               </select>
             </div>
-            <div class="lg:col-span-1">
-              <label for="room-bed">Bed (<span class="add-bed-init"></span>)</label>
-              <select id="room-bed">
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-              </select>
-            </div>
-            <div class="lg:col-span-1">
-              <label for="room-breakfast">Sarapan (<span class="add-breakfast-init"></span>)</label>
-              <select id="room-breakfast"></select>
-            </div>
-            <div class="lg:col-span-1">
-              <label for="room-decor">Dekorasi</label>
-              <input type="text" id="room-decor" value="0" />
-            </div>
-          </div>
-          <div class="lg:col-span-4">
-            <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
-          </div>
-          <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-            <label for="room-discount" class="flex-[1]">Potongan Harga</label>
-            <input
-              type="text"
-              id="room-discount"
-              placeholder="Masukan besaran potongan harga"
-              required=""
-              class="flex-[4]"
-              value="0" />
-          </div>
-          <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-            <label for="room-paid" class="flex-[1]">Jumlah Terbayar</label>
-            <input
-              autocomplete="off"
-              type="text"
-              id="room-paid"
-              placeholder="Masukan besaran pembayaran yang telah dilakukan"
-              required=""
-              class="flex-[4]" />
           </div>
         </div>
-        <button type="submit">Tambah</button>
-        <button type="button" class="purple" id="fifty-percent">Bayar 50%</button>
-        <button type="button" class="green" id="hundred-percent">Bayar 100%</button>
+
+        <hr class="border-gray-100 dark:border-gray-700" />
+
+        <!-- Bagian 2: Pemesan & Tamu -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            2. Pemesan &amp; Tamu
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="room-booker" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Pemesan</label>
+              <input
+                autocomplete="off"
+                autocapitalize="words"
+                type="text"
+                id="room-booker"
+                placeholder="Masukan nama pemesan"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+                required />
+            </div>
+            <%- include('partials/ui-guest-picker.ejs', {
+              id: 'room-guest',
+              label: 'Tamu (kosongkan jika tidak ada)',
+              placeholder: 'Cari nama tamu terdaftar...'
+            }) %>
+            <div>
+              <label for="room-booking-source" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Asal Pemesanan</label>
+              <select
+                id="room-booking-source"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <% OTAS.forEach(ota => { %>
+                <option value="<%= ota %>"><%= ota %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="room-check" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Check-In Langsung</label>
+              <select
+                id="room-check"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <option value="0">Tidak (Reservasi)</option>
+                <option value="1">Ya (Langsung Menginap)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ekstra (muncul saat Check-In Langsung) -->
+        <div class="extra-container hidden">
+          <hr class="border-gray-100 dark:border-gray-700 mb-5" />
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            Tambahan / Ekstra
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label for="room-person" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Orang (<span class="add-person-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-person"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div>
+              <label for="room-bed" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Bed (<span class="add-bed-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-bed"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div>
+              <label for="room-breakfast" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Sarapan (<span class="add-breakfast-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-breakfast"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></select>
+            </div>
+            <div>
+              <label for="room-decor" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Dekorasi (Rp)</label>
+              <input
+                type="text"
+                id="room-decor"
+                value="0"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-gray-100 dark:border-gray-700" />
+
+        <!-- Bagian 3: Pembayaran -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            3. Pembayaran &amp; Deposit
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="room-deposit" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Deposit (0 jika tidak ada)</label>
+              <input
+                autocomplete="off"
+                type="text"
+                id="room-deposit"
+                placeholder="0"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+                required />
+            </div>
+            <div>
+              <label for="room-discount" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Potongan Harga (Rp)</label>
+              <input
+                type="text"
+                id="room-discount"
+                placeholder="0"
+                value="0"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+                required />
+            </div>
+            <div>
+              <label for="room-paid" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Jumlah Terbayar (Rp)</label>
+              <input
+                autocomplete="off"
+                type="text"
+                id="room-paid"
+                placeholder="Masukan nominal bayar"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+                required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+          <div class="flex items-center gap-2">
+            <%- include('partials/ui-button.ejs', {
+              label: 'Bayar 50%',
+              variant: 'secondary',
+              size: 'md',
+              attrs: 'id="fifty-percent"'
+            }) %>
+            <%- include('partials/ui-button.ejs', {
+              label: 'Bayar 100%',
+              variant: 'ghost',
+              size: 'md',
+              attrs: 'id="hundred-percent"'
+            }) %>
+          </div>
+          <%- include('partials/ui-button.ejs', {
+            label: 'Simpan Pemesanan',
+            type: 'submit',
+            variant: 'primary',
+            size: 'md'
+          }) %>
+        </div>
       </form>
-      <div class="flex-1 flex flex-col gap-4">
-        <div class="room-cleaniness" role="alert"></div>
-        <div
-          id="form-info-acc"
-          class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-800 dark:text-gray-200 sticky self-start top-24 w-full">
-          <h2 class="mb-3">Keterangan pemesanan :</h2>
-          <div>
-            <table class="w-full text-sm">
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2 w-40">Kategori Kamar</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="room-type">-</span></td>
+    <%- include('partials/ui-card-end.ejs') %>
+
+    <!-- Sidebar Ringkasan Pemesanan -->
+    <div class="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20">
+      <div class="room-cleaniness" role="alert"></div>
+
+      <%- include('partials/ui-card-start.ejs', {
+        title: 'Ringkasan Pemesanan',
+        subtitle: 'Kalkulasi otomatis sesuai kamar & durasi.'
+      }) %>
+        <div id="form-info-acc" class="text-sm text-gray-600 dark:text-gray-300">
+          <table class="w-full text-xs">
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Kategori Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-type">-</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2 w-40">Tipe Kamar</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="room-smoking">-</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Tipe Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-smoking">-</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2">Tipe Bed</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="room-bed">-</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Tipe Bed</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-bed">-</span></td>
               </tr>
-              <tr class="h-2">
-                <td class="py-2 align-top">Keterangan</td>
-                <td class="py-2 align-top">:</td>
-                <td class="py-2">
-                  <span class="room-detail"></span>
-                </td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400 align-top">Keterangan</td>
+                <td class="py-2 text-right text-gray-700 dark:text-gray-300"><span class="room-detail">-</span></td>
               </tr>
-              <tr class="h-2">
-                <td colspan="3">
-                  <hr class="h-1 my-4 bg-gray-200 border-0 dark:bg-gray-500" />
-                </td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Jumlah Malam</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums"><span class="night-result">0</span> malam</td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2 w-40">Jumlah Malam</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="night-result">0</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Harga Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums"><span class="room-price">0</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2 w-40">Harga Kamar</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="room-price">0</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Total Harga Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums"><span class="total-price">0</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2">Total Harga Kamar</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="total-price">0</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Total Ekstra</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums"><span class="total-extra">0</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2">Total Harga Ekstra</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="total-extra">0</span></td>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Potongan Harga</td>
+                <td class="py-2 text-right font-medium text-pink-600 dark:text-pink-400 tabular-nums">- <span class="total-discount">0</span></td>
               </tr>
-              <tr class="border-b border-gray-300 h-2">
-                <td class="py-2">Potongan Harga</td>
-                <td class="py-2">:</td>
-                <td class="py-2">- <span class="total-discount">0</span></td>
-              </tr>
-              <tr class="border-b border-gray-300 h-2 bg-emerald-100 dark:bg-gray-800">
-                <td class="py-2 font-bold">Total Pembayaran</td>
-                <td class="py-2">:</td>
-                <td class="py-2 font-bold"><span class="total-pay">0</span></td>
-              </tr>
-              <tr class="h-2">
-                <td class="py-2">Terbayar</td>
-                <td class="py-2">:</td>
-                <td class="py-2"><span class="paid-to-price-result">0.00</span> %</td>
-              </tr>
-            </table>
+            </tbody>
+          </table>
+
+          <div class="mt-3 p-3 rounded-lg bg-emerald-50 dark:bg-gray-700 border border-emerald-200 dark:border-gray-600 flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-800 dark:text-emerald-300">Total Pembayaran</span>
+            <span class="text-base font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums"><span class="total-pay">0</span></span>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 px-1">
+            <span>Status Terbayar</span>
+            <span class="font-medium text-gray-800 dark:text-gray-200 tabular-nums"><span class="paid-to-price-result">0.00</span> %</span>
           </div>
         </div>
-      </div>
+      <%- include('partials/ui-card-end.ejs') %>
     </div>
   </div>
 </section>
@@ -265,57 +393,7 @@
     addBreakfastInitEl.innerHTML = addSeparator(initAddBreakfast)
   })
 
-  // GUEST STUFF
-  const guestInputEl = document.querySelector('#room-guest')
-  const guestListEl = document.querySelector('#guests-list')
-  const addHideClass = () => {
-    guestListEl.classList.add('hide')
-  }
-  const removeHideClass = () => {
-    guestListEl.classList.remove('hide')
-  }
-
-  const clickToFillGuestElValue = (value) => {
-    const guestInputValue = document.querySelector('#room-guest')
-
-    guestInputValue.value = value
-
-    addHideClass()
-  }
-
-  const checkIsGuestAvailable = (arr) => {
-    if (!arr.length) {
-      addHideClass()
-    } else {
-      removeHideClass()
-    }
-  }
-
-  const guestsBySearch = async () => {
-    const guestInputValue = document.querySelector('#room-guest').value
-    const guestListEl = document.querySelector('#guests-list ul')
-
-    const response = (await axios.get(`/api/guests?search=${guestInputValue}`)).data.data
-
-    checkIsGuestAvailable(response)
-    guestListEl.innerHTML = ''
-    response.forEach((data) => {
-      guestListEl.innerHTML += `
-      <li onClick="clickToFillGuestElValue('${data.id}')" class="suggestions_list">${data.name}_${data.city}</li>
-        `
-    })
-  }
-
-  guestInputEl.addEventListener('input', () => {
-    guestsBySearch()
-  })
-
-  // CLOSE GUEST LIST OUTSIDE CLICK
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#guests-list') && !e.target.closest('#room-guest')) {
-      addHideClass()
-    }
-  })
+  // GUEST STUFF handled by partials/ui-guest-picker.ejs
 
   // NIGHT INFO STUFF
   const calculateNights = () => {
@@ -337,28 +415,119 @@
     triggerUpdateEvent()
   }
 
+  let cachedAvailableRooms = []
+
+  const renderFilteredRooms = () => {
+    const roomNumbelEl = document.querySelector('#room-number')
+    const currentSelected = roomNumbelEl.value
+    const catFilter = document.querySelector('#filter-room-cat')?.value || ''
+    const bedFilter = document.querySelector('#filter-room-bed')?.value || ''
+    const smokeFilter = document.querySelector('#filter-room-smoke')?.value || ''
+    const cleanFilter = document.querySelector('#filter-room-clean')?.value || ''
+
+    const filtered = cachedAvailableRooms.filter((room) => {
+      if (catFilter && room.category !== catFilter) return false
+      if (bedFilter && room.bed !== bedFilter) return false
+      if (smokeFilter && String(Boolean(room.smoking)) !== smokeFilter) return false
+      if (cleanFilter === 'true' && !room.cleaned) return false
+      return true
+    })
+
+    roomNumbelEl.innerHTML = `<option value="">-- Pilih Kamar Tersedia (${filtered.length} kamar) --</option>`
+
+    const grouped = new Map()
+    filtered
+      .sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
+      .forEach((room) => {
+        const catKey = room.category || 'Lainnya'
+        if (!grouped.has(catKey)) grouped.set(catKey, [])
+        grouped.get(catKey).push(room)
+      })
+
+    grouped.forEach((rooms, categoryName) => {
+      const groupEl = document.createElement('optgroup')
+      const samplePrice = rooms[0]?.price
+      groupEl.label = samplePrice ? `${categoryName} (Rp ${addSeparator(samplePrice)}/malam)` : categoryName
+      rooms.forEach((data) => {
+        const opt = document.createElement('option')
+        opt.value = data.id
+        opt.setAttribute('data-price', data.price)
+        opt.setAttribute('data-clean', data.cleaned)
+        opt.setAttribute('data-category', data.categoryId)
+        if (!data.available) opt.disabled = true
+        const statusText = !data.available ? 'Tdk. Tersedia' : data.cleaned ? 'Tersedia' : 'Tersedia (Kotor)'
+        opt.textContent = `#${data.number} | ${data.bed} | ${data.smoking ? 'Smoking' : 'Non-Smoking'} | ${statusText}`
+        groupEl.appendChild(opt)
+      })
+      roomNumbelEl.appendChild(groupEl)
+    })
+
+    if (currentSelected && Array.from(roomNumbelEl.options).some((o) => o.value === currentSelected)) {
+      roomNumbelEl.value = currentSelected
+      const selectedOpt = roomNumbelEl.options[roomNumbelEl.selectedIndex]
+      if (selectedOpt && selectedOpt.getAttribute('data-price')) {
+        roomPrice = Number(selectedOpt.getAttribute('data-price'))
+        triggerUpdateEvent()
+      }
+    }
+  }
+
   const fetchRoomInfoByDate = async () => {
     const startDate = document.querySelector('#check-in').value
     const endDate = document.querySelector('#check-out').value
-    const roomNumbelEl = document.querySelector('#room-number')
-    const response = (await axios.get(`/api/bookings/date/availability?start=${startDate}&end=${endDate}`)).data.data
-    roomNumbelEl.innerHTML = '<option>-- Pilih Kamar Tersedia --</option>'
-    response.forEach((data) => {
-      roomNumbelEl.innerHTML += `
-      <option value="${data.id}" data-price="${data.price}" data-clean="${data.cleaned}" data-category="${
-        data.categoryId
-      }">#${data.number} / ${data.category} / ${data.bed} / ${data.smoking ? 'Smoking' : 'Non-Smoking'} / ${
-        data.available ? 'Tersedia' : 'Tdk. Tersedia'
-      }</option>
-      `
-    })
+    cachedAvailableRooms =
+      (await axios.get(`/api/bookings/date/availability?start=${startDate}&end=${endDate}`)).data.data || []
+
+    const catSelect = document.querySelector('#filter-room-cat')
+    if (catSelect) {
+      const prevCat = catSelect.value
+      const categories = [...new Set(cachedAvailableRooms.map((r) => r.category).filter(Boolean))].sort()
+      catSelect.innerHTML = '<option value="">Kategori</option>'
+      categories.forEach((cat) => {
+        const opt = document.createElement('option')
+        opt.value = cat
+        opt.textContent = cat
+        catSelect.appendChild(opt)
+      })
+      catSelect.value = categories.includes(prevCat) ? prevCat : ''
+    }
+
+    renderFilteredRooms()
   }
+
+  ;['#filter-room-cat', '#filter-room-bed', '#filter-room-smoke', '#filter-room-clean'].forEach((sel) => {
+    const el = document.querySelector(sel)
+    if (el) el.addEventListener('change', renderFilteredRooms)
+  })
 
   // CALCULATE PERCENTAGE
   const roomNumbelEl = document.querySelector('#room-number')
+
+  const syncQueryState = () => {
+    const params = new URLSearchParams(window.location.search)
+    const ci = document.querySelector('#check-in').value
+    const co = document.querySelector('#check-out').value
+    const rId = roomNumbelEl.value
+
+    if (ci) params.set('checkIn', ci)
+    else params.delete('checkIn')
+
+    if (co) params.set('checkOut', co)
+    else params.delete('checkOut')
+
+    if (rId && rId !== '-- Pilih Kamar Tersedia --') params.set('roomId', rId)
+    else params.delete('roomId')
+
+    const nextQuery = params.toString()
+    const nextUrl = nextQuery ? `${window.location.pathname}?${nextQuery}` : window.location.pathname
+    window.history.replaceState({}, '', nextUrl)
+  }
+
   roomNumbelEl.addEventListener('change', async (e) => {
+    syncQueryState()
     const roomId = e.target.value
     const selectedOption = e.target.options[e.target.selectedIndex]
+    if (!selectedOption || !selectedOption.getAttribute('data-category')) return
     const dataPrice = selectedOption.getAttribute('data-price')
     const dataClean = selectedOption.getAttribute('data-clean')
     const dataCategory = selectedOption.getAttribute('data-category')
@@ -410,6 +579,7 @@
       isRoomCleaned = true
       triggerUpdateEvent()
       noOldDate(e)
+      syncQueryState()
 
       if (isDatesFilled()) {
         calculateNights()
@@ -430,6 +600,7 @@
       isRoomCleaned = true
       triggerUpdateEvent()
       noOldDate(e)
+      syncQueryState()
       if (isDatesFilled()) {
         calculateNights()
         await fetchRoomInfoByDate()
@@ -441,6 +612,36 @@
         icon: 'error',
         confirmButtonText: 'Tutup'
       })
+    }
+  })
+
+  // HYDRATE FORM FROM URL QUERY STATE (?checkIn=...&checkOut=...&roomId=...)
+  document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search)
+    const qCheckIn = params.get('checkIn')
+    const qCheckOut = params.get('checkOut')
+    const qRoomId = params.get('roomId')
+
+    if (!qCheckIn && !qCheckOut && !qRoomId) return
+
+    try {
+      if (qCheckIn) startDate.value = qCheckIn
+      if (qCheckOut) endDate.value = qCheckOut
+
+      if (isDatesFilled()) {
+        calculateNights()
+        await fetchRoomInfoByDate()
+
+        if (qRoomId) {
+          const matchedOption = Array.from(roomNumbelEl.options).find((opt) => opt.value === qRoomId)
+          if (matchedOption) {
+            roomNumbelEl.value = qRoomId
+            roomNumbelEl.dispatchEvent(new Event('change'))
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Hydrate booking query state error:', error)
     }
   })
 
@@ -604,11 +805,14 @@
 
   // UPDATE INFO
   document.addEventListener('update-info', () => {
-    // PERCENT
-    const paidPercentResult = document.querySelector('.paid-to-price-result')
     totalPrice = roomPrice * nightCount
-    const countPercentage = userPaid && totalPrice ? (userPaid / totalPriceAllToShow) * 100 : 0
+    totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
+    totalPriceAll = totalExtra + totalPrice
+    totalPriceAllToShow = Math.max(0, totalPriceAll - discount)
 
+    // PERCENT (computed after totalPriceAllToShow is up to date)
+    const paidPercentResult = document.querySelector('.paid-to-price-result')
+    const countPercentage = userPaid && totalPriceAllToShow > 0 ? (userPaid / totalPriceAllToShow) * 100 : 0
     paidPercentResult.innerHTML = countPercentage.toFixed(2)
 
     // TOTAL PRICE
@@ -621,13 +825,10 @@
 
     // EXTRA PRICE
     const extraPriceEl = document.querySelector('.total-extra')
-    totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
     extraPriceEl.innerHTML = addSeparator(totalExtra)
 
     // TOTAL ALL PRICE
     const totalPriceAllEl = document.querySelector('.total-pay')
-    totalPriceAll = totalExtra + totalPrice
-    totalPriceAllToShow = totalPriceAll - discount
     totalPriceAllEl.innerHTML = addSeparator(totalPriceAllToShow)
 
     // DISCOUNT

@@ -1,61 +1,120 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Daftar Transaksi Kamar</h2>
-    <%- include('partials/transactions-table-header') %>
-    <div class="table_container">
-      <table id="table-cats" class="table_fb">
-        <thead class="table_fb__head">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar Transaksi Hotel',
+    subtitle: 'Riwayat transaksi kamar yang telah selesai (check-out) beserta invoice.'
+  }) %>
+    <%- include('partials/transactions-table-header.ejs') %>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-transactions" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
           <tr>
-            <th scope="col">Inv</th>
-            <th scope="col">Tamu</th>
-            <th scope="col">Pemesan</th>
-            <th scope="col">Check In</th>
-            <th scope="col">Check Out</th>
-            <th scope="col">Settled</th>
-            <th scope="col">Aksi</th>
+            <th scope="col" class="px-4 py-3 font-medium">Invoice</th>
+            <th scope="col" class="px-4 py-3 font-medium">Tamu</th>
+            <th scope="col" class="px-4 py-3 font-medium">Pemesan</th>
+            <th scope="col" class="px-4 py-3 font-medium">Check-In</th>
+            <th scope="col" class="px-4 py-3 font-medium">Check-Out</th>
+            <th scope="col" class="px-4 py-3 font-medium">Settled</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="table_fb__body">
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
           <tr>
-            <td class="px-6 py-4" colspan="8">Memuat...</td>
+            <td class="px-4 py-6 text-center text-xs text-gray-400" colspan="7">Memuat...</td>
           </tr>
         </tbody>
       </table>
     </div>
-  </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-transactions',
+      loaded: 0,
+      total: 0,
+      hasMore: false
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
-    // LOAD BOOKINGS
-    let bookings = []
-    const response = (
-      await axios.get('/api/transactions?search=<%= query.search %>&start=<%= query.start %>&end=<%= query.end %>')
-    ).data.data
-    bookings = response
-    const tableBody = document.querySelector('#table-cats tbody')
-    if (bookings.length) {
-      tableBody.innerHTML = ''
-      bookings.forEach((data) => {
-        const element = `
-            <tr>
-              <td>${data.id}</td>
-              <td>${data.name}</td>
-              <td>${data.bookedBy}</td>
-              <td>${data.startDate.split('-').reverse().join('-')}</td>
-              <td>${data.endDate.split('-').reverse().join('-')}</td>
-              <td>${moment(data.createdAt).format('DD-MM-YYYY')}</td>
-              <td><a class="text-blue-500 hover:underline" href="/transaction/${data.id}">Detail</a></td>
-            </tr>
+    const PAGE_LIMIT = 20
+    let loadedCount = 0
+    const tableBody = document.querySelector('#table-transactions tbody')
+    const formatDate = (d) => String(d).slice(0, 10).split('-').reverse().join('/')
+
+    const buildRow = (data) => `
+      <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <td class="px-4 py-3 font-medium text-gray-900 dark:text-white text-xs tabular-nums whitespace-nowrap">
+          ${data.id}
+        </td>
+        <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">${data.name}</td>
+        <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">${data.bookedBy}</td>
+        <td class="px-4 py-3 text-xs tabular-nums whitespace-nowrap">${formatDate(data.startDate)}</td>
+        <td class="px-4 py-3 text-xs tabular-nums whitespace-nowrap">${formatDate(data.endDate)}</td>
+        <td class="px-4 py-3 text-xs tabular-nums whitespace-nowrap">
+          ${data.settledDate ? moment(data.settledDate).format('DD/MM/YYYY') : '-'}
+        </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          <a
+            href="/transaction/${data.id}"
+            class="inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 px-2.5 py-1.5 text-xs">
+            Detail
+          </a>
+        </td>
+      </tr>
+    `
+
+    const fetchTransactions = async (append = false) => {
+      try {
+        const params = new URLSearchParams({
+          search: '<%= query.search || "" %>',
+          start: '<%= query.start || "" %>',
+          end: '<%= query.end || "" %>',
+          limit: PAGE_LIMIT,
+          offset: append ? loadedCount : 0
+        })
+
+        const { transactions = [], total = 0, hasMore = false } = (
+          await axios.get(`/api/transactions?${params.toString()}`)
+        ).data.data
+
+        if (append) {
+          tableBody.insertAdjacentHTML('beforeend', transactions.map(buildRow).join(''))
+          loadedCount += transactions.length
+        } else {
+          loadedCount = transactions.length
+          if (!transactions.length) {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="7" class="px-4 py-6 text-center text-xs text-gray-400">
+                  Tidak ada data transaksi.
+                </td>
+              </tr>
             `
-        tableBody.innerHTML += element
-      })
-    } else {
-      const element = `
+          } else {
+            tableBody.innerHTML = transactions.map(buildRow).join('')
+          }
+        }
+
+        window.updateUiLoadMore('loadmore-transactions', {
+          loaded: loadedCount,
+          total,
+          hasMore
+        })
+      } catch (err) {
+        if (!append) {
+          tableBody.innerHTML = `
             <tr>
-              <td colspan="8">Tidak ada data !</td>
+              <td colspan="7" class="px-4 py-6 text-center text-xs text-red-500">
+                Gagal memuat data transaksi.
+              </td>
             </tr>
-            `
-      tableBody.innerHTML = element
+          `
+        }
+      }
     }
+
+    window.bindUiLoadMore('loadmore-transactions', () => fetchTransactions(true))
+    await fetchTransactions(false)
   })
 </script>

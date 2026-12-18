@@ -1,63 +1,110 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Tambahkan kategori kamar</h2>
-    <form id="form-category" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="name">Nama Kategori</label>
-          <input
-            autocomplete="off"
-            type="text"
-            name="category"
-            id="name"
-            placeholder="Masukan kategori kamar"
-            required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="price">Harga Kategori</label>
-          <input
-            autocomplete="off"
-            type="text"
-            name="price"
-            id="price"
-            placeholder="Masukan harga kategori kamar dalam angka"
-            required="" />
-        </div>
-        <div class="sm:col-span-2">
-          <label for="detail" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Keterangan</label>
-          <textarea
-            id="detail"
-            rows="4"
-            class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-            placeholder="Masukan keterangan kategori..."></textarea>
-        </div>
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar Kategori Kamar',
+    subtitle: 'Kelola tipe kamar, fasilitas, dan tarif per malam.'
+  }) %>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-2">
+        <span id="cat-count-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+          Memuat...
+        </span>
+        <input
+          type="text"
+          id="cat-search"
+          placeholder="Cari kategori..."
+          class="px-3 py-1.5 text-xs rounded-lg border border-gray-300 bg-white text-gray-700 w-52 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" />
       </div>
-      <button type="submit">Tambah</button>
-    </form>
-  </div>
-  <div class="content_container">
-    <h2 class="subhead">Daftar kategori kamar</h2>
-    <div class="table_container">
-      <table id="table-cats" class="table_fb">
-        <thead class="table_fb__head">
+      <%- include('partials/ui-button.ejs', {
+        label: '+ Tambah Kategori',
+        variant: 'primary',
+        size: 'md',
+        attrs: 'data-modal-open="modal-add-category"'
+      }) %>
+    </div>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-cats" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
           <tr>
-            <th scope="col">Nama</th>
-            <th scope="col">Harga (Rp)</th>
-            <th scope="col">Aksi</th>
+            <th scope="col" class="px-4 py-3 font-medium">Kategori</th>
+            <th scope="col" class="px-4 py-3 font-medium">Keterangan</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Harga / Malam</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="table_fb__body">
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
           <tr>
-            <td class="px-6 py-4" colspan="3">Memuat...</td>
+            <td class="px-4 py-6 text-center text-xs text-gray-400" colspan="4">Memuat...</td>
           </tr>
         </tbody>
       </table>
     </div>
-  </div>
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-categories',
+      loaded: 0,
+      total: 0,
+      hasMore: false
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
+<!-- Reusable Modal: Tambah Kategori -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-add-category',
+  title: 'Tambah Kategori Kamar',
+  subtitle: 'Buat tipe kamar baru beserta tarif per malam.',
+  maxWidth: 'max-w-lg'
+}) %>
+  <form id="form-category" class="flex flex-col gap-4">
+    <div>
+      <label for="name" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Nama Kategori</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="category"
+        id="name"
+        class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+        placeholder="Contoh: Deluxe, Suite, Standart"
+        required />
+    </div>
+    <div>
+      <label for="price" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Harga per Malam (Rp)</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="price"
+        id="price"
+        placeholder="Contoh: 350.000"
+        class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+        required />
+    </div>
+    <div>
+      <label for="detail" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Keterangan / Fasilitas</label>
+      <textarea
+        id="detail"
+        rows="3"
+        class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+        placeholder="Masukan keterangan atau fasilitas kategori..."></textarea>
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        variant: 'secondary',
+        size: 'md',
+        attrs: 'data-modal-close="modal-add-category"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Kategori',
+        type: 'submit',
+        variant: 'primary',
+        size: 'md'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
-    // CURRENCY STUFF
     const addCurrency = (number, currency) => {
       const processed = number
         .split('.')
@@ -73,9 +120,7 @@
       const numString = number.toString()
       const parts = numString.split('.')
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
-
-      return formattedNumber
+      return parts.join('.')
     }
     const removeCurrency = (number) => {
       return parseFloat(number.toString().replace(/\./g, ''))
@@ -83,37 +128,104 @@
     const sanitizeNonNumber = (value) => {
       return value.replace(/[^0-9.]/g, '')
     }
+
     const input = document.querySelector('#price')
     input.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
+      e.target.value = sanitizeNonNumber(e.target.value)
       e.target.value = addCurrency(e.target.value)
     })
 
-    // LOAD ROOM CATS
+    // LOAD & RENDER ROOM CATS WITH REAL PAGINATION
+    const PAGE_LIMIT = 10
     let roomCats = []
-    const response = await axios.get('/api/rooms/category')
-    roomCats = response.data.data.categories
+    let currentOffset = 0
+    let currentSearch = ''
+    let searchTimer = null
+
     const tableBody = document.querySelector('#table-cats tbody')
-    if (roomCats.length) {
-      tableBody.innerHTML = ''
-      roomCats.forEach((data) => {
-        const element = `
-        <tr>
-          <td>${data.category}</td>
-          <td>${addSeparator(data.price)}</td>
-          <td><a class="text-blue-500 hover:underline" href="/category/${data.id}">Edit</a></td>
-        </tr>
-        `
-        tableBody.innerHTML += element
-      })
-    } else {
-      const element = `
-        <tr>
-          <td colspan="3">Tidak ada data !</td>
-        </tr>
-        `
-      tableBody.innerHTML = element
+    const countBadge = document.querySelector('#cat-count-badge')
+    const searchInput = document.querySelector('#cat-search')
+
+    const rowHtml = (data) => `
+      <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+          ${data.category}
+        </td>
+        <td class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 max-w-md truncate">
+          ${data.detail && data.detail !== '-' ? data.detail : '-'}
+        </td>
+        <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+          Rp ${addSeparator(data.price)}
+        </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          <a
+            class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 rounded-md transition-colors"
+            href="/category/${data.id}">
+            Edit
+          </a>
+        </td>
+      </tr>
+    `
+
+    const fetchCategories = async (append = false) => {
+      try {
+        const params = new URLSearchParams({
+          search: currentSearch,
+          limit: PAGE_LIMIT,
+          offset: currentOffset
+        })
+        const { categories = [], total = 0, hasMore = false } = (
+          await axios.get(`/api/rooms/category?${params.toString()}`)
+        ).data.data
+
+        if (append) {
+          roomCats = roomCats.concat(categories)
+          tableBody.insertAdjacentHTML('beforeend', categories.map(rowHtml).join(''))
+        } else {
+          roomCats = categories
+          if (!roomCats.length) {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="4" class="px-4 py-6 text-center text-xs text-gray-400">
+                  Tidak ada data kategori kamar.
+                </td>
+              </tr>
+            `
+          } else {
+            tableBody.innerHTML = roomCats.map(rowHtml).join('')
+          }
+        }
+
+        currentOffset = roomCats.length
+        countBadge.textContent = `${total} kategori`
+        window.updateUiLoadMore('loadmore-categories', {
+          loaded: roomCats.length,
+          total,
+          hasMore
+        })
+      } catch (err) {
+        if (!append) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="4" class="px-4 py-6 text-center text-xs text-red-500">Gagal memuat data kategori.</td>
+            </tr>
+          `
+        }
+      }
     }
+
+    window.bindUiLoadMore('loadmore-categories', () => fetchCategories(true))
+
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimer)
+      searchTimer = setTimeout(() => {
+        currentSearch = e.target.value.trim()
+        currentOffset = 0
+        fetchCategories(false)
+      }, 250)
+    })
+
+    await fetchCategories(false)
 
     // FORM STUFF
     const formCategory = document.querySelector('#form-category')
@@ -130,30 +242,35 @@
       }
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin menambahkan kategori baru?',
+        title: 'Tambahkan kategori baru?',
+        text: `Kategori "${categoryName}" akan ditambahkan ke daftar kamar.`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Tambahkan',
+        cancelButtonText: 'Batal'
       })
 
       if (isConfirmed) {
         try {
           await axios.post('/api/rooms/category', payload)
+          window.closeUiModal('modal-add-category')
           await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil menambahkan kategori baru',
+            title: 'Kategori Ditambahkan',
+            text: 'Kategori kamar baru berhasil disimpan.',
             icon: 'success',
-            confirmButtonText: 'Oke!'
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'Oke'
           })
           location.reload()
         } catch (error) {
-          const errMessage = error.response.data.message
+          const errMessage = error.response?.data?.message || error.message
           await Swal.fire({
-            title: 'Error!',
+            title: 'Gagal Menambahkan',
             text: errMessage,
             icon: 'error',
+            confirmButtonColor: '#dc2626',
             confirmButtonText: 'Tutup'
           })
         }

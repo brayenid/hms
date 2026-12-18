@@ -1,102 +1,134 @@
-<section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Informasi Hotel</h2>
-    <form id="form-hotel" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="hotel-name">Nama Hotel</label>
-          <input type="text" id="hotel-name" placeholder="Masukan nama hotel" required="" value="<%= hotel.name %>" />
+<div class="max-w-3xl">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Informasi Hotel',
+    subtitle: 'Data identitas properti yang tampil pada aplikasi, laporan, dan invoice cetak.'
+  }) %>
+    <form id="form-hotel" class="space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="hotel-name" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Nama Hotel</label>
+          <input
+            type="text"
+            id="hotel-name"
+            placeholder="Masukkan nama hotel"
+            required
+            value="<%= hotel.name %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="hotel-nickname">Nama Tampil</label>
+
+        <div>
+          <label for="hotel-nickname" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Nama Tampil</label>
           <input
             type="text"
             id="hotel-nickname"
-            placeholder="Masukan nama tampil hotel"
-            required=""
-            value="<%= hotel.nickname %>" />
+            placeholder="Masukkan nama tampil singkat"
+            required
+            value="<%= hotel.nickname %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="hotel-address">Alamat</label>
+
+        <div class="sm:col-span-2">
+          <label for="hotel-address" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Alamat</label>
           <input
             type="text"
             id="hotel-address"
-            placeholder="Masukan alamat hotel"
-            required=""
-            value="<%= hotel.address %>" />
+            placeholder="Masukkan alamat lengkap hotel"
+            required
+            value="<%= hotel.address %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="hotel-city">Kota</label>
-          <input type="text" id="hotel-city" placeholder="Masukan kota hotel" required="" value="<%= hotel.city %>" />
+
+        <div>
+          <label for="hotel-city" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Kota</label>
+          <input
+            type="text"
+            id="hotel-city"
+            placeholder="Masukkan kota"
+            required
+            value="<%= hotel.city %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="hotel-zip">Kode Pos</label>
-          <input type="text" id="hotel-zip" placeholder="Masukan kode pos" required="" value="<%= hotel.zip %>" />
+
+        <div>
+          <label for="hotel-zip" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Kode Pos</label>
+          <input
+            type="text"
+            id="hotel-zip"
+            placeholder="Masukkan kode pos"
+            required
+            value="<%= hotel.zip %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <div class="sm:col-span-1">
-          <label for="hotel-phone">No Telepon</label>
+
+        <div class="sm:col-span-2">
+          <label for="hotel-phone" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">No. Telepon</label>
           <input
             type="tel"
             id="hotel-phone"
-            placeholder="Masukan nomor telepon hotel"
-            required=""
-            value="<%= hotel.phone %>" />
+            placeholder="Masukkan nomor telepon hotel"
+            required
+            value="<%= hotel.phone %>"
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
       </div>
-      <button type="submit">Ubah</button>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Perubahan',
+          type: 'submit',
+          variant: 'primary'
+        }) %>
+      </div>
     </form>
-  </div>
-</section>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
 <script>
-  const hotelInfoForm = document.querySelector('#form-hotel')
+  document.addEventListener('DOMContentLoaded', () => {
+    const hotelInfoForm = document.querySelector('#form-hotel')
 
-  hotelInfoForm.addEventListener('submit', async (e) => {
-    e.preventDefault()
+    hotelInfoForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
 
-    const name = document.querySelector('#hotel-name').value
-    const nickname = document.querySelector('#hotel-nickname').value
-    const address = document.querySelector('#hotel-address').value
-    const city = document.querySelector('#hotel-city').value
-    const zip = document.querySelector('#hotel-zip').value
-    const phone = document.querySelector('#hotel-phone').value
+      const payload = {
+        name: document.querySelector('#hotel-name').value.trim(),
+        nickname: document.querySelector('#hotel-nickname').value.trim(),
+        address: document.querySelector('#hotel-address').value.trim(),
+        city: document.querySelector('#hotel-city').value.trim(),
+        zip: document.querySelector('#hotel-zip').value.trim(),
+        phone: document.querySelector('#hotel-phone').value.trim()
+      }
 
-    const payload = {
-      name,
-      nickname,
-      address,
-      city,
-      zip,
-      phone
-    }
+      const { isConfirmed } = await Swal.fire({
+        title: 'Simpan perubahan info hotel?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal'
+      })
 
-    const { isConfirmed } = await Swal.fire({
-      title: 'Yakin mengubah info hotel?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Ubah'
-    })
+      if (!isConfirmed) return
 
-    if (isConfirmed) {
       try {
         await axios.put('/api/hotel/info', payload)
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Anda berhasil mengubah info hotel',
+          text: 'Informasi hotel berhasil diperbarui.',
           icon: 'success',
-          confirmButtonText: 'Oke!'
+          confirmButtonText: 'Oke'
         })
         location.replace('/hotel-info')
       } catch (error) {
-        const errMessage = error.response.data.message
+        const errMessage = error.response?.data?.message || 'Gagal memperbarui informasi hotel.'
         await Swal.fire({
-          title: 'Error!',
+          title: 'Gagal!',
           text: errMessage,
           icon: 'error',
           confirmButtonText: 'Tutup'
         })
       }
-    }
+    })
   })
 </script>

@@ -110,12 +110,12 @@ class SudoController {
     const { id: adminId } = req.session.user
 
     try {
-      const { username } = await this.service.getAccountById(id)
+      const { username, name } = await this.service.getAccountById(id)
       if (username === 'sudo' || username === 'system') {
         throw new Error('Akun utama tidak dapat dihapus')
       }
       await this.service.deleteAccountById(id)
-      await this.logService.addLog(`Penghapusan akun : ${id}`, adminId)
+      await this.logService.addLog(`Penghapusan akun: ${name} (@${username})`, adminId)
 
       return res.status(200).json({
         status: 'success',

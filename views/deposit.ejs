@@ -1,106 +1,96 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Atur Harga Deposit</h2>
-    <div
-      class="lg:col-span-4 flex items-center w-full p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
-      role="alert">
-      <svg
-        class="flex-shrink-0 inline w-4 h-4 me-3"
-        aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="currentColor"
-        viewBox="0 0 20 20">
-        <path
-          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-      </svg>
-      <span class="sr-only">Info</span>
-      <div><span class="font-medium">Info!</span> Halaman ini hanya bisa diakses oleh super admin</div>
-    </div>
-    <form id="form-extra" class="main_form">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Pengaturan Harga Deposit',
+    subtitle: 'Nominal standar deposit yang digunakan sebagai acuan saat check-in (khusus Super Admin).',
+    extraClass: 'max-w-xl'
+  }) %>
+    <form id="form-extra" class="flex flex-col gap-4">
       <div>
-        <div>
-          <label for="deposit">Harga Deposit</label>
-          <input type="text" id="deposit" placeholder="Masukan harga deposit" required="" value="0" />
-        </div>
+        <label for="deposit" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Harga Deposit Default (Rp)</label>
+        <input
+          type="text"
+          id="deposit"
+          autocomplete="off"
+          placeholder="0"
+          required
+          value="0"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums" />
       </div>
-      <button type="submit">Ubah</button>
+
+      <div class="flex items-center justify-end pt-3 border-t border-gray-100 dark:border-gray-700">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Perubahan',
+          type: 'submit',
+          variant: 'primary',
+          size: 'md'
+        }) %>
+      </div>
     </form>
-  </div>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
 <script>
-  document.addEventListener('DOMContentLoaded', async () => {
+  document.addEventListener('DOMContentLoaded', () => {
     const currentDeposit = Number('<%= currentDeposit %>')
-    // CURRENCY STUFF
-    const addCurrency = (number, currency) => {
-      const processed = number
+    const addCurrency = (number) => {
+      return number
         .split('.')
         .join('')
         .toString()
         .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      if (currency) {
-        return `${currency}. ${processed}`
-      }
-      return processed
     }
     const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
+      const parts = Number(number || 0).toString().split('.')
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
+      return parts.join('.')
+    }
+    const removeCurrency = (number) => parseFloat(number.toString().replace(/\./g, '')) || 0
+    const sanitizeNonNumber = (value) => value.replace(/[^0-9.]/g, '')
 
-      return formattedNumber
-    }
-    const removeCurrency = (number) => {
-      return parseFloat(number.toString().replace(/\./g, ''))
-    }
-    const sanitizeNonNumber = (value) => {
-      return value.replace(/[^0-9.]/g, '')
-    }
-
-    // FORM STUFF
     const formDeposit = document.querySelector('#form-extra')
     const depositEl = document.querySelector('#deposit')
-
-    // SET INPUT VALUE
     depositEl.value = addSeparator(currentDeposit)
 
     depositEl.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
-      e.target.value = addCurrency(e.target.value)
+      e.target.value = addCurrency(sanitizeNonNumber(e.target.value))
     })
 
     formDeposit.addEventListener('submit', async (e) => {
       e.preventDefault()
-      const deposit = removeCurrency(formDeposit.querySelector('#deposit').value)
+      const deposit = removeCurrency(depositEl.value)
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin mengubah harga deposit?',
+        title: 'Simpan perubahan harga deposit?',
+        text: `Nominal deposit default akan diubah menjadi Rp ${addSeparator(deposit)}.`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Ubah'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Simpan',
+        cancelButtonText: 'Batal'
       })
 
-      if (isConfirmed) {
-        try {
-          await axios.put('/api/deposit', { price: deposit })
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil memperbaharui harga deposit',
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.reload()
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      if (!isConfirmed) return
+
+      try {
+        await axios.put('/api/deposit', { price: deposit })
+        await Swal.fire({
+          title: 'Perubahan Disimpan',
+          text: 'Harga deposit berhasil diperbarui.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Menyimpan',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
   })

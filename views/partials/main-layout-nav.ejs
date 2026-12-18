@@ -1,334 +1,310 @@
-<nav class="nav_layout no-print">
-  <div class="flex flex-wrap justify-between items-center">
-    <div class="flex justify-start items-center">
+<nav class="nav_layout no-print !h-14 flex items-center bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 px-4">
+  <div class="flex justify-between items-center w-full gap-3">
+    <!-- Left: Mobile toggle, Brand, Active Page Title -->
+    <div class="flex items-center gap-3 min-w-0">
       <button
         data-drawer-target="drawer-navigation"
         data-drawer-toggle="drawer-navigation"
         aria-controls="drawer-navigation"
-        class="p-2 mr-2 text-gray-600 rounded-lg cursor-pointer md:hidden hover:text-gray-900 hover:bg-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700 focus:ring-2 focus:ring-gray-100 dark:focus:ring-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-        <svg
-          aria-hidden="true"
-          class="w-6 h-6"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg">
-          <path
-            fill-rule="evenodd"
-            d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-            clip-rule="evenodd"></path>
-        </svg>
-        <svg
-          aria-hidden="true"
-          class="hidden w-6 h-6"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg">
-          <path
-            fill-rule="evenodd"
-            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-            clip-rule="evenodd"></path>
+        class="p-1.5 text-gray-600 rounded-lg cursor-pointer md:hidden hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+        <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
         </svg>
         <span class="sr-only">Toggle sidebar</span>
       </button>
-      <a href="/" class="flex items-center justify-between mr-4">
-        <span class="self-center text-2xl font-bold whitespace-nowrap dark:text-white"><%= hotel.nickname %></span>
+
+      <a href="/" class="flex md:hidden items-center gap-2 shrink-0">
+        <span class="text-base font-semibold tracking-tight text-gray-900 dark:text-white whitespace-nowrap"><%= hotel.nickname %></span>
       </a>
-    </div>
-    <div class="flex items-center lg:order-2">
-      <!-- OTHER MENUS -->
+
+      <% if (typeof title !== 'undefined' && title) { %>
+        <span class="hidden md:inline-block text-sm font-semibold text-gray-800 dark:text-gray-100 truncate"><%= title %></span>
+      <% } %>
+
+      <!-- Global Search (nempel di kiri, non-logistic) -->
       <% if (role !== 'logistic') { %>
-      <button
-        type="button"
-        data-dropdown-toggle="other-menus"
-        class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600">
-        <span class="sr-only">Lihat Menu Tambahan</span>
-        <!-- Icon -->
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-        </svg>
-      </button>
-      <!-- Dropdown menu -->
-      <div
-        class="hidden overflow-hidden z-50 my-4 max-w-sm text-base list-none bg-white rounded divide-y divide-gray-100 shadow-lg dark:bg-gray-700 dark:divide-gray-600"
-        id="other-menus">
-        <div
-          class="block py-2 px-4 text-base font-medium text-center text-gray-700 bg-gray-50 dark:bg-gray-600 dark:text-gray-300">
-          Menu Lain
+      <div class="relative hidden md:block w-80 lg:w-96 ml-2" id="global-search-wrap">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="global-search-input"
+            autocomplete="off"
+            placeholder="Cari kamar, tamu, booking, atau invoice..."
+            class="w-full h-9 pl-10 pr-14 text-xs bg-gray-50 border border-gray-200 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+          <span class="absolute inset-y-0 right-2 flex items-center pointer-events-none">
+            <kbd class="px-1.5 py-0.5 text-[10px] font-medium text-gray-400 bg-white border border-gray-200 rounded dark:bg-gray-800 dark:border-gray-600">Ctrl K</kbd>
+          </span>
         </div>
-        <div class="grid grid-cols-3 gap-4 p-4">
-          <% if (role === 'sudo' || role === 'manager') { %>
-          <a
-            href="/goods"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group goods_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="m231.93 97.06l-13.87 104a8 8 0 0 1-7.93 6.94H45.87a8 8 0 0 1-7.93-6.94l-13.87-104A8 8 0 0 1 32 88h192a8 8 0 0 1 7.93 9.06"
-                  opacity=".2" />
-                <path
-                  d="M136 120v56a8 8 0 0 1-16 0v-56a8 8 0 0 1 16 0m103.86-21.89L226 202.12A16 16 0 0 1 210.13 216H45.87A16 16 0 0 1 30 202.12l-13.87-104A16 16 0 0 1 32 80h36.37L122 18.73a8 8 0 0 1 12 0L187.63 80H224a16 16 0 0 1 15.85 18.11ZM89.63 80h76.74L128 36.15ZM224 96H32l13.87 104h164.26Zm-51.16 23.2l-5.6 56a8 8 0 0 0 7.16 8.8a7.44 7.44 0 0 0 .81 0a8 8 0 0 0 7.95-7.2l5.6-56a8 8 0 0 0-15.92-1.6m-89.68 0a8 8 0 0 0-15.92 1.6l5.6 56a8 8 0 0 0 8 7.2a7.44 7.44 0 0 0 .81 0a8 8 0 0 0 7.16-8.76Z" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Barang</div>
-          </a>
-          <a
-            href="/supplies"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group supplies_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="M184 128v64H72v-64Z" opacity=".2" />
-                <path
-                  d="M240 184h-8V57.9l9.67-2.08a8 8 0 1 0-3.35-15.64l-224 48A8 8 0 0 0 16 104a8.16 8.16 0 0 0 1.69-.18l6.31-1.35V184h-8a8 8 0 0 0 0 16h224a8 8 0 0 0 0-16M40 99l176-37.67V184h-24v-56a8 8 0 0 0-8-8H72a8 8 0 0 0-8 8v56H40Zm136 53H80v-16h96Zm-96 16h96v16H80Z" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Keluar/Masuk Barang</div>
-          </a>
-          <a
-            href="/balance"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group balance_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2" />
-                <path
-                  d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m40-68a28 28 0 0 1-28 28h-4v8a8 8 0 0 1-16 0v-8h-16a8 8 0 0 1 0-16h36a12 12 0 0 0 0-24h-24a28 28 0 0 1 0-56h4v-8a8 8 0 0 1 16 0v8h16a8 8 0 0 1 0 16h-36a12 12 0 0 0 0 24h24a28 28 0 0 1 28 28" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Saldo Logistik</div>
-          </a>
-          <% } %> <% if (role !== 'logistic') { %>
-          <a
-            href="/pos"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group pos_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="m216 64l-12.16 66.86A16 16 0 0 1 188.1 144H62.55L48 64Z" opacity=".2" />
-                <path
-                  d="M222.14 58.87A8 8 0 0 0 216 56H54.68l-4.89-26.86A16 16 0 0 0 34.05 16H16a8 8 0 0 0 0 16h18l25.56 140.29a24 24 0 0 0 5.33 11.27a28 28 0 1 0 44.4 8.44h45.42a27.75 27.75 0 0 0-2.71 12a28 28 0 1 0 28-28H83.17a8 8 0 0 1-7.87-6.57L72.13 152h116a24 24 0 0 0 23.61-19.71l12.16-66.86a8 8 0 0 0-1.76-6.56M96 204a12 12 0 1 1-12-12a12 12 0 0 1 12 12m96 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12m4-74.57a8 8 0 0 1-7.9 6.57H69.22L57.59 72h148.82Z" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Transaksi Barang</div>
-          </a>
-          <a
-            href="/guest"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group guest_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M168 144a40 40 0 1 1-40-40a40 40 0 0 1 40 40M64 56a32 32 0 1 0 32 32a32 32 0 0 0-32-32m128 0a32 32 0 1 0 32 32a32 32 0 0 0-32-32"
-                  opacity=".2" />
-                <path
-                  d="M244.8 150.4a8 8 0 0 1-11.2-1.6A51.6 51.6 0 0 0 192 128a8 8 0 0 1 0-16a24 24 0 1 0-23.24-30a8 8 0 1 1-15.5-4A40 40 0 1 1 219 117.51a67.94 67.94 0 0 1 27.43 21.68a8 8 0 0 1-1.63 11.21M190.92 212a8 8 0 1 1-13.85 8a57 57 0 0 0-98.15 0a8 8 0 1 1-13.84-8a72.06 72.06 0 0 1 33.74-29.92a48 48 0 1 1 58.36 0A72.06 72.06 0 0 1 190.92 212M128 176a32 32 0 1 0-32-32a32 32 0 0 0 32 32m-56-56a8 8 0 0 0-8-8a24 24 0 1 1 23.24-30a8 8 0 1 0 15.5-4A40 40 0 1 0 37 117.51a67.94 67.94 0 0 0-27.4 21.68a8 8 0 1 0 12.8 9.61A51.6 51.6 0 0 1 64 128a8 8 0 0 0 8-8" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Tamu</div>
-          </a>
-          <a
-            href="/transaction"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group transaction_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M160 128a32 32 0 1 1-32-32a32 32 0 0 1 32 32m40-64a48.85 48.85 0 0 0 40 40V64Zm0 128h40v-40a48.85 48.85 0 0 0-40 40M16 152v40h40a48.85 48.85 0 0 0-40-40m0-48a48.85 48.85 0 0 0 40-40H16Z"
-                  opacity=".2" />
-                <path
-                  d="M128 88a40 40 0 1 0 40 40a40 40 0 0 0-40-40m0 64a24 24 0 1 1 24-24a24 24 0 0 1-24 24m112-96H16a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h224a8 8 0 0 0 8-8V64a8 8 0 0 0-8-8M24 72h21.37A40.81 40.81 0 0 1 24 93.37Zm0 112v-21.37A40.81 40.81 0 0 1 45.37 184Zm208 0h-21.37A40.81 40.81 0 0 1 232 162.63Zm0-38.35A56.78 56.78 0 0 0 193.65 184H62.35A56.78 56.78 0 0 0 24 145.65v-35.3A56.78 56.78 0 0 0 62.35 72h131.3A56.78 56.78 0 0 0 232 110.35Zm0-52.28A40.81 40.81 0 0 1 210.63 72H232Z" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Transaksi Kamar</div>
-          </a>
-          <a
-            href="/cancelled"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group cancelled_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M224 56v152l-32-16l-32 16l-32-16l-32 16l-32-16l-32 16V56a8 8 0 0 1 8-8h176a8 8 0 0 1 8 8"
-                  opacity=".2" />
-                <path
-                  d="M216 40H40a16 16 0 0 0-16 16v152a8 8 0 0 0 11.58 7.15L64 200.94l28.42 14.21a8 8 0 0 0 7.16 0L128 200.94l28.42 14.21a8 8 0 0 0 7.16 0L192 200.94l28.42 14.21A8 8 0 0 0 232 208V56a16 16 0 0 0-16-16m0 155.06l-20.42-10.22a8 8 0 0 0-7.16 0L160 199.06l-28.42-14.22a8 8 0 0 0-7.16 0L96 199.06l-28.42-14.22a8 8 0 0 0-7.16 0L40 195.06V56h176ZM98.34 138.34L116.69 120l-18.35-18.34a8 8 0 0 1 11.32-11.32L128 108.69l18.34-18.35a8 8 0 0 1 11.32 11.32L139.31 120l18.35 18.34a8 8 0 0 1-11.32 11.32L128 131.31l-18.34 18.35a8 8 0 0 1-11.32-11.32" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Laporan Booking Batal</div>
-          </a>
-          <% } %> <% if (role === 'manager' || role === 'sudo') { %>
-          <a
-            href="/report"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group report_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M232 64v128a8 8 0 0 1-8 8h-64a32 32 0 0 0-32 32V88a32 32 0 0 1 32-32h64a8 8 0 0 1 8 8"
-                  opacity=".2" />
-                <path
-                  d="M224 48h-64a40 40 0 0 0-32 16a40 40 0 0 0-32-16H32a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h64a24 24 0 0 1 24 24a8 8 0 0 0 16 0a24 24 0 0 1 24-24h64a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16M96 192H32V64h64a24 24 0 0 1 24 24v112a39.81 39.81 0 0 0-24-8m128 0h-64a39.81 39.81 0 0 0-24 8V88a24 24 0 0 1 24-24h64ZM160 88h40a8 8 0 0 1 0 16h-40a8 8 0 0 1 0-16m48 40a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8m0 32a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Laporan Penjualan Kamar</div>
-          </a>
-          <a
-            href="/pos-report"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group pos-report_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M232 64v128a8 8 0 0 1-8 8h-64a32 32 0 0 0-32 32V88a32 32 0 0 1 32-32h64a8 8 0 0 1 8 8"
-                  opacity=".2" />
-                <path
-                  d="M224 48h-64a40 40 0 0 0-32 16a40 40 0 0 0-32-16H32a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h64a24 24 0 0 1 24 24a8 8 0 0 0 16 0a24 24 0 0 1 24-24h64a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16M96 192H32V64h64a24 24 0 0 1 24 24v112a39.81 39.81 0 0 0-24-8m128 0h-64a39.81 39.81 0 0 0-24 8V88a24 24 0 0 1 24-24h64ZM160 88h40a8 8 0 0 1 0 16h-40a8 8 0 0 1 0-16m48 40a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8m0 32a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Laporan Barang</div>
-          </a>
-          <a
-            href="/hotel-info"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group hotel-info_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="M136 32v184H40V85.35a8 8 0 0 1 3.56-6.66l80-53.33A8 8 0 0 1 136 32" opacity=".2" />
-                <path
-                  d="M240 208h-16V96a16 16 0 0 0-16-16h-64V32a16 16 0 0 0-24.88-13.32L39.12 72A16 16 0 0 0 32 85.34V208H16a8 8 0 0 0 0 16h224a8 8 0 0 0 0-16M208 96v112h-64V96ZM48 85.34L128 32v176H48ZM112 112v16a8 8 0 0 1-16 0v-16a8 8 0 1 1 16 0m-32 0v16a8 8 0 0 1-16 0v-16a8 8 0 1 1 16 0m0 56v16a8 8 0 0 1-16 0v-16a8 8 0 0 1 16 0m32 0v16a8 8 0 0 1-16 0v-16a8 8 0 0 1 16 0" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Detail Hotel</div>
-          </a>
-          <% } %> <% if ( role === 'sudo') { %>
-          <a
-            href="/account"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group account_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path
-                  d="M112 168a32 32 0 1 1-32-32a32 32 0 0 1 32 32M80 32a32 32 0 1 0 32 32a32 32 0 0 0-32-32m96 104a32 32 0 1 0 32 32a32 32 0 0 0-32-32m0-40a32 32 0 1 0-32-32a32 32 0 0 0 32 32"
-                  opacity=".2" />
-                <path
-                  d="M27.2 126.4a8 8 0 0 0 11.2-1.6a52 52 0 0 1 83.2 0a8 8 0 0 0 11.2 1.59a7.73 7.73 0 0 0 1.59-1.59a52 52 0 0 1 83.2 0a8 8 0 0 0 12.8-9.61A67.85 67.85 0 0 0 203 93.51a40 40 0 1 0-53.94 0a67.27 67.27 0 0 0-21 14.31a67.27 67.27 0 0 0-21-14.31a40 40 0 1 0-53.94 0A67.88 67.88 0 0 0 25.6 115.2a8 8 0 0 0 1.6 11.2M176 40a24 24 0 1 1-24 24a24 24 0 0 1 24-24m-96 0a24 24 0 1 1-24 24a24 24 0 0 1 24-24m123 157.51a40 40 0 1 0-53.94 0a67.27 67.27 0 0 0-21 14.31a67.27 67.27 0 0 0-21-14.31a40 40 0 1 0-53.94 0A67.88 67.88 0 0 0 25.6 219.2a8 8 0 1 0 12.8 9.6a52 52 0 0 1 83.2 0a8 8 0 0 0 11.2 1.59a7.73 7.73 0 0 0 1.59-1.59a52 52 0 0 1 83.2 0a8 8 0 0 0 12.8-9.61A67.85 67.85 0 0 0 203 197.51M80 144a24 24 0 1 1-24 24a24 24 0 0 1 24-24m96 0a24 24 0 1 1-24 24a24 24 0 0 1 24-24" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Manajemen Akun</div>
-          </a>
-          <a
-            href="/log"
-            class="block p-4 text-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 group log_link">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mx-auto mb-1 w-7 h-7 text-gray-400 group-hover:text-gray-500 dark:text-gray-400 dark:group-hover:text-gray-400"
-              viewBox="0 0 256 256">
-              <g fill="currentColor">
-                <path d="M216 144a32 32 0 1 1-32-32a32 32 0 0 1 32 32" opacity=".2" />
-                <path
-                  d="M32 64a8 8 0 0 1 8-8h176a8 8 0 0 1 0 16H40a8 8 0 0 1-8-8m8 72h72a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16m88 48H40a8 8 0 0 0 0 16h88a8 8 0 0 0 0-16m109.66 13.66a8 8 0 0 1-11.32 0L206 177.36A40 40 0 1 1 217.36 166l20.3 20.3a8 8 0 0 1 0 11.36M184 168a24 24 0 1 0-24-24a24 24 0 0 0 24 24" />
-              </g>
-            </svg>
-            <div class="text-sm text-gray-900 dark:text-white">Logs</div>
-          </a>
-          <% } %>
+
+        <!-- Search Results Dropdown -->
+        <div
+          id="global-search-results"
+          class="hidden absolute left-0 right-0 mt-1.5 z-50 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden max-h-96 overflow-y-auto">
         </div>
       </div>
       <% } %>
+    </div>
+
+    <!-- Right: Quick Action, Menu Lain Dropdown, Theme Toggle, Profile -->
+    <div class="flex items-center gap-2 shrink-0">
+      <% if (role !== 'logistic') { %>
+        <a
+          href="/booking"
+          class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Booking</span>
+        </a>
+
+        <!-- Menu Lain -->
+        <button
+          type="button"
+          title="Menu Lain"
+          data-dropdown-toggle="other-menus"
+          class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 transition-colors">
+          <span class="sr-only">Menu Lain</span>
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+        </button>
+
+        <div
+          class="hidden overflow-hidden z-50 my-2 text-base list-none bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 shadow-xl dark:bg-gray-700 dark:border-gray-600 dark:divide-gray-600"
+          style="width: 620px; max-width: 94vw;"
+          id="other-menus">
+          <div class="py-2.5 px-4 flex items-center justify-between bg-gray-50 dark:bg-gray-600">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-200">Menu Lain</span>
+            <span class="text-[11px] text-gray-400 dark:text-gray-300">Akses cepat modul tambahan</span>
+          </div>
+          <div class="grid gap-2 p-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <% if (role === 'sudo' || role === 'manager') { %>
+            <a href="/goods" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m20 7-8-4-8 4m16 0-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Barang</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Katalog & stok barang</div>
+              </div>
+            </a>
+            <a href="/supplies" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4 4 4m6 0v12m0 0 4-4m-4 4-4-4" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Logistik</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Keluar/masuk stok barang</div>
+              </div>
+            </a>
+            <a href="/balance" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Saldo Logistik</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Kas & riwayat mutasi</div>
+              </div>
+            </a>
+            <% } %>
+
+            <a href="/guest" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Tamu</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Data identitas & domisili</div>
+              </div>
+            </a>
+            <a href="/cancelled" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m15 9-6 6m0-6 6 6" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Booking Batal</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Riwayat pembatalan kamar</div>
+              </div>
+            </a>
+            <a href="/backup" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <ellipse cx="12" cy="5" rx="8" ry="3" />
+                  <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                  <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Backup & Restore</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Jadwal & pulihkan DB</div>
+              </div>
+            </a>
+
+            <% if (role === 'manager' || role === 'sudo') { %>
+            <a href="/report" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Laporan Kamar</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Rekap & ekspor XLSX</div>
+              </div>
+            </a>
+            <a href="/report/logs" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Arus Kas Kamar</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Jurnal pembayaran & pembalik</div>
+              </div>
+            </a>
+            <a href="/report/analytics" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Analitik</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Grafik pendapatan & OTA</div>
+              </div>
+            </a>
+            <a href="/pos-report" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Laporan POS</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Penjualan barang & F&B</div>
+              </div>
+            </a>
+            <a href="/hotel-info" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 21v-5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Info Hotel</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Identitas & alamat properti</div>
+              </div>
+            </a>
+            <% } %>
+
+            <% if (role === 'sudo') { %>
+            <a href="/account" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Manajemen Akun</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Kelola user & jabatan</div>
+              </div>
+            </a>
+            <a href="/log" class="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+              <div class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-gray-900 dark:text-white leading-tight">Log Aktivitas</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-300 leading-tight mt-0.5" style="line-height: 1.2;">Audit & retensi sistem</div>
+              </div>
+            </a>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
       <button
         type="button"
-        class="flex mx-3 text-sm rounded-full focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
-        id="user-menu-button"
-        onClick="changeTheme()"
-        aria-expanded="false">
-        <span class="sr-only">Theme</span>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="w-6 h-6 text-gray-500 dark:!text-fuchsia-600 dark:hover:!text-fuchsia-400"
-          viewBox="0 0 256 256">
-          <path
-            fill="currentColor"
-            d="M235.54 150.21a104.84 104.84 0 0 1-37 52.91A104 104 0 0 1 32 120a103.09 103.09 0 0 1 20.88-62.52a104.84 104.84 0 0 1 52.91-37a8 8 0 0 1 10 10a88.08 88.08 0 0 0 109.8 109.8a8 8 0 0 1 10 10Z" />
+        id="btn-page-guide"
+        title="Panduan Halaman"
+        class="p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white transition-colors">
+        <span class="sr-only">Panduan Halaman</span>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
         </svg>
       </button>
+
       <button
         type="button"
-        class="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+        id="btn-theme-toggle"
+        title="Ganti Tema"
+        onClick="changeTheme()"
+        class="p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white transition-colors">
+        <span class="sr-only">Ganti Tema</span>
+        <svg id="theme-icon-sun" class="hidden w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+        </svg>
+        <svg id="theme-icon-moon" class="hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         id="user-menu-button"
         aria-expanded="false"
         data-dropdown-toggle="dropdown">
-        <span class="sr-only">Open user menu</span>
-        <div
-          class="overflow-hidden bg-indigo-200 w-7 h-7 rounded-full flex justify-center items-center border-2 border-indigo-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24">
-            <path
-              fill="currentColor"
-              fill-rule="evenodd"
-              d="M7.5 6a4.5 4.5 0 1 1 9 0a4.5 4.5 0 0 1-9 0M3.751 20.105a8.25 8.25 0 0 1 16.498 0a.75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695"
-              clip-rule="evenodd" />
-          </svg>
+        <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 flex items-center justify-center text-xs font-semibold uppercase">
+          <%= (accName || 'U').charAt(0) %>
+        </div>
+        <div class="hidden md:flex flex-col text-left leading-tight">
+          <span class="text-xs font-medium text-gray-900 dark:text-white"><%= accName %></span>
+          <span class="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400"><%= role %></span>
         </div>
       </button>
-      <!-- Dropdown menu -->
-      <div
-        class="hidden z-50 my-4 w-56 text-base list-none bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600"
-        id="dropdown">
-        <div class="py-3 px-4">
-          <span class="block text-sm font-semibold text-gray-900 dark:text-white"><%= accName %></span>
-          <% if (role === 'sudo') { %>
-          <span
-            class="bg-gray-100 text-gray-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-400 border border-gray-500"
-            >Sudo</span
-          >
 
-          <% } else { %>
-          <span
-            class="bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-blue-400 border border-blue-400"
-            ><%= role %></span
-          >
-          <% } %>
+      <!-- Profile Dropdown -->
+      <div
+        class="hidden z-50 my-2 w-56 text-base list-none bg-white rounded-lg border border-gray-200 divide-y divide-gray-100 shadow-lg dark:bg-gray-700 dark:border-gray-600 dark:divide-gray-600"
+        id="dropdown">
+        <div class="py-2.5 px-4">
+          <span class="block text-sm font-medium text-gray-900 dark:text-white"><%= accName %></span>
+          <span class="block text-xs text-gray-500 uppercase dark:text-gray-400"><%= role %></span>
         </div>
-        <ul class="py-1 text-gray-700 dark:text-gray-300" aria-labelledby="dropdown">
-          <% if (role === 'sudo') { %>
+        <ul class="py-1 text-gray-700 dark:text-gray-200" aria-labelledby="dropdown">
           <li>
             <a
-              href="/credential"
-              class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-400 dark:hover:text-white credential_link"
-              >Ubah Password</a
-            >
+              href="/reset-credential"
+              class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+              Reset Password
+            </a>
           </li>
-          <% } %>
           <li>
             <a
-              onClick="logOut()"
-              href="#"
-              class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-              >Keluar</a
-            >
+              onClick="logout()"
+              class="block py-2 px-4 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer">
+              Keluar
+            </a>
           </li>
         </ul>
       </div>
@@ -336,28 +312,128 @@
   </div>
 </nav>
 <script>
-  const htmlEl = document.querySelector('html')
-  const isThemeSet = localStorage.getItem('theme')
-  if (!isThemeSet) {
-    localStorage.setItem('theme', null)
+  const syncThemeIcon = () => {
+    const isDark = document.documentElement.classList.contains('dark')
+    const sun = document.querySelector('#theme-icon-sun')
+    const moon = document.querySelector('#theme-icon-moon')
+    if (sun) sun.classList.toggle('hidden', !isDark)
+    if (moon) moon.classList.toggle('hidden', isDark)
   }
-  const setTheme = () => {
-    const getThemeInfo = localStorage.getItem('theme')
 
-    if (getThemeInfo === 'dark') {
-      htmlEl.classList.add('dark')
-    } else {
-      htmlEl.classList.remove('dark')
+  document.addEventListener('DOMContentLoaded', () => {
+    syncThemeIcon()
+
+    const searchInput = document.querySelector('#global-search-input')
+    const searchResults = document.querySelector('#global-search-results')
+    const searchWrap = document.querySelector('#global-search-wrap')
+    if (!searchInput || !searchResults) return
+
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const fmtDate = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '-')
+
+    let debounceTimer = null
+    let lastReqId = 0
+
+    const renderGroup = (title, items, hrefPrefix, badgeText, badgeCls) => {
+      if (!items.length) return ''
+      const rows = items.map((item) => {
+        const label = item.guestName ? `${item.bookedBy} (${item.guestName})` : item.bookedBy
+        return `
+          <a href="${hrefPrefix}/${encodeURIComponent(item.id)}" class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-gray-900 dark:text-white truncate">
+                <span class="font-semibold text-blue-600 dark:text-blue-400">#${esc(item.roomNumber)}</span>
+                &middot; ${esc(label)}
+              </div>
+              <div class="text-[11px] text-gray-500 dark:text-gray-400 truncate tabular-nums">
+                ${esc(item.id)} &middot; ${fmtDate(item.startDate)} - ${fmtDate(item.endDate)}
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeCls}">${badgeText}</span>
+          </a>
+        `
+      }).join('')
+
+      return `
+        <div class="border-b border-gray-100 dark:border-gray-700 last:border-b-0">
+          <div class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 bg-gray-50 dark:bg-gray-700 dark:text-gray-300">${title}</div>
+          <div class="divide-y divide-gray-100 dark:divide-gray-700">${rows}</div>
+        </div>
+      `
     }
-  }
-  setTheme()
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim()
+      clearTimeout(debounceTimer)
+      if (q.length < 2) {
+        searchResults.classList.add('hidden')
+        searchResults.innerHTML = ''
+        return
+      }
+
+      debounceTimer = setTimeout(async () => {
+        const reqId = ++lastReqId
+        searchResults.classList.remove('hidden')
+        searchResults.innerHTML = '<div class="px-4 py-3 text-xs text-gray-400">Mencari...</div>'
+        try {
+          const res = await axios.get(`/api/search?q=${encodeURIComponent(q)}`)
+          if (reqId !== lastReqId) return
+          const { checkIn = [], checkOut = [], invoices = [] } = res.data?.data || {}
+          const html =
+            renderGroup('Reservasi', checkIn, '/checkin', 'Reservasi', 'bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200') +
+            renderGroup('Sedang Menginap', checkOut, '/checkout', 'Menginap', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200') +
+            renderGroup('Invoice / Transaksi', invoices, '/transaction', 'Selesai', 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200')
+
+          searchResults.innerHTML = html || '<div class="px-4 py-4 text-xs text-center text-gray-400">Tidak ada hasil yang cocok</div>'
+        } catch (_) {
+          if (reqId !== lastReqId) return
+          searchResults.innerHTML = '<div class="px-4 py-3 text-xs text-red-500">Gagal memuat hasil pencarian</div>'
+        }
+      }, 250)
+    })
+
+    // Ctrl+K shortcut & Esc to close
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchInput.focus()
+        searchInput.select()
+      } else if (e.key === 'Escape') {
+        searchResults.classList.add('hidden')
+        searchInput.blur()
+      }
+    })
+
+    document.addEventListener('click', (e) => {
+      if (searchWrap && !searchWrap.contains(e.target)) {
+        searchResults.classList.add('hidden')
+      }
+    })
+  })
+
   const changeTheme = () => {
-    const themeInfo = localStorage.getItem('theme')
-    if (themeInfo !== 'dark') {
-      localStorage.setItem('theme', 'dark')
-    } else {
-      localStorage.setItem('theme', null)
+    const isDark = document.documentElement.classList.toggle('dark')
+    localStorage.setItem('theme', isDark ? 'dark' : 'light')
+    syncThemeIcon()
+    location.reload()
+  }
+
+  const logout = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Yakin ingin keluar?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Keluar',
+      cancelButtonText: 'Batal'
+    })
+
+    if (isConfirmed) {
+      await axios.delete('/api/auth')
+      location.replace('/login')
     }
-    setTheme()
   }
 </script>
+
+<%- include('ui-page-guide.ejs') %>

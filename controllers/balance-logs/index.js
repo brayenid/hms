@@ -15,6 +15,22 @@ class BalanceLogController {
     autoBind(this)
   }
 
+  async getBalanceLogs(req, res) {
+    try {
+      const { search = '', limit = 20, offset = 0, start, end } = req.query
+      const result = await this.service.getBalanceLogsPaginated(search, limit, offset, start, end)
+      return res.status(200).json({
+        status: 'success',
+        data: result
+      })
+    } catch (error) {
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
   async addBalanceLog(req, res) {
     const { action, amount, detail } = req.body
     const { id: admin } = req.session.user
@@ -32,9 +48,10 @@ class BalanceLogController {
       }
       let message
 
+      const fmtRp = (n) => Number(n || 0).toLocaleString('id-ID')
       if (action === 'add') {
         await this.balanceService.balanceOperation(amount, 'add')
-        await this.logService.addLog(`Penambahan saldo logistik : ${amount}`, admin)
+        await this.logService.addLog(`Penambahan saldo logistik: +Rp ${fmtRp(amount)} (${detail})`, admin)
 
         message = 'Berhasil menambahkan saldo'
       } else if (action === 'min') {
@@ -44,7 +61,7 @@ class BalanceLogController {
           throw new Error('Besaran pengurangan tidak boleh lebih besar dari saldo terkini')
         }
         await this.balanceService.balanceOperation(amount, 'min')
-        await this.logService.addLog(`Pengurangan saldo logistik : ${amount}`, admin)
+        await this.logService.addLog(`Pengurangan saldo logistik: -Rp ${fmtRp(amount)} (${detail})`, admin)
 
         message = 'Berhasil mengurangi saldo'
       }

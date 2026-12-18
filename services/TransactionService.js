@@ -28,6 +28,86 @@ class TransactionService {
     }
   }
 
+  async removeTransactionById(id) {
+    try {
+      const query = {
+        text: `
+        DELETE FROM
+          settled_transactions
+        WHERE
+          id = $1
+        `,
+        values: [id]
+      }
+
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Remove transaction : ${error.message}`)
+    }
+  }
+
+  async getTransactionsPaginated(limit = 20, offset = 0, search = '', startDate, endDate) {
+    try {
+      const parsedLimit = Math.max(1, parseInt(limit, 10) || 20)
+      const parsedOffset = Math.max(0, parseInt(offset, 10) || 0)
+      const values = [`%${search || ''}%`]
+      let whereClause =
+        "WHERE (t.id ILIKE $1 OR COALESCE(g.name, '') ILIKE $1 OR b.id ILIKE $1 OR b.booked_by ILIKE $1)"
+
+      if (startDate || endDate) {
+        values.push(startDate || '1900-01-01', endDate || '2999-12-31')
+        whereClause += ` AND b.start_date >= $${values.length - 1} AND b.end_date <= $${values.length}`
+      }
+
+      const countQuery = {
+        text: `
+        SELECT COUNT(*)::int AS total
+        FROM settled_transactions t
+        JOIN bookings b ON t.booking = b.id
+        LEFT JOIN guests g ON b.guest = g.id
+        ${whereClause}
+        `,
+        values: [...values]
+      }
+
+      const dataValues = [...values, parsedLimit, parsedOffset]
+      const dataQuery = {
+        text: `
+        SELECT
+          t.id,
+          COALESCE(g.name, 'Nama Kosong') AS name,
+          b.booked_by AS "bookedBy",
+          b.start_date AS "startDate",
+          b.end_date AS "endDate",
+          t.created_at AS "settledDate"
+        FROM settled_transactions t
+        JOIN bookings b ON t.booking = b.id
+        LEFT JOIN guests g ON b.guest = g.id
+        ${whereClause}
+        ORDER BY t.created_at DESC
+        LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      }
+
+      const [countRes, dataRes] = await Promise.all([
+        this._pool.query(countQuery),
+        this._pool.query(dataQuery)
+      ])
+
+      const total = countRes.rows[0]?.total || 0
+      const hasMore = parsedOffset + dataRes.rows.length < total
+
+      return {
+        total,
+        hasMore,
+        transactions: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get transactions paginated : ${error.message}`)
+    }
+  }
+
   async getTransactions(limit = 25, search = '', startDate, endDate) {
     try {
       const query = {
@@ -230,7 +310,7 @@ class TransactionService {
       }
 
       if (startDate && endDate) {
-        query.text += 'AND t.created_at >= $3 AND t.created_at <= $4'
+        query.text += " AND t.created_at >= $3::date AND t.created_at < ($4::date + interval '1 day')"
         query.values.push(startDate, endDate)
       }
 
@@ -269,6 +349,114 @@ class TransactionService {
       return rows[0].id
     } catch (error) {
       throw new Error(`Get latest invoice : ${error.message}`)
+    }
+  }
+
+  async getAnalyticsSummary(year) {
+    const targetYear = parseInt(year, 10) || new Date().getFullYear()
+    try {
+      const yearsQuery = `
+        SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year
+        FROM settled_transactions
+        ORDER BY year DESC
+      `
+
+      const monthlyQuery = {
+        text: `
+        SELECT
+          EXTRACT(MONTH FROM created_at)::int AS month,
+          COUNT(*)::int AS freq,
+          COALESCE(SUM(total_room), 0)::bigint AS "totalRoom",
+          COALESCE(SUM(total_extra), 0)::bigint AS "totalExtra",
+          COALESCE(SUM(total_fines), 0)::bigint AS "totalFines",
+          COALESCE(SUM(total_sales), 0)::bigint AS "totalSales",
+          COALESCE(SUM(discount), 0)::bigint AS discount,
+          COALESCE(SUM(total_room + total_extra + total_fines + total_sales - discount), 0)::bigint AS "grandTotal"
+        FROM settled_transactions
+        WHERE EXTRACT(YEAR FROM created_at) = $1
+        GROUP BY EXTRACT(MONTH FROM created_at)
+        ORDER BY month ASC
+        `,
+        values: [targetYear]
+      }
+
+      const sourceQuery = {
+        text: `
+        SELECT
+          COALESCE(NULLIF(TRIM(b.source), ''), 'Lainnya') AS source,
+          COUNT(*)::int AS freq,
+          COALESCE(SUM(t.total_room + t.total_extra + t.total_fines + t.total_sales - t.discount), 0)::bigint AS "grandTotal"
+        FROM settled_transactions t
+        JOIN bookings b ON t.booking = b.id
+        WHERE EXTRACT(YEAR FROM t.created_at) = $1
+        GROUP BY COALESCE(NULLIF(TRIM(b.source), ''), 'Lainnya')
+        ORDER BY "grandTotal" DESC
+        `,
+        values: [targetYear]
+      }
+
+      const [yearsRes, monthlyRes, sourceRes] = await Promise.all([
+        this._pool.query(yearsQuery),
+        this._pool.query(monthlyQuery),
+        this._pool.query(sourceQuery)
+      ])
+
+      const monthly = Array.from({ length: 12 }, (_, idx) => ({
+        month: idx + 1,
+        freq: 0,
+        totalRoom: 0,
+        totalExtra: 0,
+        totalFines: 0,
+        totalSales: 0,
+        discount: 0,
+        grandTotal: 0
+      }))
+
+      monthlyRes.rows.forEach((row) => {
+        const i = Number(row.month) - 1
+        if (i >= 0 && i < 12) {
+          monthly[i] = {
+            month: Number(row.month),
+            freq: Number(row.freq) || 0,
+            totalRoom: Number(row.totalRoom) || 0,
+            totalExtra: Number(row.totalExtra) || 0,
+            totalFines: Number(row.totalFines) || 0,
+            totalSales: Number(row.totalSales) || 0,
+            discount: Number(row.discount) || 0,
+            grandTotal: Number(row.grandTotal) || 0
+          }
+        }
+      })
+
+      const totals = monthly.reduce(
+        (acc, m) => ({
+          freq: acc.freq + m.freq,
+          totalRoom: acc.totalRoom + m.totalRoom,
+          totalExtra: acc.totalExtra + m.totalExtra,
+          totalFines: acc.totalFines + m.totalFines,
+          totalSales: acc.totalSales + m.totalSales,
+          discount: acc.discount + m.discount,
+          grandTotal: acc.grandTotal + m.grandTotal
+        }),
+        { freq: 0, totalRoom: 0, totalExtra: 0, totalFines: 0, totalSales: 0, discount: 0, grandTotal: 0 }
+      )
+
+      const availableYears = yearsRes.rows.map((r) => r.year)
+      if (!availableYears.includes(targetYear)) availableYears.unshift(targetYear)
+
+      return {
+        year: targetYear,
+        availableYears,
+        totals,
+        monthly,
+        bySource: sourceRes.rows.map((r) => ({
+          source: r.source,
+          freq: Number(r.freq) || 0,
+          grandTotal: Number(r.grandTotal) || 0
+        }))
+      }
+    } catch (error) {
+      throw new Error(`Get analytics summary : ${error.message}`)
     }
   }
 }

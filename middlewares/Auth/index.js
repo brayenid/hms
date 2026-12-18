@@ -10,6 +10,14 @@ class AuthMiddleware {
     autoBind(this)
   }
 
+  _getRequiredRoleLabel(isStrict = false) {
+    if (this.role === 'sudo') return 'Super Admin'
+    if (this.role === 'manager') return 'Manager atau Super Admin'
+    if (this.role === 'logistic') return isStrict ? 'Logistik atau Super Admin' : 'Logistik, Manager, atau Super Admin'
+    if (this.role === 'frontdesk') return 'Front Desk, Manager, atau Super Admin'
+    return 'Administrator'
+  }
+
   async validateSession(req, res, next) {
     const { user } = req.session
     if (!user) {
@@ -49,7 +57,7 @@ class AuthMiddleware {
       }
       return res.status(403).json({
         status: 'fail',
-        message: 'Anda tidak berhak mengakses layanan ini'
+        message: `Anda tidak berhak melakukan tindakan ini. Hubungi ${this._getRequiredRoleLabel(false)} untuk mengubah.`
       })
     }
 
@@ -92,7 +100,7 @@ class AuthMiddleware {
       }
       return res.status(403).json({
         status: 'fail',
-        message: 'Anda tidak berhak mengakses layanan ini'
+        message: `Anda tidak berhak melakukan tindakan ini. Hubungi ${this._getRequiredRoleLabel(true)} untuk mengubah.`
       })
     }
 

@@ -1,45 +1,30 @@
-<div class="text-sm">
-  <div class="flex flex-col gap-2">
-    <% upcomingCheckIn.forEach(checkin => { %>
-    <a href="/checkin/<%= checkin.id %>" title="Klik untuk melihat selengkapnya">
-      <div
-        class="border bg-indigo-50 hover:bg-indigo-100 dark:bg-gray-800 border-indigo-300 dark:border-gray-600 dark:text-white p-3 rounded flex flex-col gap-1 relative">
-        <div class="flex justify-between items-center">
-          <p><%= (checkin.startDate).split('-').reverse().join('-') %></p>
-          <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 256 256">
-              <path
-                fill="currentColor"
-                d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32" />
-            </svg>
-          </div>
-          <p><%= (checkin.endDate).split('-').reverse().join('-') %></p>
+<div class="flex flex-col divide-y divide-gray-100 dark:divide-gray-700 -mx-1">
+  <% upcomingCheckIn.forEach(checkin => { const todayFlag = isToday(checkin.startDate); %>
+  <a
+    href="/checkin/<%= checkin.id %>"
+    title="Klik untuk melihat detail check-in"
+    class="group flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="shrink-0 w-11 h-9 rounded-lg bg-indigo-50 dark:bg-gray-700 border border-indigo-200 dark:border-gray-600 flex items-center justify-center">
+        <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">#<%= checkin.number || '-' %></span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <p class="text-sm font-medium text-gray-900 dark:text-white truncate"><%= checkin.bookedBy %></p>
+          <% if (todayFlag) { %>
+          <span class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-600 text-white">Hari Ini</span>
+          <% } %>
         </div>
-        <div class="flex items-center gap-2 justify-end mt-1">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 256 256">
-            <g fill="currentColor">
-              <path d="M192 96a64 64 0 1 1-64-64a64 64 0 0 1 64 64" opacity=".2" />
-              <path
-                d="M230.92 212c-15.23-26.33-38.7-45.21-66.09-54.16a72 72 0 1 0-73.66 0c-27.39 8.94-50.86 27.82-66.09 54.16a8 8 0 1 0 13.85 8c18.84-32.56 52.14-52 89.07-52s70.23 19.44 89.07 52a8 8 0 1 0 13.85-8M72 96a56 56 0 1 1 56 56a56.06 56.06 0 0 1-56-56" />
-            </g>
-          </svg>
-          <p><%= checkin.bookedBy %></p>
-        </div>
-        <% if (isToday(checkin.startDate)) { %>
-        <div class="absolute left-2 bottom-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-700" viewBox="0 0 256 256">
-            <path
-              fill="currentColor"
-              d="M232 128c0 12.5-17.8 22-22.7 33.7s1.4 30.6-7.8 39.8s-28.5 3.1-39.8 7.8S140.5 232 128 232s-22-17.8-33.7-22.7s-30.6 1.4-39.8-7.8s-3.1-28.5-7.8-39.8S24 140.5 24 128s17.8-22 22.7-33.7s-1.4-30.6 7.8-39.8s28.5-3.1 39.8-7.8S115.5 24 128 24s22 17.8 33.7 22.7s30.6-1.4 39.8 7.8s3.1 28.5 7.8 39.8S232 115.5 232 128Z"
-              opacity=".2" />
-            <path
-              fill="currentColor"
-              d="M225.9 102.8c-3.8-3.9-7.7-8-9.2-11.5s-1.4-8.7-1.5-14c-.1-9.7-.3-20.8-8-28.5s-18.8-7.9-28.5-8c-5.3-.1-10.7-.2-14-1.5s-7.6-5.4-11.5-9.2C146.3 23.5 138.4 16 128 16s-18.3 7.5-25.2 14.1c-3.9 3.8-8 7.7-11.5 9.2s-8.7 1.4-14 1.5c-9.7.1-20.8.3-28.5 8s-7.9 18.8-8 28.5c-.1 5.3-.2 10.7-1.5 14s-5.4 7.6-9.2 11.5C23.5 109.7 16 117.6 16 128s7.5 18.3 14.1 25.2c3.8 3.9 7.7 8 9.2 11.5s1.4 8.7 1.5 14c.1 9.7.3 20.8 8 28.5s18.8 7.9 28.5 8c5.3.1 10.7.2 14 1.5s7.6 5.4 11.5 9.2c6.9 6.6 14.8 14.1 25.2 14.1s18.3-7.5 25.2-14.1c3.9-3.8 8-7.7 11.5-9.2s8.7-1.4 14-1.5c9.7-.1 20.8-.3 28.5-8s7.9-18.8 8-28.5c.1-5.3.2-10.7 1.5-14s5.4-7.6 9.2-11.5c6.6-6.9 14.1-14.8 14.1-25.2s-7.5-18.3-14.1-25.2Zm-11.6 39.3c-4.8 5-9.7 10.2-12.4 16.5s-2.6 13.1-2.7 19.8s-.2 14.4-3.3 17.5s-10.4 3.2-17.5 3.3s-13.7.2-19.8 2.7s-11.5 7.6-16.5 12.4S132 224 128 224s-9.1-4.9-14.1-9.7s-10.2-9.7-16.5-12.4s-13.1-2.6-19.8-2.7s-14.4-.2-17.5-3.3s-3.2-10.4-3.3-17.5s-.2-13.7-2.7-19.8s-7.6-11.5-12.4-16.5S32 132 32 128s4.9-9.1 9.7-14.1s9.7-10.2 12.4-16.5s2.6-13.1 2.7-19.8s.2-14.4 3.3-17.5s10.4-3.2 17.5-3.3s13.7-.2 19.8-2.7s11.5-7.6 16.5-12.4S124 32 128 32s9.1 4.9 14.1 9.7s10.2 9.7 16.5 12.4s13.1 2.6 19.8 2.7s14.4.2 17.5 3.3s3.2 10.4 3.3 17.5s.2 13.7 2.7 19.8s7.6 11.5 12.4 16.5S224 124 224 128s-4.9 9.1-9.7 14.1ZM120 136V80a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12Z" />
-          </svg>
-        </div>
-        <% } %>
-      </div></a
-    >
-    <% }) %>
-  </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums mt-0.5">
+          <%= (checkin.startDate).split('-').reverse().join('/') %>
+          <span class="mx-1 text-gray-400">&rarr;</span>
+          <%= (checkin.endDate).split('-').reverse().join('/') %>
+        </p>
+      </div>
+    </div>
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-transform group-hover:translate-x-0.5" viewBox="0 0 256 256">
+      <path fill="currentColor" d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32" />
+    </svg>
+  </a>
+  <% }) %>
 </div>

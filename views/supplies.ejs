@@ -1,231 +1,300 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="flex gap-4 flex-col">
-    <div class="content_container">
-      <h2 class="subhead">Kelola Barang Keluar/Masuk</h2>
-      <form id="form-goods" class="main_form">
-        <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
-          <div class="lg:col-span-2">
-            <label for="goods">Barang</label>
-            <select id="goods">
-              <option>-- Pilih Barang --</option>
-              <% goods.forEach(good => { %>
-              <option value="<%= good.id %>"><%= good.name %></option>
-              <% }) %>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="supplier">Keterangan/Supplier</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="supplier"
-              id="supplier"
-              placeholder="Masukan keterangan atau nama supplier"
-              required=""
-              value="<%= query.supplier || '' %>" />
-          </div>
-          <div class="lg:col-span-2">
-            <label for="quantity">Kuantitas</label>
-            <input
-              autocomplete="off"
-              autofocus
-              type="number"
-              name="quantity"
-              id="quantity"
-              placeholder="Masukan kuantitas barang"
-              required="" />
-          </div>
-          <div class="lg:col-span-2">
-            <label for="price">Harga Total Pembelian</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="price"
-              id="price"
-              placeholder="Masukan harga barang dalam angka"
-              required="" />
-          </div>
-        </div>
-        <button type="submit">Tambah</button>
-      </form>
-    </div>
-    <div class="content_container" id="supplied-list">
-      <h2 class="subhead">Riwayat Barang Keluar/Masuk</h2>
-      <div
-        class="lg:col-span-4 flex items-center w-full p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
-        role="alert">
-        <svg
-          class="flex-shrink-0 inline w-4 h-4 me-3"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="currentColor"
-          viewBox="0 0 20 20">
-          <path
-            d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-        </svg>
-        <span class="sr-only">Info</span>
-        <div>
-          Jika terdapat kesalahan peng-inputan data, data masih dapat dihapus dalam waktu 120 menit. Jika terlewat,
-          hanya Super Admin yang dapat melakukan penghapusan.
-          <strong>Penghapusan lebih dari 120 menit tidak akan memengaruhi saldo.</strong>
-        </div>
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Riwayat Barang Keluar / Masuk',
+    subtitle: 'Catat pasokan barang masuk/keluar beserta pengeluaran pembelian.',
+    badge: `${totalSupplies} riwayat`
+  }) %>
+    <div
+      class="flex items-start gap-2.5 p-3 mb-4 text-xs text-blue-800 rounded-lg bg-blue-50 border border-blue-200 dark:bg-gray-700 dark:border-gray-600 dark:text-blue-300"
+      role="alert">
+      <svg class="w-4 h-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
+      </svg>
+      <div>
+        Data dapat dihapus dalam 120 menit setelah input. Lewat 120 menit hanya Super Admin yang dapat menghapus dan <span class="font-medium">tidak akan memengaruhi saldo</span>.
       </div>
-      <%- include('partials/supply-table-header.ejs') %>
-      <div class="table_container">
-        <table id="table-goods" class="table_fb">
-          <thead class="table_fb__head">
-            <tr>
-              <th scope="col">Barang</th>
-              <th scope="col">Keterangan/Supplier</th>
-              <th scope="col">Kuantitas</th>
-              <th scope="col">Pengeluaran (Rp)</th>
-              <th scope="col">Tanggal</th>
-              <th scope="col">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="table_fb__body">
-            <% if (supplies.length) { %> <% supplies.forEach(supply => { %>
-            <tr>
-              <td class="px-6 py-4 text-left"><%= supply.name %></td>
-              <td class="px-6 py-4 text-left"><%= supply.supplier %></td>
-              <td class="px-6 py-4"><%= supply.quantity %></td>
-              <td class="px-6 py-4"><%= addSeparator(supply.price) %></td>
-              <td class="px-6 py-4"><%= moment(supply.settledDate).format('DD/MM/YYYY, HH:mm') %></td>
-              <td class="px-6 py-4">
-                <a class="cursor-pointer" onClick="deleteSupply('<%= supply.id %>')">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" viewBox="0 0 256 256">
-                    <g fill="currentColor">
-                      <path d="M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56Z" opacity=".2" />
-                      <path
-                        d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0" />
-                    </g>
-                  </svg>
-                </a>
+    </div>
+
+    <%- include('partials/supply-table-header.ejs') %>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-supplies" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Barang</th>
+            <th scope="col" class="px-4 py-3 font-medium">Keterangan / Supplier</th>
+            <th scope="col" class="px-4 py-3 font-medium text-center">Kuantitas</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Pengeluaran (Rp)</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Tanggal</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (supplies.length) { %>
+            <% supplies.forEach(supply => { %>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap"><%= supply.name %></td>
+              <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-300"><%= supply.supplier %></td>
+              <td class="px-4 py-3 text-center font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap"><%= supply.quantity %></td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+                Rp <%= addSeparator(supply.price) %>
+              </td>
+              <td class="px-4 py-3 text-right text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
+                <%= moment(supply.settledDate).format('DD/MM/YYYY, HH:mm') %>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="deleteSupply('<%= supply.id %>')"
+                  title="Hapus riwayat"
+                  class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-gray-600 rounded-md transition-colors cursor-pointer">
+                  Hapus
+                </button>
               </td>
             </tr>
-            <% }) %> <% } else { %>
-            <tr>
-              <td class="px-6 py-4" colspan="6">Tidak ada data</td>
-            </tr>
-            <% } %>
-          </tbody>
-        </table>
+            <% }) %>
+          <% } else { %>
+          <tr>
+            <td class="px-4 py-6 text-center text-xs text-gray-400" colspan="6">Tidak ada data riwayat barang.</td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-supplies',
+      loaded: supplies.length,
+      total: totalSupplies,
+      hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
+</section>
+
+<!-- Reusable Modal: Catat Barang Keluar/Masuk -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-add-supply',
+  title: 'Catat Barang Keluar / Masuk',
+  subtitle: 'Input stok masuk/keluar beserta total pengeluaran pembelian.',
+  maxWidth: 'max-w-lg'
+}) %>
+  <form id="form-goods" class="flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="goods" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Barang</label>
+        <select
+          id="goods"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+          required>
+          <option value="" disabled selected>-- Pilih Barang --</option>
+          <% goods.forEach(good => { %>
+          <option value="<%= good.id %>"><%= good.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="supplier" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Keterangan / Supplier</label>
+        <input
+          autocomplete="off"
+          type="text"
+          name="supplier"
+          id="supplier"
+          placeholder="Nama supplier / keterangan"
+          value="<%= query.supplier || '' %>"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+          required />
+      </div>
+      <div>
+        <label for="quantity" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Kuantitas</label>
+        <input
+          autocomplete="off"
+          type="number"
+          name="quantity"
+          id="quantity"
+          placeholder="Contoh: 10"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+          required />
+      </div>
+      <div>
+        <label for="price" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Harga Total Pembelian (Rp)</label>
+        <input
+          autocomplete="off"
+          type="text"
+          name="price"
+          id="price"
+          placeholder="Contoh: 150.000"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+          required />
       </div>
     </div>
-  </div>
-</section>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        variant: 'secondary',
+        size: 'md',
+        attrs: 'data-modal-close="modal-add-supply"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Data',
+        type: 'submit',
+        variant: 'primary',
+        size: 'md'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
-  // DELETE STUFF
   const deleteSupply = async (id) => {
     const { isConfirmed } = await Swal.fire({
-      title: 'Yakin menghapus data barang ini?',
-      icon: 'question',
+      title: 'Hapus data riwayat barang?',
+      text: 'Data yang dihapus tidak dapat dikembalikan.',
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Hapus'
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
     })
 
-    if (isConfirmed) {
-      try {
-        const { message } = (await axios.delete(`/api/supplies/${id}`)).data
-        await Swal.fire({
-          title: 'Berhasil!',
-          text: message,
-          icon: 'success',
-          confirmButtonText: 'Oke!'
-        })
-        location.replace('/supplies<%= query.supplier ? `?supplier=${query.supplier}` : "" %>')
-      } catch (error) {
-        const errMessage = error.response.data.message
-        await Swal.fire({
-          title: 'Error!',
-          text: errMessage,
-          icon: 'error',
-          confirmButtonText: 'Tutup'
-        })
-      }
+    if (!isConfirmed) return
+
+    try {
+      const { message } = (await axios.delete(`/api/supplies/${id}`)).data
+      await Swal.fire({
+        title: 'Data Dihapus',
+        text: message,
+        icon: 'success',
+        confirmButtonColor: '#2563eb',
+        confirmButtonText: 'Oke'
+      })
+      location.replace('/supplies<%= query.supplier ? `?supplier=${query.supplier}` : "" %>')
+    } catch (error) {
+      const errMessage = error.response?.data?.message || error.message
+      await Swal.fire({
+        title: 'Gagal Menghapus',
+        text: errMessage,
+        icon: 'error',
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Tutup'
+      })
     }
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    // CURRENCY STUFF
-    const addCurrency = (number, currency) => {
-      const processed = number
+  document.addEventListener('DOMContentLoaded', () => {
+    const addCurrency = (number) => {
+      return number
         .split('.')
         .join('')
         .toString()
         .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      if (currency) {
-        return `${currency}. ${processed}`
-      }
-      return processed
     }
     const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
+      const parts = Number(number || 0).toString().split('.')
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
+      return parts.join('.')
+    }
+    const removeCurrency = (number) => parseFloat(number.toString().replace(/\./g, '')) || 0
+    const sanitizeNonNumber = (value) => value.replace(/[^0-9.]/g, '')
 
-      return formattedNumber
-    }
-    const removeCurrency = (number) => {
-      return parseFloat(number.toString().replace(/\./g, ''))
-    }
-    const sanitizeNonNumber = (value) => {
-      return value.replace(/[^0-9.]/g, '')
-    }
-    const input = document.querySelector('#price')
-    input.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
-      e.target.value = addCurrency(e.target.value)
+    const priceInput = document.querySelector('#price')
+    priceInput.addEventListener('input', (e) => {
+      e.target.value = addCurrency(sanitizeNonNumber(e.target.value))
     })
 
-    // FORM STUFF
-    const formgoods = document.querySelector('#form-goods')
-    formgoods.addEventListener('submit', async (e) => {
-      e.preventDefault()
+    // LOAD MORE SUPPLIES
+    let loadedSupplies = Number('<%= supplies.length %>')
+    const pageLimit = Number('<%= query.limit || 25 %>') || 25
+    const suppliesTbody = document.querySelector('#table-supplies tbody')
 
-      const goods = formgoods.querySelector('#goods').value
-      const quantity = formgoods.querySelector('#quantity').value
-      const price = removeCurrency(formgoods.querySelector('#price').value)
-      const supplier = formgoods.querySelector('#supplier').value
+    const buildSupplyRow = (supply) => `
+      <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">${supply.name}</td>
+        <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">${supply.supplier}</td>
+        <td class="px-4 py-3 text-center font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">${supply.quantity}</td>
+        <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+          Rp ${addSeparator(supply.price)}
+        </td>
+        <td class="px-4 py-3 text-right text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
+          ${moment(supply.settledDate).format('DD/MM/YYYY, HH:mm')}
+        </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          <button
+            type="button"
+            onclick="deleteSupply('${supply.id}')"
+            title="Hapus riwayat"
+            class="inline-flex items-center px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-gray-600 rounded-md transition-colors cursor-pointer">
+            Hapus
+          </button>
+        </td>
+      </tr>
+    `
 
-      const payload = {
-        goods,
-        quantity,
-        price,
-        supplier
+    window.bindUiLoadMore('loadmore-supplies', async () => {
+      const params = new URLSearchParams(window.location.search)
+      params.set('limit', pageLimit)
+      params.set('offset', loadedSupplies)
+
+      const { supplies = [], total = 0, hasMore = false } = (
+        await axios.get(`/api/supplies?${params.toString()}`)
+      ).data.data
+
+      if (supplies.length) {
+        suppliesTbody.insertAdjacentHTML('beforeend', supplies.map(buildSupplyRow).join(''))
+        loadedSupplies += supplies.length
       }
 
+      window.updateUiLoadMore('loadmore-supplies', {
+        loaded: loadedSupplies,
+        total,
+        hasMore
+      })
+    })
+
+    // ADD SUPPLY
+    const formGoods = document.querySelector('#form-goods')
+    formGoods.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const goods = formGoods.querySelector('#goods').value
+      const supplier = formGoods.querySelector('#supplier').value
+      const quantity = Number(formGoods.querySelector('#quantity').value)
+      const price = removeCurrency(priceInput.value)
+
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin menambahkan barang masuk baru?',
+        title: 'Simpan data barang masuk/keluar?',
+        text: 'Stok barang dan saldo logistik akan otomatis diperbarui.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Simpan',
+        cancelButtonText: 'Batal'
       })
 
-      if (isConfirmed) {
-        try {
-          const { message } = (await axios.post('/api/supplies', payload)).data
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: message,
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.replace(`/supplies?supplier=${supplier}`)
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      if (!isConfirmed) return
+
+      try {
+        await axios.post('/api/supplies', { goods, supplier, quantity, price })
+        window.closeUiModal('modal-add-supply')
+        await Swal.fire({
+          title: 'Data Disimpan',
+          text: 'Riwayat barang masuk/keluar berhasil dicatat.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.replace(`/supplies?supplier=${encodeURIComponent(supplier)}`)
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Menyimpan',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
   })

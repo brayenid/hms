@@ -90,15 +90,16 @@ class BookingController {
       }
       await this._pool.query('BEGIN') // TRANSACTION
 
-      await this.roomService.getRoomById(room)
+      const { number: roomNum } = await this.roomService.getRoomById(room)
       await this.service.getBookInfo({ startDate, endDate, room })
       await this.roomService.checkRoomAvailability(room)
       await this.roomService.checkRoomCleanliness(room, checkedIn)
       const bookingId = await this.service.addBooking(payload)
+      const fmtRange = `${startDate.split('-').reverse().join('/')} - ${endDate.split('-').reverse().join('/')}`
       if (checkedIn) {
-        await this.logService.addLog(`Booking baru : ${startDate} > ${endDate} (Direct_Check-In)`, id)
+        await this.logService.addLog(`Booking & Check-In langsung: ${bookedBy} · Kamar #${roomNum} (${fmtRange})`, id)
       } else {
-        await this.logService.addLog(`Booking baru : ${startDate} > ${endDate}`, id)
+        await this.logService.addLog(`Booking baru: ${bookedBy} · Kamar #${roomNum} (${fmtRange})`, id)
       }
       if (paid > 0) {
         await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid })
@@ -112,8 +113,10 @@ class BookingController {
       })
     } catch (error) {
       await this._pool.query('ROLLBACK') // TRANSACTION
+      const isDirtyErr = /kotor|belum bersih|dibersihkan/i.test(error.message || '')
       return res.status(400).json({
         status: 'fail',
+        code: isDirtyErr ? 'ROOM_DIRTY' : undefined,
         message: error.message
       })
     }
@@ -212,9 +215,12 @@ class BookingController {
   }
 
   async getBookInfoByCheckIn(req, res) {
-    const { limit, start, end, search } = req.query
+    const { limit, offset, start, end, search } = req.query
     try {
-      const response = await this.service.getBookInfoByCheckIn(limit, start, end, search)
+      const response =
+        offset !== undefined
+          ? await this.service.getBookInfoByCheckInPaginated(limit, offset, start, end, search)
+          : await this.service.getBookInfoByCheckIn(limit, start, end, search)
 
       return res.status(200).json({
         status: 'success',
@@ -229,9 +235,12 @@ class BookingController {
   }
 
   async getBookInfoByCheckOut(req, res) {
-    const { limit, start, end, search } = req.query
+    const { limit, offset, start, end, search } = req.query
     try {
-      const response = await this.service.getBookInfoByCheckOut(limit, start, end, search)
+      const response =
+        offset !== undefined
+          ? await this.service.getBookInfoByCheckOutPaginated(limit, offset, start, end, search)
+          : await this.service.getBookInfoByCheckOut(limit, start, end, search)
 
       return res.status(200).json({
         status: 'success',
@@ -246,17 +255,36 @@ class BookingController {
   }
 
   async patchBooking(req, res) {
-    const { deposit } = req.body
+    const { deposit, startDate, endDate, room } = req.body
     const { id: adminId } = req.session.user
     const { bookId } = req.params
-    const payload = {
-      deposit,
-      admin: adminId,
-      id: bookId
-    }
 
     try {
-      await this.service.patchBooking(payload)
+      if (startDate && endDate && room) {
+        const result = await this.service.patchBookingSchedule({
+          id: bookId,
+          startDate,
+          endDate,
+          room,
+          admin: adminId
+        })
+        await this.logService.addLog(
+          `Ubah jadwal/kamar booking (${bookId}) -> #${result.roomNumber} (${startDate} s/d ${endDate})`,
+          adminId
+        )
+
+        return res.status(200).json({
+          status: 'success',
+          message: 'Jadwal dan kamar booking berhasil diubah',
+          data: result
+        })
+      }
+
+      await this.service.patchBooking({
+        deposit,
+        admin: adminId,
+        id: bookId
+      })
 
       return res.status(200).json({
         status: 'success',
@@ -281,19 +309,27 @@ class BookingController {
 
       await this.service.validateBookingBeforeRemove(bookId)
       const { startDate, endDate, room, paid, deposit } = await this.service.removeBooking(bookId)
+      const { number: roomNum } = await this.roomService.getRoomById(room)
+      const { reversedAmount } = await this.roomTransactionLogsService.reverseAllRemainingPayment(bookId)
       await this.cancelledService.addCancelled({ bookedBy, startDate, endDate, room, paid, admin: id, deposit })
-      await this.logService.addLog(`Penghapusan booking : ${bookedBy}`, id)
+      await this.logService.addLog(
+        `Batalkan booking: ${bookedBy} · Kamar #${roomNum}${reversedAmount ? ` (Pembalik: -Rp ${this._addSeparator(reversedAmount)})` : ''}`,
+        id
+      )
 
       await this._pool.query('COMMIT') // TRANSACTION
 
       return res.status(200).json({
         status: 'success',
-        message: 'Booking berhasil dihapus'
+        message: 'Booking berhasil dihapus',
+        data: { reversedAmount }
       })
     } catch (error) {
       await this._pool.query('ROLLBACK') // TRANSACTION
+      const isDirtyErr = /kotor|belum bersih|dibersihkan/i.test(error.message || '')
       return res.status(400).json({
         status: 'fail',
+        code: isDirtyErr ? 'ROOM_DIRTY' : undefined,
         message: error.message
       })
     }
@@ -332,11 +368,19 @@ class BookingController {
       if (guest && guest !== '0') {
         await this.guestService.getGuestById(guest)
       }
-      const { room } = await this.service.getBookInfoById(bookId)
-      await this.roomService.checkRoomCleanliness(room, true)
+      const { room, bookedBy } = await this.service.getBookInfoById(bookId)
+      const { number: roomNum } = await this.roomService.getRoomById(room)
+      const { forceClean } = req.body
+      if (forceClean) {
+        await this.roomService.patchRoomCleaniness(room, 'clean')
+        await this.logService.addLog(`Kamar #${roomNum} ditandai bersih (force check-in)`, admin)
+      } else {
+        await this.roomService.checkRoomCleanliness(room, true)
+      }
       await this.service.getActiveBookByRoom(room)
       await this.service.checkInBooking(payload)
-      await this.logService.addLog(`Check-in baru : ${startDate} > ${endDate}`, admin)
+      const fmtRange = `${startDate.split('-').reverse().join('/')} - ${endDate.split('-').reverse().join('/')}`
+      await this.logService.addLog(`Check-In: ${bookedBy} · Kamar #${roomNum} (${fmtRange})`, admin)
       if (pay !== 0) {
         await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookId, paid: pay })
       }
@@ -349,6 +393,75 @@ class BookingController {
       })
     } catch (error) {
       await this._pool.query('ROLLBACK') // TRANSACTION
+      const isDirtyErr = /kotor|belum bersih|dibersihkan/i.test(error.message || '')
+      return res.status(400).json({
+        status: 'fail',
+        code: isDirtyErr ? 'ROOM_DIRTY' : undefined,
+        message: error.message
+      })
+    }
+  }
+
+  async undoCheckIn(req, res) {
+    const { id: admin } = req.session.user
+    const { bookId: id } = req.params
+
+    try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
+      const bookInfo = await this.service.getBookInfoById(id)
+      const { number: roomNum } = await this.roomService.getRoomById(bookInfo.room)
+      const { reversedAmount, remainingPaid } = await this.roomTransactionLogsService.reverseLatestPayment(id)
+
+      await this.service.undoCheckIn({ admin, id, bookInfo, paid: remainingPaid })
+      await this.logService.addLog(
+        `Batalkan Check-In: ${bookInfo.bookedBy} · Kamar #${roomNum}${reversedAmount ? ` (Pembalik: -Rp ${this._addSeparator(reversedAmount)})` : ''}`,
+        admin
+      )
+      await this._pool.query('COMMIT') // TRANSACTION
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Pembatalan Check In berhasil',
+        data: { reversedAmount, remainingPaid }
+      })
+    } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
+
+      return res.status(400).json({
+        status: 'fail',
+        message: error.message
+      })
+    }
+  }
+
+  async undoCheckOut(req, res) {
+    const { id: admin } = req.session.user
+    const { bookId, invoice } = req.body
+
+    try {
+      await this._pool.query('BEGIN') // TRANSACTION
+
+      const bookInfo = await this.service.getBookInfoById(bookId)
+      const { number: roomNum } = await this.roomService.getRoomById(bookInfo.room)
+      await this.transactionService.removeTransactionById(invoice)
+      const { reversedAmount, remainingPaid } = await this.roomTransactionLogsService.reverseLatestPayment(bookId)
+      await this.service.undoCheckOut({ id: bookId, admin, paid: remainingPaid })
+      await this.logService.addLog(
+        `Batalkan Check-Out: ${bookInfo.bookedBy} · Kamar #${roomNum} (${invoice})${reversedAmount ? ` (Pembalik: -Rp ${this._addSeparator(reversedAmount)})` : ''}`,
+        admin
+      )
+
+      await this._pool.query('COMMIT') // TRANSACTION
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Status Check Out dibatalkan',
+        data: { reversedAmount, remainingPaid }
+      })
+    } catch (error) {
+      await this._pool.query('ROLLBACK') // TRANSACTION
+
       return res.status(400).json({
         status: 'fail',
         message: error.message
@@ -357,7 +470,7 @@ class BookingController {
   }
 
   async checkOutBooking(req, res) {
-    const { fines, paid, discount, roomNumber, pay } = req.body
+    const { fines, paid, discount, roomNumber, pay, guest } = req.body
     const { bookId } = req.params
     const { id: admin } = req.session.user
 
@@ -369,6 +482,9 @@ class BookingController {
     }
 
     try {
+      if (!Number(guest)) {
+        throw new Error('Tindakan tidak sesuai')
+      }
       await this._pool.query('BEGIN') // TRANSACTION
 
       const { room: roomId, totalRoom, totalExtra } = await this.service.checkOutBooking(payload)
@@ -406,8 +522,10 @@ class BookingController {
       })
     } catch (error) {
       await this._pool.query('ROLLBACK') // TRANSACTION
+      const isDirtyErr = /kotor|belum bersih|dibersihkan/i.test(error.message || '')
       return res.status(400).json({
         status: 'fail',
+        code: isDirtyErr ? 'ROOM_DIRTY' : undefined,
         message: error.message
       })
     }
@@ -450,8 +568,10 @@ class BookingController {
       })
     } catch (error) {
       await this._pool.query('ROLLBACK') // TRANSACTION
+      const isDirtyErr = /kotor|belum bersih|dibersihkan/i.test(error.message || '')
       return res.status(400).json({
         status: 'fail',
+        code: isDirtyErr ? 'ROOM_DIRTY' : undefined,
         message: error.message
       })
     }
@@ -459,8 +579,8 @@ class BookingController {
 
   async bookingStatistic(req, res) {
     try {
-      const { limit } = req.query
-      const response = await this.service.bookingStatistic(limit)
+      const { start, end } = req.query
+      const response = await this.service.bookingStatistic(start, end)
 
       return res.status(200).json({
         status: 'success',
@@ -533,8 +653,13 @@ class BookingController {
 
       await this._pool.query('BEGIN') // TRANSACTION
       checkAvailability()
+      const bookInfo = await this.service.getBookInfoById(bookingId)
+      const { number: roomNum } = await this.roomService.getRoomById(bookInfo.room)
       await this.service.extendRoom({ bookingId, endDate, roomPrice })
-      await this.logService.addLog(`Pembaharuan durasi menginap : ${bookingId}`, adminId)
+      await this.logService.addLog(
+        `Perpanjang menginap: ${bookInfo.bookedBy} · Kamar #${roomNum} (s/d ${endDate.split('-').reverse().join('/')})`,
+        adminId
+      )
 
       await this._pool.query('COMMIT') // TRANSACTION
 
@@ -560,11 +685,16 @@ class BookingController {
     try {
       await this._pool.query('BEGIN') // TRANSACTION
 
+      const bookInfo = await this.service.getBookInfoById(bookingId)
+      const { number: roomNum } = await this.roomService.getRoomById(bookInfo.room)
       await this.service.payOffBook({ newPaid, bookingId })
       if (newPaid !== 0) {
         await this.roomTransactionLogsService.addRoomTransactionLogs({ booking: bookingId, paid: newPaid })
       }
-      await this.logService.addLog(`Pelunasan pembayaran : ${bookingId}`, adminId)
+      await this.logService.addLog(
+        `Pelunasan pembayaran: ${bookInfo.bookedBy} · Kamar #${roomNum} (Rp ${this._addSeparator(newPaid)})`,
+        adminId
+      )
 
       await this._pool.query('COMMIT') // TRANSACTION
 

@@ -1,0 +1,32 @@
+<%
+  const _title = typeof title !== 'undefined' ? title : ''
+  const _subtitle = typeof subtitle !== 'undefined' ? subtitle : ''
+  const _badge = typeof badge !== 'undefined' ? badge : ''
+  const _actionHref = typeof actionHref !== 'undefined' ? actionHref : ''
+  const _actionLabel = typeof actionLabel !== 'undefined' ? actionLabel : 'Selengkapnya'
+  const _extraClass = typeof extraClass !== 'undefined' ? extraClass : ''
+%>
+<div class="rounded-xl bg-white dark:bg-gray-800 ui-mui-card flex flex-col min-w-0 <%= _extraClass %>">
+  <% if (_title || _actionHref || _badge) { %>
+  <div class="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-gray-100 dark:border-gray-700">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <% if (_title) { %>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white truncate"><%= _title %></h2>
+        <% } %>
+        <% if (_badge) { %>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200"><%= _badge %></span>
+        <% } %>
+      </div>
+      <% if (_subtitle) { %>
+      <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400"><%= _subtitle %></p>
+      <% } %>
+    </div>
+    <% if (_actionHref) { %>
+    <a href="<%= _actionHref %>" class="shrink-0 text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline mt-0.5">
+      <%= _actionLabel %> &raquo;
+    </a>
+    <% } %>
+  </div>
+  <% } %>
+  <div class="p-4 flex-1">

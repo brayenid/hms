@@ -1,57 +1,138 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Daftar Check-Out Yang Akan Datang</h2>
-    <%- include('partials/checkout-table-header') %>
-    <div class="table_container">
-      <table id="table-cats" class="table_fb">
-        <thead class="table_fb__head">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Tamu Sedang Menginap',
+    subtitle: 'Daftar tamu aktif yang sedang menempati kamar dan jadwal check-out.'
+  }) %>
+    <%- include('partials/checkout-table-header.ejs') %>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-checkout" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
           <tr>
-            <th scope="col">Tamu</th>
-            <th scope="col">Kamar</th>
-            <th scope="col">Check In</th>
-            <th scope="col">Check Out</th>
-            <th scope="col">Aksi</th>
+            <th scope="col" class="px-4 py-3 font-medium">Tamu</th>
+            <th scope="col" class="px-4 py-3 font-medium">Kamar</th>
+            <th scope="col" class="px-4 py-3 font-medium">Check-In</th>
+            <th scope="col" class="px-4 py-3 font-medium">Check-Out</th>
+            <th scope="col" class="px-4 py-3 font-medium">Status</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="table_fb__body">
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
           <tr>
-            <td class="px-6 py-4" colspan="6">Memuat...</td>
+            <td class="px-4 py-6 text-center text-xs text-gray-400" colspan="6">Memuat...</td>
           </tr>
         </tbody>
       </table>
     </div>
-  </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-checkout',
+      loaded: 0,
+      total: 0,
+      hasMore: false
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
-    // LOAD BOOKINGS
-    let bookings = []
-    const response = await axios.get(
-      '/api/bookings/checkout?search=<%= query.search %>&start=<%= query.start %>&end=<%= query.end %>'
-    )
-    bookings = response.data.data
-    const tableBody = document.querySelector('#table-cats tbody')
-    if (bookings.length) {
-      tableBody.innerHTML = ''
-      bookings.forEach((data) => {
-        const element = `
-          <tr>
-            <td>${data.name}</td>
-            <td>${data.room}</td>
-            <td>${data.startDate.split('-').reverse().join('-')}</td>
-            <td>${data.endDate.split('-').reverse().join('-')}</td>
-            <td><a class="text-blue-500 hover:underline" href="/checkout/${data.id}">Check-Out</a></td>
-          </tr>
-          `
-        tableBody.innerHTML += element
-      })
-    } else {
-      const element = `
-          <tr>
-            <td colspan="6">Tidak ada data !</td>
-          </tr>
-          `
-      tableBody.innerHTML = element
+    const PAGE_LIMIT = 20
+    let loadedCount = 0
+    const tableBody = document.querySelector('#table-checkout tbody')
+
+    const now = new Date()
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const formatDate = (d) => String(d).slice(0, 10).split('-').reverse().join('/')
+
+    const getStatusBadge = (endDate) => {
+      const endStr = String(endDate).slice(0, 10)
+      if (endStr < todayStr) {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-gray-700 dark:text-red-400">Lewat Jadwal</span>'
+      }
+      if (endStr === todayStr) {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-gray-700 dark:text-amber-400">Check-Out Hari Ini</span>'
+      }
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-700 dark:bg-gray-700 dark:text-teal-400">Sedang Menginap</span>'
     }
+
+    const buildRow = (data) => {
+      const guestName = data.name || data.bookedBy || '-'
+      const subText = data.source || '-'
+
+      return `
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+          <td class="px-4 py-3">
+            <div class="font-medium text-gray-900 dark:text-white">${guestName}</div>
+            <div class="text-[11px] text-gray-400">${subText}</div>
+          </td>
+          <td class="px-4 py-3 font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+            #${data.number}
+          </td>
+          <td class="px-4 py-3 text-xs tabular-nums whitespace-nowrap">${formatDate(data.startDate)}</td>
+          <td class="px-4 py-3 text-xs tabular-nums whitespace-nowrap">${formatDate(data.endDate)}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${getStatusBadge(data.endDate)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <a
+              href="/checkout/${data.id}"
+              class="inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 px-2.5 py-1.5 text-xs">
+              Check-Out
+            </a>
+          </td>
+        </tr>
+      `
+    }
+
+    const fetchCheckOuts = async (append = false) => {
+      try {
+        const params = new URLSearchParams({
+          search: '<%= query.search || "" %>',
+          start: '<%= query.start || "" %>',
+          end: '<%= query.end || "" %>',
+          limit: PAGE_LIMIT,
+          offset: append ? loadedCount : 0
+        })
+
+        const { bookings = [], total = 0, hasMore = false } = (
+          await axios.get(`/api/bookings/checkout?${params.toString()}`)
+        ).data.data
+
+        if (append) {
+          tableBody.insertAdjacentHTML('beforeend', bookings.map(buildRow).join(''))
+          loadedCount += bookings.length
+        } else {
+          loadedCount = bookings.length
+          if (!bookings.length) {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="6" class="px-4 py-6 text-center text-xs text-gray-400">
+                  Tidak ada tamu yang sedang menginap.
+                </td>
+              </tr>
+            `
+          } else {
+            tableBody.innerHTML = bookings.map(buildRow).join('')
+          }
+        }
+
+        window.updateUiLoadMore('loadmore-checkout', {
+          loaded: loadedCount,
+          total,
+          hasMore
+        })
+      } catch (err) {
+        if (!append) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-4 py-6 text-center text-xs text-red-500">
+                Gagal memuat data check-out.
+              </td>
+            </tr>
+          `
+        }
+      }
+    }
+
+    window.bindUiLoadMore('loadmore-checkout', () => fetchCheckOuts(true))
+    await fetchCheckOuts(false)
   })
 </script>

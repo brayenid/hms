@@ -1,0 +1,701 @@
+<style>
+  #page-guide-spotlight {
+    position: fixed;
+    z-index: 85;
+    pointer-events: none;
+    border-radius: 10px;
+    border: 2px solid #3b82f6;
+    box-shadow: 0 0 0 9999px rgba(17, 24, 39, 0.65);
+    transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+  }
+  #page-guide-click-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 84;
+    background: transparent;
+  }
+  #page-guide-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 84;
+    background: rgba(17, 24, 39, 0.6);
+  }
+  #page-guide-card {
+    position: fixed;
+    z-index: 88;
+    border: 1px solid #d1d5db;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    transition: top 0.22s ease, left 0.22s ease;
+  }
+  .dark #page-guide-card {
+    border-color: #4b5563;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  #page-guide-demo-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 87;
+    pointer-events: none;
+  }
+  .pg-demo-box {
+    position: fixed;
+    border-radius: 6px;
+    border: 2px solid #2563eb;
+    background: rgba(37, 99, 235, 0.16);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .pg-demo-pointer {
+    position: fixed;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1), left 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.35));
+  }
+  .pg-demo-pointer.is-clicking {
+    transform: scale(0.88);
+  }
+</style>
+
+<!-- Spotlight & Modal Panduan Halaman -->
+<div id="page-guide-backdrop" class="hidden"></div>
+<div id="page-guide-click-shield" class="hidden"></div>
+<div id="page-guide-spotlight" class="hidden"></div>
+<div id="page-guide-demo-layer" class="hidden"></div>
+
+<div
+  id="page-guide-card"
+  class="hidden w-[92vw] max-w-md rounded-xl bg-white dark:bg-gray-800 ui-mui-card overflow-hidden flex flex-col shadow-2xl"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="page-guide-title">
+  <!-- Header -->
+  <div class="px-5 py-3.5 border-b border-gray-100 dark:border-gray-700 flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <span
+          id="page-guide-mode-badge"
+          class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200">
+          Panduan Halaman
+        </span>
+        <span id="page-guide-counter" class="text-[11px] text-gray-400 tabular-nums"></span>
+      </div>
+      <h3 id="page-guide-title" class="mt-1 text-sm font-semibold text-gray-900 dark:text-white truncate"></h3>
+    </div>
+    <button
+      type="button"
+      id="page-guide-close"
+      aria-label="Tutup panduan"
+      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg dark:hover:text-white dark:hover:bg-gray-700 transition-colors">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Stepper Bar -->
+  <div id="page-guide-stepper" class="px-5 pt-3.5 flex items-center gap-1.5"></div>
+
+  <!-- Step Content -->
+  <div class="px-5 py-3.5 space-y-2.5 min-h-[110px]">
+    <h4 id="page-guide-step-title" class="text-sm font-semibold text-gray-900 dark:text-white"></h4>
+    <p id="page-guide-step-desc" class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed"></p>
+    <div
+      id="page-guide-step-tip"
+      class="hidden p-2.5 rounded-lg bg-blue-50 dark:bg-blue-900 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="px-5 py-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-2">
+    <button
+      type="button"
+      id="page-guide-prev"
+      class="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors">
+      &lsaquo; Sebelumnya
+    </button>
+    <button
+      type="button"
+      id="page-guide-next"
+      class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+      Berikutnya &rsaquo;
+    </button>
+  </div>
+</div>
+
+<script>
+  ;(function () {
+    const GUIDES = [
+      // === CORE PAGES (SPOTLIGHT PRODUCT TOUR) ===
+      {
+        match: (p) => p === '/' || p === '/dashboard',
+        title: 'Dashboard & Tape Chart',
+        isTour: true,
+        steps: [
+          {
+            selector: '#global-search-wrap',
+            title: 'Pencarian Global (Ctrl + K)',
+            desc: 'Cari cepat nomor kamar, nama tamu, booking aktif, hingga nomor invoice dari halaman mana saja tanpa harus berpindah menu terlebih dahulu.',
+            tip: 'Tekan Ctrl + K di keyboard untuk langsung fokus ke kotak pencarian ini.'
+          },
+          {
+            selector: 'main .grid',
+            title: 'Ringkasan Operasional Hari Ini',
+            desc: 'Kartu statistik menampilkan jumlah kamar terisi, kamar kotor, dan pembatalan hari ini secara real-time. Klik kartu untuk langsung membuka daftar terkait.'
+          },
+          {
+            selector: '#tc-status',
+            title: 'Filter Status & Kategori Tape Chart',
+            desc: 'Saring tampilan kamar berdasarkan Akan Masuk Hari Ini, Selesai Hari Ini, Sedang Terisi, Kosong, Kamar Kotor, atau Kamar Ditutup, lalu kombinasikan dengan kategori & pencarian kamar.'
+          },
+          {
+            selector: '.tape-room-cell',
+            title: 'Atur Cepat Kebersihan & Ketersediaan',
+            desc: 'Klik ikon sapu untuk toggle Bersih/Kotor, dan ikon gembok untuk Buka/Tutup kamar langsung tanpa reload halaman.',
+            tip: 'Status baris di Tape Chart langsung berubah seketika dan tercatat di Log Aktivitas.'
+          },
+          {
+            selector: '#tape-chart-scroll',
+            demo: 'tapechart-click',
+            title: 'Booking Cepat & Tanda Jadwal Hari Ini',
+            desc: 'Klik kotak tanggal Check-In, lalu klik kotak tanggal Check-Out di baris kamar yang sama untuk membuat booking baru. Bar booking bertanda seru (!) kuning menandakan jadwal Check-In atau Check-Out hari ini.',
+            tip: 'Tekan Esc untuk membatalkan pilihan tanggal di Tape Chart.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/booking',
+        title: 'Buat Booking Baru',
+        isTour: true,
+        steps: [
+          {
+            selector: '#form-booking, main form',
+            title: 'Formulir Reservasi Kamar',
+            desc: 'Lengkapi tanggal Check-In & Check-Out, pilih kamar tersedia, data pemesan/tamu, serta nominal pembayaran awal (DP/Lunas) dan deposit jika ada.',
+            tip: 'Pembayaran kamar yang masuk langsung tercatat otomatis di jurnal Arus Kas Kamar (/report/logs).'
+          }
+        ]
+      },
+      {
+        match: (p) => p.startsWith('/checkin/'),
+        title: 'Detail Reservasi & Check-In',
+        isTour: true,
+        steps: [
+          {
+            selector: 'main .ui-mui-card',
+            title: 'Alur Status Reservasi',
+            desc: 'Stepper di bagian atas menunjukkan posisi booking saat ini: 1. Reservasi → 2. Sedang Menginap → 3. Selesai.'
+          },
+          {
+            selector: 'main form',
+            title: 'Verifikasi Pembayaran & Proses Check-In',
+            desc: 'Periksa rincian harga, ekstra, dan kekurangan bayar. Klik Proses Check-In untuk memasukkan tamu (tersedia opsi force check-in jika kamar kotor). Jika tamu batal, klik Batalkan Booking agar pembayaran otomatis dibalikkan di Arus Kas.'
+          }
+        ]
+      },
+      {
+        match: (p) => p.startsWith('/checkout/'),
+        title: 'Detail Sedang Menginap & Check-Out',
+        isTour: true,
+        steps: [
+          {
+            selector: 'main .ui-mui-card',
+            title: 'Status Tamu Sedang Menginap',
+            desc: 'Tamu berada pada tahap 2. Sedang Menginap. Anda dapat memantau seluruh biaya selama tamu menempati kamar.'
+          },
+          {
+            selector: 'main form',
+            title: 'Pelunasan, Tambahan & Proses Check-Out',
+            desc: 'Perbarui ekstra, denda, atau potongan harga (klik Simpan Perubahan dulu sebelum Check-Out). Selesaikan pelunasan lalu klik Check-Out untuk menerbitkan Invoice resmi.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/pos',
+        title: 'Point of Sale (POS)',
+        isTour: true,
+        steps: [
+          {
+            selector: 'main .ui-mui-card',
+            title: 'Transaksi Penjualan Barang',
+            desc: 'Pilih barang dari katalog, atur jumlah pembelian, lalu tautkan ke kamar tamu yang sedang menginap (masuk ke tagihan Check-Out) atau proses pembayaran langsung.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/report',
+        title: 'Laporan Transaksi Kamar',
+        isTour: true,
+        steps: [
+          {
+            selector: '#form-report-filter',
+            title: 'Filter Pencarian & Rentang Tanggal',
+            desc: 'Cari berdasarkan invoice, kamar, atau asal pemesanan. Klik Rentang Tanggal untuk mengatur tanggal Dari/Sampai dan batas data (Limit).'
+          },
+          {
+            selector: '#form-report-filter + div',
+            title: 'Aksi Laporan & Analitik',
+            desc: 'Buka Analitik & Grafik tahunan, lihat jurnal Arus Kas (Log Kas), ekspor ke Excel (XLSX), atau cetak laporan sesuai filter aktif.'
+          },
+          {
+            selector: 'main table',
+            title: 'Tabel Rekap Transaksi',
+            desc: 'Menampilkan rincian kamar, ekstra, denda, POS, diskon, dan grand total. Klik nomor Invoice untuk membuka detail transaksi.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/report/logs',
+        title: 'Arus Kas Penjualan Kamar',
+        isTour: true,
+        steps: [
+          {
+            selector: 'main .grid',
+            title: 'Ringkasan Arus Kas Sesuai Filter',
+            desc: 'Menampilkan Total Pemasukan, Total Pembalik (reversal pembatalan), dan Total Netto Arus Kas secara akurat berdasarkan seluruh data yang cocok dengan filter.'
+          },
+          {
+            selector: '#form-logs-filter',
+            title: 'Preset Periode, Ekspor & Cetak',
+            desc: 'Pilih cepat Hari Ini, Kemarin, 7 Hari, 1 Bulan, 3 Bulan, 1 Tahun, atau atur Rentang Tanggal khusus. Default tampilan adalah Hari Ini.',
+            tip: 'Tombol Export XLSX dan Cetak otomatis mengikuti filter periode yang sedang aktif.'
+          },
+          {
+            selector: 'main table',
+            title: 'Jurnal Pemasukan & Pembalik',
+            desc: 'Setiap pembayaran masuk tercatat positif (+) hijau, dan setiap pembatalan tercatat sebagai entri Pembalik (-) merah untuk audit arus kas yang transparan.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/backup',
+        title: 'Backup & Restore Database',
+        isTour: true,
+        steps: [
+          {
+            selector: 'main .ui-mui-card',
+            title: 'Backup Manual, Jadwal Otomatis & Restore',
+            desc: 'Buat backup PostgreSQL kapan saja, atur jadwal backup otomatis berkala, atau unggah file backup (.sql/.dump) untuk restore. Sistem otomatis memvalidasi format PGDMP dan struktur tabel HMS sebelum restore dijalankan.'
+          }
+        ]
+      },
+
+      // === GENERAL PAGES (MODAL STEPPER) ===
+      {
+        match: (p) => p === '/checkin',
+        title: 'Daftar Reservasi',
+        steps: [
+          {
+            title: 'Memantau Reservasi Aktif',
+            desc: 'Menampilkan seluruh reservasi yang belum Check-In. Gunakan pencarian atau filter tanggal untuk menemukan pemesanan dengan cepat.'
+          },
+          {
+            title: 'Memproses Check-In Tamu',
+            desc: 'Klik Detail pada baris reservasi untuk memverifikasi pembayaran, kebersihan kamar, lalu memproses Check-In.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/checkout',
+        title: 'Daftar Sedang Menginap',
+        steps: [
+          {
+            title: 'Pantau Tamu Aktif',
+            desc: 'Menampilkan seluruh tamu yang sedang menginap beserta sisa tagihan dan tanggal rencana keluar.'
+          },
+          {
+            title: 'Kelola Menginap & Check-Out',
+            desc: 'Klik Detail untuk menambah ekstra/denda/POS, mencatat pelunasan, atau menyelesaikan Check-Out.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/transaction' || p.startsWith('/transaction/'),
+        title: 'Transaksi & Invoice',
+        steps: [
+          {
+            title: 'Riwayat Transaksi Selesai',
+            desc: 'Menampilkan seluruh invoice yang telah selesai Check-Out beserta rincian kamar, ekstra, denda, POS, dan diskon.'
+          },
+          {
+            title: 'Cetak & Pembatalan Check-Out',
+            desc: 'Gunakan tombol Cetak untuk mencetak invoice. Pembatalan Check-Out hanya dapat dilakukan oleh Manager atau Super Admin.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/room' || p.startsWith('/room/'),
+        title: 'Manajemen Kamar',
+        steps: [
+          {
+            title: 'Filter Kategori & Status',
+            desc: 'Saring daftar kamar berdasarkan kategori, kebersihan (Bersih/Kotor), atau ketersediaan (Buka/Tutup).'
+          },
+          {
+            title: 'Tambah & Edit Kamar',
+            desc: 'Tambahkan kamar baru atau klik Detail pada kamar untuk mengubah kategori, tipe bed, status merokok, dan keterangan.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/guest' || p.startsWith('/guest/'),
+        title: 'Data & Rekor Menginap Tamu',
+        steps: [
+          {
+            title: 'Database Tamu Hotel',
+            desc: 'Cari tamu berdasarkan nama, nomor identitas, atau kota asal. Klik nama tamu atau Detail untuk membuka rekor menginapnya.'
+          },
+          {
+            title: 'Rekor Menginap & Edit Profil',
+            desc: 'Di halaman detail tamu, Anda dapat melihat seluruh riwayat menginap berpaginasi dan klik Edit Data Tamu untuk mengubah atau menghapus profil tamu.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/report/analytics',
+        title: 'Analitik & Grafik Transaksi',
+        steps: [
+          {
+            title: 'Pilih Tahun Analitik',
+            desc: 'Gunakan selector Tahun di pojok kanan atas. Seluruh KPI, grafik bulanan, komposisi, dan tabel sumber pemesanan otomatis menyesuaikan tahun terpilih tanpa limit.'
+          },
+          {
+            title: 'Membaca Grafik & Kontribusi',
+            desc: 'Arahkan kursor pada grafik untuk melihat nominal detail per bulan, proporsi pendapatan, dan kontribusi tiap channel (OTA/Walk-In).'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/log',
+        title: 'Log Aktivitas Sistem',
+        steps: [
+          {
+            title: 'Audit Trail Pengguna',
+            desc: 'Pantau seluruh aktivitas penting seperti booking, check-in, pelunasan, pembatalan, hingga perubahan kamar dan akun.'
+          },
+          {
+            title: 'Retensi & Pembersihan Log',
+            desc: 'Atur pembersihan log otomatis berkala atau hapus log lama secara manual untuk menjaga performa database.'
+          }
+        ]
+      },
+      {
+        match: (p) => p === '/account' || p === '/reset-credential',
+        title: 'Manajemen Akun & Reset Password',
+        steps: [
+          {
+            title: 'Kelola Akun & Jabatan',
+            desc: 'Super Admin dapat menambah, mengubah jabatan, atau menonaktifkan akun staf melalui halaman /account.'
+          },
+          {
+            title: 'Reset Password',
+            desc: 'Setiap pengguna dapat mengganti password sendiri di /reset-credential. Super Admin dapat memilih akun staf lain untuk mereset password tanpa perlu password lama.'
+          }
+        ]
+      }
+    ]
+
+    const DEFAULT_GUIDE = {
+      title: 'Panduan Halaman',
+      steps: [
+        {
+          title: 'Navigasi & Pencarian Cepat',
+          desc: 'Gunakan sidebar di kiri untuk modul utama, Menu Lain di header untuk modul tambahan, dan Ctrl + K untuk mencari booking, tamu, atau invoice secara instan.'
+        },
+        {
+          title: 'Filter, Ekspor & Cetak',
+          desc: 'Sebagian besar halaman daftar mendukung pencarian, filter tanggal/kategori, paginasi Load More, serta tombol Cetak atau Export XLSX sesuai filter aktif.'
+        }
+      ]
+    }
+
+    const getCurrentGuide = () => {
+      const path = window.location.pathname || '/'
+      return GUIDES.find((g) => g.match(path)) || DEFAULT_GUIDE
+    }
+
+    const backdrop = document.getElementById('page-guide-backdrop')
+    const clickShield = document.getElementById('page-guide-click-shield')
+    const spotlight = document.getElementById('page-guide-spotlight')
+    const demoLayer = document.getElementById('page-guide-demo-layer')
+    const card = document.getElementById('page-guide-card')
+    const btnOpen = document.getElementById('btn-page-guide')
+    const btnClose = document.getElementById('page-guide-close')
+    const btnPrev = document.getElementById('page-guide-prev')
+    const btnNext = document.getElementById('page-guide-next')
+    const badgeEl = document.getElementById('page-guide-mode-badge')
+    const titleEl = document.getElementById('page-guide-title')
+    const counterEl = document.getElementById('page-guide-counter')
+    const stepperEl = document.getElementById('page-guide-stepper')
+    const stepTitleEl = document.getElementById('page-guide-step-title')
+    const stepDescEl = document.getElementById('page-guide-step-desc')
+    const stepTipEl = document.getElementById('page-guide-step-tip')
+
+    if (!card || !btnOpen) return
+
+    let isOpen = false
+    let activeGuide = DEFAULT_GUIDE
+    let currentStep = 0
+    let activeTargetEl = null
+    let demoTimer = null
+
+    const stopDemo = () => {
+      if (demoTimer) {
+        clearInterval(demoTimer)
+        demoTimer = null
+      }
+      if (demoLayer) {
+        demoLayer.innerHTML = ''
+        demoLayer.classList.add('hidden')
+      }
+    }
+
+    const startTapeChartDemo = () => {
+      stopDemo()
+      if (!demoLayer) return
+
+      // Cari 2 sel bookable pada baris kamar yang sama (jarak 2 hari)
+      const tracks = Array.from(document.querySelectorAll('#tape-chart-grid .tape-row-track'))
+      let cellStart = null
+      let cellEnd = null
+      for (const track of tracks) {
+        const bookable = Array.from(track.querySelectorAll('.tape-day-cell.is-bookable'))
+        if (bookable.length >= 4) {
+          cellStart = bookable[0]
+          cellEnd = bookable[2]
+          break
+        }
+      }
+      if (!cellStart || !cellEnd) return
+
+      const r1 = cellStart.getBoundingClientRect()
+      const r2 = cellEnd.getBoundingClientRect()
+      if (r1.width === 0 || r2.width === 0) return
+
+      demoLayer.classList.remove('hidden')
+      demoLayer.innerHTML = `
+        <div id="pg-demo-b1" class="pg-demo-box" style="top:${r1.top}px;left:${r1.left}px;width:${r1.width}px;height:${r1.height}px;opacity:0;"></div>
+        <div id="pg-demo-b2" class="pg-demo-box" style="top:${r2.top}px;left:${r2.left}px;width:${r2.width}px;height:${r2.height}px;opacity:0;"></div>
+        <div id="pg-demo-ptr" class="pg-demo-pointer" style="top:${r1.top + r1.height * 0.45}px;left:${r1.left + r1.width * 0.4}px;">
+          <svg class="w-6 h-6 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74Zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38Z"/>
+          </svg>
+          <span id="pg-demo-lbl" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-600 text-white whitespace-nowrap shadow">1. Klik Check-In</span>
+        </div>
+      `
+
+      const b1 = document.getElementById('pg-demo-b1')
+      const b2 = document.getElementById('pg-demo-b2')
+      const ptr = document.getElementById('pg-demo-ptr')
+      const lbl = document.getElementById('pg-demo-lbl')
+
+      let phase = 0
+      const tick = () => {
+        if (!ptr || !b1 || !b2 || !lbl) return
+        const cr1 = cellStart.getBoundingClientRect()
+        const cr2 = cellEnd.getBoundingClientRect()
+        b1.style.top = `${cr1.top}px`; b1.style.left = `${cr1.left}px`; b1.style.width = `${cr1.width}px`; b1.style.height = `${cr1.height}px`
+        b2.style.top = `${cr2.top}px`; b2.style.left = `${cr2.left}px`; b2.style.width = `${cr2.width}px`; b2.style.height = `${cr2.height}px`
+
+        if (phase === 0) {
+          // Arahkan & klik kotak 1 (Check-In)
+          b2.style.opacity = '0'
+          ptr.style.top = `${cr1.top + cr1.height * 0.45}px`
+          ptr.style.left = `${cr1.left + cr1.width * 0.35}px`
+          lbl.textContent = '1. Klik Check-In'
+          setTimeout(() => {
+            if (!isOpen) return
+            ptr.classList.add('is-clicking')
+            b1.style.opacity = '1'
+            setTimeout(() => ptr.classList.remove('is-clicking'), 200)
+          }, 420)
+          phase = 1
+        } else {
+          // Arahkan & klik kotak 2 (Check-Out)
+          ptr.style.top = `${cr2.top + cr2.height * 0.45}px`
+          ptr.style.left = `${cr2.left + cr2.width * 0.35}px`
+          lbl.textContent = '2. Klik Check-Out'
+          setTimeout(() => {
+            if (!isOpen) return
+            ptr.classList.add('is-clicking')
+            b2.style.opacity = '1'
+            setTimeout(() => ptr.classList.remove('is-clicking'), 200)
+          }, 420)
+          phase = 0
+        }
+      }
+
+      tick()
+      demoTimer = setInterval(tick, 1700)
+    }
+
+    const positionSpotlightAndCard = () => {
+      if (!isOpen) return
+
+      if (activeTargetEl) {
+        const rect = activeTargetEl.getBoundingClientRect()
+        const pad = 6
+        const top = Math.max(4, rect.top - pad)
+        const left = Math.max(4, rect.left - pad)
+        const width = Math.min(window.innerWidth - 8, rect.width + pad * 2)
+        const height = Math.min(window.innerHeight - 8, rect.height + pad * 2)
+
+        spotlight.style.top = `${top}px`
+        spotlight.style.left = `${left}px`
+        spotlight.style.width = `${width}px`
+        spotlight.style.height = `${height}px`
+
+        // Place card below or above spotlight; if element is very tall (like Tape Chart), dock at bottom-right
+        const cardRect = card.getBoundingClientRect()
+        const cardW = cardRect.width || 420
+        const cardH = cardRect.height || 240
+        const gap = 12
+
+        if (height > window.innerHeight * 0.55) {
+          card.style.top = `${Math.max(16, window.innerHeight - cardH - 20)}px`
+          card.style.left = `${Math.max(16, window.innerWidth - cardW - 20)}px`
+          card.style.transform = 'none'
+          return
+        }
+
+        let cardTop = top + height + gap
+        if (cardTop + cardH > window.innerHeight - 12) {
+          cardTop = top - cardH - gap
+        }
+        if (cardTop < 12) {
+          cardTop = Math.max(12, Math.min(window.innerHeight - cardH - 12, window.innerHeight / 2 - cardH / 2))
+        }
+
+        let cardLeft = left
+        if (cardLeft + cardW > window.innerWidth - 12) {
+          cardLeft = window.innerWidth - cardW - 12
+        }
+        if (cardLeft < 12) cardLeft = 12
+
+        card.style.top = `${cardTop}px`
+        card.style.left = `${cardLeft}px`
+        card.style.transform = 'none'
+      } else {
+        // Centered modal mode
+        card.style.top = '50%'
+        card.style.left = '50%'
+        card.style.transform = 'translate(-50%, -50%)'
+      }
+    }
+
+    const renderStep = () => {
+      const steps = activeGuide.steps
+      const step = steps[currentStep]
+      titleEl.textContent = activeGuide.title
+      counterEl.textContent = `Langkah ${currentStep + 1} dari ${steps.length}`
+
+      stepperEl.innerHTML = steps
+        .map((_, idx) => {
+          const isCurrent = idx === currentStep
+          const isDone = idx < currentStep
+          const barCls = isCurrent
+            ? 'bg-blue-600'
+            : isDone
+              ? 'bg-blue-300 dark:bg-blue-700'
+              : 'bg-gray-200 dark:bg-gray-700'
+          return `<button type="button" data-step="${idx}" class="h-1.5 flex-1 rounded-full transition-colors ${barCls}" aria-label="Langkah ${idx + 1}"></button>`
+        })
+        .join('')
+
+      stepTitleEl.textContent = `${currentStep + 1}. ${step.title}`
+      stepDescEl.textContent = step.desc
+
+      if (step.tip) {
+        stepTipEl.textContent = `Tips: ${step.tip}`
+        stepTipEl.classList.remove('hidden')
+      } else {
+        stepTipEl.classList.add('hidden')
+      }
+
+      btnPrev.disabled = currentStep === 0
+      btnNext.textContent = currentStep === steps.length - 1 ? 'Selesai' : 'Berikutnya ›'
+
+      // Resolve target element for spotlight mode
+      activeTargetEl = step.selector ? document.querySelector(step.selector) : null
+      if (activeTargetEl) {
+        const rect = activeTargetEl.getBoundingClientRect()
+        if (rect.width === 0 && rect.height === 0) activeTargetEl = null
+      }
+
+      stopDemo()
+      if (activeTargetEl) {
+        badgeEl.textContent = 'Product Tour'
+        backdrop.classList.add('hidden')
+        clickShield.classList.remove('hidden')
+        spotlight.classList.remove('hidden')
+        activeTargetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' })
+        setTimeout(() => {
+          positionSpotlightAndCard()
+          if (step.demo === 'tapechart-click') startTapeChartDemo()
+        }, 220)
+      } else {
+        badgeEl.textContent = 'Panduan Halaman'
+        spotlight.classList.add('hidden')
+        clickShield.classList.add('hidden')
+        backdrop.classList.remove('hidden')
+      }
+
+      positionSpotlightAndCard()
+    }
+
+    const openGuide = () => {
+      activeGuide = getCurrentGuide()
+      currentStep = 0
+      isOpen = true
+      card.classList.remove('hidden')
+      renderStep()
+    }
+
+    const closeGuide = () => {
+      isOpen = false
+      activeTargetEl = null
+      stopDemo()
+      card.classList.add('hidden')
+      backdrop.classList.add('hidden')
+      clickShield.classList.add('hidden')
+      spotlight.classList.add('hidden')
+    }
+
+    btnOpen.addEventListener('click', openGuide)
+    btnClose.addEventListener('click', closeGuide)
+    backdrop.addEventListener('click', closeGuide)
+    clickShield.addEventListener('click', closeGuide)
+
+    stepperEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-step]')
+      if (!btn) return
+      currentStep = Number(btn.dataset.step)
+      renderStep()
+    })
+
+    btnPrev.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep -= 1
+        renderStep()
+      }
+    })
+
+    btnNext.addEventListener('click', () => {
+      if (currentStep < activeGuide.steps.length - 1) {
+        currentStep += 1
+        renderStep()
+      } else {
+        closeGuide()
+      }
+    })
+
+    window.addEventListener('resize', positionSpotlightAndCard)
+    window.addEventListener('scroll', positionSpotlightAndCard, true)
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return
+      if (e.key === 'Escape') closeGuide()
+      else if (e.key === 'ArrowRight') btnNext.click()
+      else if (e.key === 'ArrowLeft' && !btnPrev.disabled) btnPrev.click()
+    })
+  })()
+</script>

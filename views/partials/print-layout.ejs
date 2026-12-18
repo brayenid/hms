@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,8 +9,25 @@
     <link rel="stylesheet" href="/style/main.css" />
     <script src="/scripts/axios.min.js"></script>
     <script src="/scripts/sweetalert.min.js"></script>
+    <style>
+      @media print {
+        .no-print,
+        .print-control,
+        .print-area {
+          display: none !important;
+        }
+        body {
+          background-color: #ffffff !important;
+          color: #000000 !important;
+          padding: 0 !important;
+        }
+        @page {
+          margin: 12mm;
+        }
+      }
+    </style>
   </head>
-  <body class="p-4">
+  <body class="p-4 bg-white text-gray-900">
     <%- body %>
     <script src="/scripts/flowbite.min.js"></script>
   </body>

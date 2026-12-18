@@ -1,100 +1,133 @@
-<div id="transaction-chart"></div>
+<div class="w-full">
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-xs text-gray-500 dark:text-gray-400">Tahun berjalan (<span id="tx-freq-year"></span>)</span>
+    <span class="text-xs font-medium text-gray-700 dark:text-gray-200">
+      Total: <span id="tx-freq-total" class="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">0</span> transaksi
+    </span>
+  </div>
+  <div id="transaction-chart" class="w-full"></div>
+</div>
 
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
-    const transactions = (await axios.get('/transaction/statistic/freq?limit=31')).data.data
-    const transactionArr = []
-    transactions.forEach((tran) => {
-      transactionArr.push(tran.transaction_freq)
-    })
+    const chartEl = document.querySelector('#transaction-chart')
+    const yearEl = document.querySelector('#tx-freq-year')
+    const totalEl = document.querySelector('#tx-freq-total')
+    const currentYear = new Date().getFullYear()
+    if (yearEl) yearEl.textContent = currentYear
 
-    const monthLabels = []
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+    const isDark = document.documentElement.classList.contains('dark')
 
-    transactions.forEach((tran) => {
-      monthLabels.push(tran.month)
-    })
-    const options = {
-      series: [
-        {
-          name: 'Frekuensi Transaksi',
-          data: transactionArr
+    try {
+      const transactions = (await axios.get('/transaction/statistic/freq?limit=12')).data.data || []
+
+      // Map into full 12-month array so missing months accurately show 0
+      const monthlyCounts = Array(12).fill(0)
+      transactions.forEach((tran) => {
+        const monthIndex = parseInt(tran.month, 10) - 1
+        if (monthIndex >= 0 && monthIndex < 12) {
+          monthlyCounts[monthIndex] = Number(tran.transaction_freq) || 0
         }
-      ],
-      chart: {
-        height: 350,
-        type: 'line',
-        dropShadow: {
-          enabled: true,
-          color: '#000',
-          top: 18,
-          left: 7,
-          blur: 10,
-          opacity: 0.2
-        },
-        toolbar: {
-          show: false
-        }
-      },
-      colors: ['#77B6EA', '#545454'],
-      dataLabels: {
-        enabled: true
-      },
-      stroke: {
-        curve: 'smooth'
-      },
-      grid: {
-        borderColor: '#e7e7e7',
-        row: {
-          colors: ['rgba(255, 255, 255, .2)', 'transparent'], // takes an array which will be repeated on columns
-          opacity: 0.5
-        }
-      },
-      markers: {
-        size: 1
-      },
-      xaxis: {
-        categories: [...new Set(monthLabels)].sort(),
-        title: {
-          text: 'Bulan',
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        },
-        labels: {
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        }
-      },
-      yaxis: {
-        title: {
-          text: 'Frekuensi Transaksi',
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        },
-        labels: {
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        },
-        min: 1,
-        max: 500
-      },
-      legend: {
-        position: 'top',
-        horizontalAlign: 'right',
-        floating: true,
-        offsetY: -25,
-        offsetX: -5
+      })
+
+      const totalTx = monthlyCounts.reduce((sum, n) => sum + n, 0)
+      if (totalEl) totalEl.textContent = totalTx.toLocaleString('id-ID')
+
+      if (totalTx === 0) {
+        chartEl.innerHTML =
+          '<p class="w-full text-sm text-center text-gray-400 dark:text-gray-300 border border-dashed border-gray-200 dark:border-gray-700 p-6 rounded-lg">Belum ada transaksi selesai di tahun ' +
+          currentYear +
+          '</p>'
+        return
       }
-    }
 
-    const chart = new ApexCharts(document.querySelector('#transaction-chart'), options)
-    chart.render()
+      const maxVal = Math.max(...monthlyCounts)
+
+      const options = {
+        series: [
+          {
+            name: 'Frekuensi Transaksi',
+            data: monthlyCounts
+          }
+        ],
+        chart: {
+          height: 280,
+          type: 'area',
+          fontFamily: 'Inter, sans-serif',
+          toolbar: {
+            show: false
+          },
+          zoom: {
+            enabled: false
+          }
+        },
+        colors: ['#4f46e5'],
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.35,
+            opacityTo: 0.03,
+            stops: [0, 95, 100]
+          }
+        },
+        stroke: {
+          curve: 'smooth',
+          width: 2.5
+        },
+        markers: {
+          size: 3.5,
+          strokeWidth: 2,
+          strokeColors: isDark ? '#1f2937' : '#ffffff',
+          hover: {
+            size: 5
+          }
+        },
+        dataLabels: {
+          enabled: false
+        },
+        grid: {
+          borderColor: isDark ? '#374151' : '#f3f4f6',
+          strokeDashArray: 4
+        },
+        xaxis: {
+          categories: MONTHS,
+          axisBorder: { show: false },
+          axisTicks: { show: false },
+          labels: {
+            style: {
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '11px',
+              colors: isDark ? '#9ca3af' : '#6b7280'
+            }
+          }
+        },
+        yaxis: {
+          min: 0,
+          forceNiceScale: true,
+          tickAmount: Math.min(5, Math.max(2, maxVal)),
+          labels: {
+            formatter: (val) => Math.round(val),
+            style: {
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '11px',
+              colors: isDark ? '#9ca3af' : '#6b7280'
+            }
+          }
+        },
+        tooltip: {
+          theme: isDark ? 'dark' : 'light',
+          y: {
+            formatter: (val) => `${Number(val).toLocaleString('id-ID')} transaksi`
+          }
+        }
+      }
+
+      const chart = new ApexCharts(chartEl, options)
+      chart.render()
+    } catch (error) {
+      chartEl.innerHTML = `<p class="text-xs text-center text-red-500 p-4">Gagal memuat grafik transaksi: ${error.message}</p>`
+    }
   })
 </script>

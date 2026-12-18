@@ -1,94 +1,77 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-col md:flex-row gap-4">
-    <div class="content_container"><%- include('partials/transactions-chart.ejs') %></div>
-    <div class="content_container"><%- include('partials/transactions-chart-total.ejs') %></div>
-  </div>
-
-  <div class="content_container w-full">
-    <h2 class="subhead">Laporan Transaksi Kamar</h2>
-
+<section class="dark:bg-gray-900 flex flex-col gap-4">
+  <!-- Tabel Laporan Transaksi -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Laporan Transaksi Kamar',
+    subtitle: 'Rekap pendapatan transaksi selesai beserta rincian kamar, ekstra, denda, dan POS.',
+    badge: `${reports.length} transaksi`
+  }) %>
     <%- include('partials/transactions-report-header.ejs') %>
-    <div class="overflow-x-auto">
-      <table class="w-full text-gray-700 dark:text-white text-xs">
-        <thead>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table class="w-full text-xs text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-[11px] uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
           <tr>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Invoice</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Transaksi</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Asal</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Check In</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Check Out</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Room</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Extra</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Fines</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Sales</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Discount</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Grand Total</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Settled Date</th>
+            <th class="px-3 py-3 font-medium">Invoice</th>
+            <th class="px-3 py-3 font-medium">Kamar</th>
+            <th class="px-3 py-3 font-medium">Asal</th>
+            <th class="px-3 py-3 font-medium">Check-In</th>
+            <th class="px-3 py-3 font-medium">Check-Out</th>
+            <th class="px-3 py-3 font-medium text-right">Room</th>
+            <th class="px-3 py-3 font-medium text-right">Extra</th>
+            <th class="px-3 py-3 font-medium text-right">Fines</th>
+            <th class="px-3 py-3 font-medium text-right">Sales</th>
+            <th class="px-3 py-3 font-medium text-right">Diskon</th>
+            <th class="px-3 py-3 font-medium text-right">Grand Total</th>
+            <th class="px-3 py-3 font-medium text-right">Settled</th>
           </tr>
         </thead>
-        <tbody>
-          <% if (reports.length) { %> <% reports.forEach(report => { %>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800 tabular-nums">
+          <% if (reports.length) { %>
+            <% reports.forEach(report => { %>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <a class="text-blue-600 dark:text-blue-400 hover:underline font-medium" href="/transaction/<%= report.id %>"><%= report.id %></a>
+              </td>
+              <td class="px-3 py-2.5 font-medium text-gray-900 dark:text-white whitespace-nowrap">#<%= report.number %></td>
+              <td class="px-3 py-2.5 whitespace-nowrap"><%= report.source %></td>
+              <td class="px-3 py-2.5 whitespace-nowrap"><%= report.startDate.split('-').reverse().join('/') %></td>
+              <td class="px-3 py-2.5 whitespace-nowrap"><%= report.endDate.split('-').reverse().join('/') %></td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap"><%= addSeparator(report.totalRoom) %></td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap"><%= addSeparator(report.totalExtra) %></td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap"><%= addSeparator(report.totalFines) %></td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap"><%= addSeparator(report.totalSales) %></td>
+              <td class="px-3 py-2.5 text-right text-pink-600 dark:text-pink-400 whitespace-nowrap"><%= addSeparator(report.discount) %></td>
+              <td class="px-3 py-2.5 text-right font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+                <%= addSeparator(report.grandTotal) %>
+              </td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap text-gray-500 dark:text-gray-400">
+                <%= report.settledDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
           <tr>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <a class="text-blue-500 hover:underline" href="/transaction/<%= report.id %>"><%= report.id %></a>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= report.number %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= report.source %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= report.startDate.split('-').reverse().join('-') %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= report.endDate.split('-').reverse().join('-') %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalRoom) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalExtra) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalFines) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.totalSales) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.discount) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(report.grandTotal) %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= report.settledDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' })
-              %>
-            </td>
-          </tr>
-          <% }) %> <% } else { %>
-          <tr>
-            <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="12">Tidak ada data</td>
+            <td class="px-4 py-6 text-center text-gray-400" colspan="12">Tidak ada data laporan transaksi.</td>
           </tr>
           <% } %>
-          <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="10">Total</td>
-          <td class="py-2 px-4 border-b dark:border-gray-600" colspan="2"><%= addSeparator(total) %></td>
         </tbody>
+        <% if (reports.length) { %>
+        <tfoot class="bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600 font-semibold text-gray-900 dark:text-white tabular-nums">
+          <tr>
+            <td class="px-3 py-3 text-right" colspan="10">Total Pendapatan</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">Rp <%= addSeparator(total) %></td>
+            <td class="px-3 py-3"></td>
+          </tr>
+        </tfoot>
+        <% } %>
       </table>
     </div>
-  </div>
-</div>
+  <%- include('partials/ui-card-end.ejs') %>
+</section>
+
 <script>
-  const transactions = JSON.parse('<%- JSON.stringify(reports) %>')
-
-  const toCsv = () => {
-    const header = Object.keys(transactions[0]).join(',')
-
-    const mains = transactions.map((transaction) => {
-      return Object.values(transaction).join(',')
-    })
-
-    const csv = [header, ...mains].join('\n')
-    csvDownload(csv)
-  }
-
-  const csvDownload = (data) => {
-    const blob = new Blob([data], { type: 'application/csv' })
-    const url = URL.createObjectURL(blob)
-
-    const a = document.createElement('a')
-    a.download = `transaction-reports-${Date.now()}.csv`
-    a.href = url
-    a.style.display = 'none'
-
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
+  const exportXlsx = () => {
+    const query = window.location.search || ''
+    window.location.href = `/api/transactions/report/xlsx${query}`
   }
 </script>

@@ -1,211 +1,383 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <h2 class="text-lg dark:text-white">Detail Check-In Pada :</h2>
-  <div class="content_container !p-0 !border-0">
-    <div class="flex justify-between items-center indigo-pink rounded-lg">
-      <h3 class="text-lg sm:text-2xl text-center w-full py-10 text-white font-extrabold">
-        <span class="text-white/50">IN : </span> <%= detail.startDateReverse %>
-      </h3>
-      <p>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" viewBox="0 0 256 256">
-          <path
-            fill="currentColor"
-            d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32" />
+  <!-- Header Status Stepper + Tanggal -->
+  <div class="rounded-xl bg-white dark:bg-gray-800 px-5 py-4 ui-mui-card flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium bg-indigo-600 text-white">
+        1. Reservasi
+      </span>
+      <span class="text-gray-300 dark:text-gray-600">&rarr;</span>
+      <span class="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+        2. Sedang Menginap
+      </span>
+      <span class="text-gray-300 dark:text-gray-600">&rarr;</span>
+      <span class="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+        3. Selesai
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="inline-flex items-center gap-2.5 h-9 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 tabular-nums">
+        <div class="flex items-center gap-1.5">
+          <span class="flex items-center justify-center w-5 h-5 rounded bg-indigo-100 text-indigo-600 dark:bg-gray-800 dark:text-indigo-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+          </span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">Check-In</span>
+          <span class="text-xs font-semibold text-gray-900 dark:text-white"><%= detail.startDateReverse %></span>
+        </div>
+
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <path d="m221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L196.69 136H40a8 8 0 0 1 0-16h156.69l-58.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32" />
         </svg>
-      </p>
-      <h3 class="text-lg sm:text-2xl text-center w-full ] py-10 text-white font-extrabold">
-        <span class="text-white/50">OUT : </span> <%= detail.endDateReverse %>
-      </h3>
+
+        <div class="flex items-center gap-1.5">
+          <span class="flex items-center justify-center w-5 h-5 rounded bg-pink-100 text-pink-600 dark:bg-gray-800 dark:text-pink-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">Check-Out</span>
+          <span class="text-xs font-semibold text-gray-900 dark:text-white"><%= detail.endDateReverse %></span>
+        </div>
+      </div>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Ubah Jadwal / Kamar',
+        variant: 'secondary',
+        size: 'md',
+        extraClass: 'h-9',
+        attrs: 'id="open-edit-schedule-btn" data-modal-open="modal-edit-schedule"'
+      }) %>
     </div>
   </div>
-  <div class="content_container flex flex-col lg:flex-row gap-4">
-    <form id="form-checkin" class="main_form flex-[2]">
-      <div class="grid gap-4 lg:grid-cols-4 lg:gap-6">
-        <div class="lg:col-span-2">
-          <div class="lg:col-span-2">
-            <label for="room-list">ID Kamar</label>
-            <input
-              type="text"
-              id="room-list"
-              placeholder="Masukan kamar"
-              required=""
-              value="<%= detail.room %>"
-              disabled
-              class="input-disable" />
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Form Check-In -->
+    <%- include('partials/ui-card-start.ejs', {
+      title: 'Proses Check-In',
+      subtitle: `Booking ID: ${params}`,
+      actionHref: '/checkin',
+      actionLabel: 'Kembali ke Daftar',
+      extraClass: 'lg:col-span-8'
+    }) %>
+      <form id="form-checkin" class="flex flex-col gap-5">
+        <!-- Bagian 1: Data Kamar & Tamu -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            1. Data Kamar &amp; Tamu
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="room-list-display" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Kamar</label>
+              <input type="hidden" id="room-list" value="<%= detail.room %>" />
+              <input
+                type="text"
+                id="room-list-display"
+                value="#<%= detail.roomNumber %> (<%= detail.room %>)"
+                disabled
+                class="block w-full px-3 py-2 text-sm text-gray-500 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400 cursor-not-allowed" />
+            </div>
+            <div>
+              <label for="room-booker" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Pemesan</label>
+              <input
+                type="text"
+                id="room-booker"
+                required
+                value="<%= detail.bookedBy %>"
+                disabled
+                class="block w-full px-3 py-2 text-sm text-gray-500 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400 cursor-not-allowed" />
+            </div>
+            <div>
+              <%- include('partials/ui-guest-picker.ejs', {
+                id: 'room-guest',
+                label: 'Tamu Terdaftar',
+                placeholder: 'Cari nama tamu terdaftar...',
+                initialId: detail.guest || '0',
+                initialName: detail.guest && detail.guest !== '0' ? (detail.guestName || detail.guest) : ''
+              }) %>
+            </div>
+            <div>
+              <label for="room-deposit" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Deposit (Rp)</label>
+              <input
+                autocomplete="off"
+                type="text"
+                id="room-deposit"
+                placeholder="Masukan jumlah deposit"
+                required
+                value="<%= addSeparator(detail.deposit) %>"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums" />
+            </div>
           </div>
         </div>
-        <div class="lg:col-span-2">
-          <label for="room-booker">Pemesan</label>
-          <input
-            type="text"
-            id="room-booker"
-            required=""
-            value="<%= detail.bookedBy %>"
-            disabled
-            class="input-disable" />
+
+        <hr class="border-gray-100 dark:border-gray-700" />
+
+        <!-- Bagian 2: Ekstra -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            2. Tambahan / Ekstra
+          </h3>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label for="room-person" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Orang (<span class="add-person-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-person"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></select>
+            </div>
+            <div>
+              <label for="room-bed" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Bed (<span class="add-bed-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-bed"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></select>
+            </div>
+            <div>
+              <label for="room-breakfast" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
+                Sarapan (<span class="add-breakfast-init tabular-nums"></span>)
+              </label>
+              <select
+                id="room-breakfast"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></select>
+            </div>
+            <div>
+              <label for="room-decor" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Dekorasi (Rp)</label>
+              <input
+                type="text"
+                id="room-decor"
+                value="0"
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white tabular-nums" />
+            </div>
+          </div>
         </div>
-        <div class="lg:col-span-2 relative">
-          <label for="room-guest"
-            >Tamu -
-            <a
-              class="text-blue-500 hover:underline cursor-pointer"
-              onClick="javascript:window.open('/popup/guest','Tambah Tamu Baru','width=600,height=500')"
-              >Tambah Tamu</a
-            ></label
-          >
-          <input
-            autocomplete="off"
-            type="text"
-            id="room-guest"
-            placeholder="Masukan nama tamu terdaftar"
-            required=""
-            value="<%= detail.guest %>" />
+
+        <hr class="border-gray-100 dark:border-gray-700" />
+
+        <!-- Bagian 3: Rincian Pembayaran -->
+        <div>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+            3. Rincian Pembayaran
+          </h3>
+
           <div
-            class="absolute top-[4.5rem] rounded-lg bg-white dark:bg-gray-900 dark:text-white z-20 w-full min-h-10 border border-gray-300 hide cursor-pointer"
-            id="guests-list">
-            <ul></ul>
+            class="flex items-start gap-2.5 p-3 mb-4 text-xs text-blue-800 rounded-lg bg-blue-50 border border-blue-200 dark:bg-gray-700 dark:border-gray-600 dark:text-blue-300"
+            role="alert">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
+            </svg>
+            <div>
+              Harga yang tercatat (harga, sudah terbayar, sisa pembayaran) tidak termasuk deposit, hanya harga kamar dan ekstra.
+              <span class="font-medium">Harga kamar menggunakan harga saat booking dibuat.</span>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="room-total" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Total Harga (Rp)</label>
+              <input
+                type="text"
+                id="room-total"
+                value="0"
+                disabled
+                class="block w-full px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 tabular-nums cursor-not-allowed" />
+            </div>
+            <div>
+              <label for="room-paid" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Sudah Terbayar (Rp)</label>
+              <input
+                type="text"
+                id="room-paid"
+                value="0"
+                disabled
+                class="block w-full px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 tabular-nums cursor-not-allowed" />
+            </div>
+            <div>
+              <label for="room-discount" class="flex items-center h-5 mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Potongan Harga (Rp)</label>
+              <input
+                type="text"
+                id="room-discount"
+                value="<%= addSeparator(detail.discount) %>"
+                disabled
+                class="block w-full px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 tabular-nums cursor-not-allowed" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 h-5 mb-1.5">
+                <label id="room-pay-label" for="room-pay" class="text-xs font-medium text-blue-700 dark:text-blue-400">
+                  Sisa Pembayaran (Rp)
+                </label>
+                <span id="room-pay-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-gray-700 dark:text-blue-300 leading-none">
+                  -
+                </span>
+              </div>
+              <input
+                type="text"
+                id="room-pay"
+                value="0"
+                disabled
+                class="block w-full px-3 py-2 text-sm font-semibold text-blue-700 bg-blue-50 rounded-lg border border-blue-400 dark:bg-gray-700 dark:border-blue-500 dark:text-blue-300 tabular-nums cursor-not-allowed" />
+              <p id="room-pay-hint" class="mt-1 text-[11px] text-gray-500 dark:text-gray-400"></p>
+            </div>
           </div>
         </div>
-        <div class="lg:col-span-2">
-          <label for="room-deposit">Deposit</label>
-          <input
-            autocomplete="off"
-            type="text"
-            id="room-deposit"
-            placeholder="Masukan jumlah deposit"
-            required=""
-            value="<%= addSeparator(detail.deposit) %>" />
+
+        <!-- Action Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+          <div class="flex items-center gap-2">
+            <%- include('partials/ui-button.ejs', {
+              label: '100% Deposit',
+              variant: 'secondary',
+              size: 'md',
+              attrs: 'onclick="setDepositFull()"'
+            }) %>
+            <% if (role === 'sudo' || role === 'manager') { %>
+            <%- include('partials/ui-button.ejs', {
+              label: 'Batalkan Booking',
+              variant: 'danger',
+              size: 'md',
+              attrs: 'onclick="deleteBooking()"'
+            }) %>
+            <% } %>
+          </div>
+          <%- include('partials/ui-button.ejs', {
+            label: 'Proses Check-In',
+            type: 'submit',
+            variant: 'primary',
+            size: 'md'
+          }) %>
         </div>
-        <div class="lg:col-span-4">
-          <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
-        </div>
-        <div class="lg:col-span-4">
-          <h2 class="my-2 text-xl font-bold text-gray-900 dark:text-white">Ekstra :</h2>
-        </div>
-        <div class="lg:col-span-1">
-          <label for="room-person">Orang (<span class="add-person-init"></span>)</label>
-          <select id="room-person"></select>
-        </div>
-        <div class="lg:col-span-1">
-          <label for="room-bed">Bed (<span class="add-bed-init"></span>)</label>
-          <select id="room-bed"></select>
-        </div>
-        <div class="lg:col-span-1">
-          <label for="room-breakfast">Sarapan (<span class="add-breakfast-init"></span>)</label>
-          <select id="room-breakfast"></select>
-        </div>
-        <div class="lg:col-span-1">
-          <label for="room-decor">Dekorasi</label>
-          <input type="text" id="room-decor" value="0" />
-        </div>
-        <div class="lg:col-span-4">
-          <hr class="h-px my-2 bg-gray-200 border-0 dark:bg-gray-700" />
-        </div>
-        <div
-          class="lg:col-span-4 flex items-center w-full p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400"
-          role="alert">
-          <svg
-            class="flex-shrink-0 inline w-4 h-4 me-3"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 20 20">
-            <path
-              d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-          </svg>
-          <span class="sr-only">Info</span>
-          <div>
-            <span class="font-medium">Info!</span> Harga yang tercatat (harga, sudah terbayar, sisa pembayaran) tidak
-            termasuk deposit, hanya harga kamar dan harga ekstra.
-            <strong>Harga kamar menggunakan harga kamar saat check-in (bukan harga baru jika ada perubahan)</strong>
+      </form>
+    <%- include('partials/ui-card-end.ejs') %>
+
+    <!-- Sidebar Keterangan Pemesanan -->
+    <div class="lg:col-span-4 lg:sticky lg:top-20">
+      <%- include('partials/ui-card-start.ejs', {
+        title: 'Keterangan Pemesanan',
+        subtitle: 'Informasi kamar dan sumber reservasi.'
+      }) %>
+        <div id="form-info-acc" class="text-sm text-gray-600 dark:text-gray-300">
+          <table class="w-full text-xs">
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Nomor Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums">#<span class="room-number"></span></td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Jumlah Malam</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white tabular-nums"><span class="room-night"></span> malam</td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Kategori Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-type"></span></td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Tipe Kamar</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-smoking"></span></td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Tipe Bed</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-bed"></span></td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400">Asal Pemesanan</td>
+                <td class="py-2 text-right font-medium text-gray-900 dark:text-white"><span class="room-booking-source"><%= detail.source %></span></td>
+              </tr>
+              <tr>
+                <td class="py-2 text-gray-500 dark:text-gray-400 align-top">Keterangan</td>
+                <td class="py-2 text-right text-gray-700 dark:text-gray-300"><span class="room-detail"></span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700 text-[11px] text-gray-400 space-y-1">
+            <div class="flex justify-between gap-2">
+              <span>Dibuat pada</span>
+              <span class="text-gray-600 dark:text-gray-300 text-right"><%= detail.createdAt %></span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Diterima oleh</span>
+              <span class="text-gray-600 dark:text-gray-300 text-right"><%= detail.receivedBy %></span>
+            </div>
           </div>
         </div>
-        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-          <label for="room-total" class="flex-[1]">Harga</label>
-          <input type="text" id="room-total" required="" class="flex-[4] input-disable" value="0" disabled />
-        </div>
-        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-          <label for="room-paid" class="flex-[1]">Sudah Terbayar</label>
-          <input type="text" id="room-paid" required="" class="flex-[4] input-disable" value="0" disabled />
-        </div>
-        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-          <label for="room-discount" class="flex-[1]">Potongan Harga</label>
-          <input
-            type="text"
-            id="room-discount"
-            required=""
-            class="flex-[4] input-disable"
-            value="<%= addSeparator(detail.discount) %>"
-            disabled />
-        </div>
-        <div class="lg:col-span-4 flex items-center flex-col lg:flex-row gap-2">
-          <label for="room-pay" class="flex-[1]">Sisa Pembayaran</label>
-          <input
-            type="text"
-            id="room-pay"
-            required=""
-            class="flex-[4] !bg-gray-50 !border-blue-600 !text-blue-600 dark:!text-white dark:!bg-gray-700"
-            value="0"
-            disabled />
-        </div>
-      </div>
-
-      <button type="submit">Check-In</button>
-      <button type="button" class="cyan" onClick="setDepositFull()">100% Deposit</button>
-      <% if (role === 'sudo' || role === 'manager') { %>
-      <button type="button" class="red" onClick="deleteBooking()">Batalkan Booking</button>
-
-      <% } %>
-    </form>
-    <div class="flex-1">
-      <div
-        id="form-info-acc"
-        class="bg-gray-50 text-gray-500 p-4 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-500 dark:text-gray-200 sticky self-start top-24 w-full">
-        <h2 class="mb-3">Keterangan pemesanan :</h2>
-        <table class="w-full text-sm">
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Nomor Kamar</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-number"></span></td>
-          </tr>
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Jumlah Malam</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-night"></span></td>
-          </tr>
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Kategori Kamar</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-type"></span></td>
-          </tr>
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2 w-40">Tipe Kamar</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-smoking"></span></td>
-          </tr>
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2">Tipe Bed</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-bed"></span></td>
-          </tr>
-          <tr class="border-b border-gray-300 h-2">
-            <td class="py-2">Asal Pemesanan</td>
-            <td class="py-2 px-4">:</td>
-            <td class="py-2"><span class="room-booking-source"><%= detail.source %></span></td>
-          </tr>
-          <tr class="h-2">
-            <td class="py-2 align-top">Keterangan</td>
-            <td class="py-2 px-4 align-top">:</td>
-            <td class="py-2">
-              <span class="room-detail"></span>
-            </td>
-          </tr>
-        </table>
-        <p class="text-right text-xs mt-4 text-gray-500">Dibuat pada : <%= detail.createdAt %></p>
-        <p class="text-right text-xs mt-4 text-gray-500">Diterima : <%= detail.receivedBy %></p>
-      </div>
+      <%- include('partials/ui-card-end.ejs') %>
     </div>
   </div>
 </section>
+
+<!-- Reusable Modal: Ubah Jadwal / Kamar -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-edit-schedule',
+  title: 'Ubah Jadwal / Kamar',
+  subtitle: 'Perubahan otomatis menghitung ulang total harga kamar tanpa menghapus riwayat pembayaran.',
+  maxWidth: 'max-w-lg'
+}) %>
+  <form id="form-edit-schedule" class="flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="edit-start-date" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal Check-In</label>
+        <input
+          type="date"
+          id="edit-start-date"
+          value="<%= detail.startDate %>"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+          required />
+      </div>
+      <div>
+        <label for="edit-end-date" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal Check-Out</label>
+        <input
+          type="date"
+          id="edit-end-date"
+          value="<%= detail.endDate %>"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+          required />
+      </div>
+      <div class="sm:col-span-2">
+        <label for="edit-room-select" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Kamar</label>
+        <select
+          id="edit-room-select"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+          required>
+          <option value="">Memuat daftar kamar...</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Pratinjau Sebelum -> Sesudah -->
+    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 p-3 text-xs space-y-1.5 tabular-nums">
+      <div class="flex items-center justify-between text-gray-600 dark:text-gray-300">
+        <span>Durasi Menginap</span>
+        <span id="edit-preview-nights" class="font-medium text-gray-900 dark:text-white">-</span>
+      </div>
+      <div class="flex items-center justify-between text-gray-600 dark:text-gray-300">
+        <span>Total Harga Kamar</span>
+        <span id="edit-preview-total" class="font-medium text-gray-900 dark:text-white">-</span>
+      </div>
+      <div id="edit-preview-overpay" class="hidden pt-1.5 mt-1.5 border-t border-gray-200 dark:border-gray-600 text-amber-600 dark:text-amber-400">
+        Catatan: Total baru lebih kecil dari jumlah yang sudah terbayar.
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        variant: 'secondary',
+        size: 'md',
+        attrs: 'data-modal-close="modal-edit-schedule"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Perubahan',
+        type: 'submit',
+        variant: 'primary',
+        size: 'md'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
 <script>
   // NIGHT INFO STUFF
   const calculateNights = () => {
@@ -364,6 +536,7 @@
     roomTotalEl.value = addSeparator(totalPrice)
     roomPaidEl.value = addSeparator(paid)
     roomPayEl.value = addSeparator(pay)
+    renderPayStatus(pay)
     roomDecorEl.value = addSeparator(initDecor)
     decorTemp = initDecor
 
@@ -396,6 +569,27 @@
     roomNightEl.innerHTML = nightCount
   })
 
+  const renderPayStatus = (amount) => {
+    const labelEl = document.getElementById('room-pay-label')
+    const badgeEl = document.getElementById('room-pay-badge')
+    const hintEl = document.getElementById('room-pay-hint')
+    if (!labelEl || !badgeEl || !hintEl) return
+
+    if (amount > 0) {
+      labelEl.textContent = 'Kekurangan Bayar (Rp)'
+      badgeEl.textContent = 'Tagih ke Tamu'
+      hintEl.textContent = `Tamu masih perlu membayar Rp ${addSeparator(amount)}.`
+    } else if (amount < 0) {
+      labelEl.textContent = 'Lebih Bayar / Kembalian (Rp)'
+      badgeEl.textContent = 'Kembalikan ke Tamu'
+      hintEl.textContent = `Tamu kelebihan bayar Rp ${addSeparator(Math.abs(amount))} (hak kembalian tamu).`
+    } else {
+      labelEl.textContent = 'Sisa Pembayaran (Rp)'
+      badgeEl.textContent = 'Lunas'
+      hintEl.textContent = 'Pembayaran sudah pas / lunas.'
+    }
+  }
+
   document.addEventListener('update-info', () => {
     // EXTRA PRICE
     totalExtra = extraPerson + extraBed + extraDecor + extraBreakfast
@@ -403,6 +597,7 @@
     pay = totalPrice - paid - totalDiscount
     roomTotalEl.value = addSeparator(totalPrice)
     roomPayEl.value = addSeparator(pay)
+    renderPayStatus(pay)
   })
 
   // SET DEPOSIT
@@ -411,59 +606,7 @@
     roomPaid.value = addSeparator('<%= deposit %>')
   }
 
-  // GUEST STUFF
-  const guestInputEl = document.querySelector('#room-guest')
-  const guestListEl = document.querySelector('#guests-list')
-
-  const addHideClass = (el) => {
-    const element = document.querySelector(el)
-    element.classList.add('hide')
-  }
-  const removeHideClass = (el) => {
-    const element = document.querySelector(el)
-    element.classList.remove('hide')
-  }
-
-  const clickToFillGuestElValue = (value) => {
-    const guestInputValue = document.querySelector('#room-guest')
-
-    guestInputValue.value = value
-    addHideClass('#guests-list')
-  }
-
-  const checkIsGuestAvailable = (arr) => {
-    if (!arr.length) {
-      addHideClass('#guests-list')
-    } else {
-      removeHideClass('#guests-list')
-    }
-  }
-
-  const guestsBySearch = async () => {
-    const guestInputValue = document.querySelector('#room-guest').value
-    const guestListEl = document.querySelector('#guests-list ul')
-
-    const response = (await axios.get(`/api/guests?search=${guestInputValue}`)).data.data
-
-    checkIsGuestAvailable(response)
-    guestListEl.innerHTML = ''
-    response.forEach((data) => {
-      guestListEl.innerHTML += `
-      <li onClick="clickToFillGuestElValue('${data.id}')" class="suggestions_list">${data.name}_${data.city}</li>
-        `
-    })
-  }
-
-  guestInputEl.addEventListener('input', () => {
-    guestsBySearch()
-  })
-
-  // CLOSE GUEST LIST OUTSIDE CLICK
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#guests-list') && !e.target.closest('#room-guest')) {
-      addHideClass('#guests-list')
-    }
-  })
+  // GUEST STUFF handled by partials/ui-guest-picker.ejs
 
   // SUBMIT STUFF
   const formSubmit = document.querySelector('#form-checkin')
@@ -502,19 +645,52 @@
     })
 
     if (isConfirmed) {
-      try {
-        await axios.patch(`/api/bookings/checkin/${bookingId}`, payload)
+      const submitCheckIn = async (forceClean = false) => {
+        await axios.patch(`/api/bookings/checkin/${bookingId}`, { ...payload, forceClean })
         await Swal.fire({
           title: 'Berhasil!',
-          text: 'Anda berhasil menambahkan check-in baru. Data akan tersedia pada halaman check-out',
+          text: 'Check-in berhasil. Mengarahkan ke halaman detail menginap...',
           icon: 'success',
-          confirmButtonText: 'Oke!'
+          confirmButtonText: 'Oke'
         })
-        location.replace('/checkin')
+        location.replace(`/checkout/${bookingId}`)
+      }
+
+      try {
+        await submitCheckIn(false)
       } catch (error) {
-        const errMessage = error.response.data.message
+        const errData = error.response?.data || {}
+        const errMessage = errData.message || 'Gagal memproses check-in.'
+
+        if (errData.code === 'ROOM_DIRTY' || /kotor|belum bersih|dibersihkan/i.test(errMessage)) {
+          const { isConfirmed: forceConfirm } = await Swal.fire({
+            title: 'Kamar Belum Bersih',
+            text: `Kamar #<%= detail.roomNumber %> masih berstatus kotor. Lanjutkan check-in (otomatis tandai bersih)?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Lanjutkan',
+            cancelButtonText: 'Batal'
+          })
+
+          if (forceConfirm) {
+            try {
+              await submitCheckIn(true)
+            } catch (forceErr) {
+              await Swal.fire({
+                title: 'Gagal!',
+                text: forceErr.response?.data?.message || 'Gagal memproses check-in.',
+                icon: 'error',
+                confirmButtonText: 'Tutup'
+              })
+            }
+          }
+          return
+        }
+
         await Swal.fire({
-          title: 'Error!',
+          title: 'Gagal!',
           text: errMessage,
           icon: 'error',
           confirmButtonText: 'Tutup'
@@ -556,4 +732,155 @@
       }
     }
   }
+
+  // EDIT SCHEDULE / ROOM MODAL
+  document.addEventListener('DOMContentLoaded', () => {
+    const openBtn = document.getElementById('open-edit-schedule-btn')
+    const startInput = document.getElementById('edit-start-date')
+    const endInput = document.getElementById('edit-end-date')
+    const roomSelect = document.getElementById('edit-room-select')
+    const previewNights = document.getElementById('edit-preview-nights')
+    const previewTotal = document.getElementById('edit-preview-total')
+    const previewOverpay = document.getElementById('edit-preview-overpay')
+    const editForm = document.getElementById('form-edit-schedule')
+    const currentRoomId = '<%= detail.room %>'
+
+    const updateSchedulePreview = () => {
+      const s = new Date(startInput.value)
+      const e = new Date(endInput.value)
+      const newNights = Math.ceil((e - s) / (1000 * 60 * 60 * 24))
+      const selectedOpt = roomSelect.options[roomSelect.selectedIndex]
+      const unitPrice = Number(selectedOpt?.getAttribute('data-price') || 0)
+
+      if (!newNights || newNights <= 0 || !unitPrice) {
+        previewNights.textContent = 'Tanggal tidak valid'
+        previewTotal.textContent = '-'
+        previewOverpay.classList.add('hidden')
+        return
+      }
+
+      const newTotalRoom = unitPrice * newNights
+      const delta = newTotalRoom - totalRoom
+      const deltaStr = delta === 0 ? '' : ` (${delta > 0 ? '+' : '-'}Rp ${addSeparator(Math.abs(delta))})`
+
+      previewNights.textContent = `${nightCount} malam -> ${newNights} malam`
+      previewTotal.textContent = `Rp ${addSeparator(totalRoom)} -> Rp ${addSeparator(newTotalRoom)}${deltaStr}`
+
+      const projectedGrandTotal = newTotalRoom + totalExtra - Number(totalDiscount || 0)
+      previewOverpay.classList.toggle('hidden', !(paid > projectedGrandTotal))
+    }
+
+    const loadEditableRooms = async () => {
+      const s = startInput.value
+      const e = endInput.value
+      if (!s || !e) return
+
+      const prevSelected = roomSelect.value || currentRoomId
+      roomSelect.innerHTML = '<option value="">Memuat kamar...</option>'
+
+      try {
+        const [availRes, currentRoomRes] = await Promise.all([
+          axios.get(`/api/bookings/date/availability?start=${s}&end=${e}`),
+          axios.get(`/api/rooms/${currentRoomId}`)
+        ])
+
+        const rooms = availRes.data.data || []
+        const currRoom = currentRoomRes.data.data
+        if (currRoom && !rooms.some((r) => r.id === currRoom.id)) {
+          const catRes = await axios.get(`/api/rooms/category/${currRoom.category}`)
+          rooms.unshift({
+            id: currRoom.id,
+            number: currRoom.number,
+            category: catRes.data.data.category,
+            price: catRes.data.data.price,
+            bed: currRoom.bed,
+            smoking: currRoom.smoking,
+            cleaned: currRoom.cleaned,
+            available: currRoom.available
+          })
+        }
+
+        roomSelect.innerHTML = ''
+        const grouped = new Map()
+        rooms
+          .sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
+          .forEach((r) => {
+            const key = r.category || 'Lainnya'
+            if (!grouped.has(key)) grouped.set(key, [])
+            grouped.get(key).push(r)
+          })
+
+        grouped.forEach((items, catName) => {
+          const groupEl = document.createElement('optgroup')
+          const p = items[0]?.price
+          groupEl.label = p ? `${catName} (Rp ${addSeparator(p)}/malam)` : catName
+          items.forEach((r) => {
+            const opt = document.createElement('option')
+            opt.value = r.id
+            opt.setAttribute('data-price', r.price)
+            const isCurrent = r.id === currentRoomId
+            opt.textContent = `#${r.number} | ${r.bed} | ${r.smoking ? 'Smoking' : 'Non-Smoking'}${isCurrent ? ' (Kamar Saat Ini)' : ''}`
+            groupEl.appendChild(opt)
+          })
+          roomSelect.appendChild(groupEl)
+        })
+
+        if (Array.from(roomSelect.options).some((o) => o.value === prevSelected)) {
+          roomSelect.value = prevSelected
+        }
+        updateSchedulePreview()
+      } catch (err) {
+        roomSelect.innerHTML = '<option value="">Gagal memuat daftar kamar</option>'
+      }
+    }
+
+    if (openBtn) openBtn.addEventListener('click', loadEditableRooms)
+    startInput.addEventListener('change', loadEditableRooms)
+    endInput.addEventListener('change', loadEditableRooms)
+    roomSelect.addEventListener('change', updateSchedulePreview)
+
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const payload = {
+        startDate: startInput.value,
+        endDate: endInput.value,
+        room: roomSelect.value
+      }
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Simpan perubahan jadwal/kamar?',
+        text: 'Total harga kamar akan otomatis disesuaikan.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Simpan',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        await axios.patch(`/api/bookings/${bookingId}`, payload)
+        window.closeUiModal('modal-edit-schedule')
+        await Swal.fire({
+          title: 'Perubahan Disimpan',
+          text: 'Jadwal dan kamar booking berhasil diperbarui.',
+          icon: 'success',
+          confirmButtonColor: '#2563eb',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || error.message
+        await Swal.fire({
+          title: 'Gagal Mengubah',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+  })
 </script>

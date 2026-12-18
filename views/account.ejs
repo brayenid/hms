@@ -1,110 +1,448 @@
-<section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="subhead">Tambahkan Akun Baru</h2>
-    <form id="form-account" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="username">Username</label>
-          <input type="text" id="username" placeholder="Masukan username" required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="name">Nama Akun</label>
-          <input type="text" id="name" placeholder="Masukan nama akun" required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="password">Password</label>
-          <input type="password" id="password" placeholder="Masukan password akun" required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="role">Jabatan</label>
-          <select id="role">
-            <option value="manager">Manager</option>
-            <option value="frontdesk">Front-Desk/Front-Office</option>
-            <option value="logistic">Logistic</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit">Tambah</button>
-    </form>
-  </div>
-  <div class="content_container">
-    <h2 class="subhead">Daftar Akun</h2>
+<%
+  const roleLabel = (r) => {
+    if (r === 'sudo') return 'Super Admin'
+    if (r === 'manager') return 'Manager'
+    if (r === 'frontdesk') return 'Front Desk'
+    if (r === 'logistic') return 'Logistik'
+    return r || '-'
+  }
+  const roleBadgeClass = (r) => {
+    if (r === 'sudo') return 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+    if (r === 'manager') return 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+    if (r === 'frontdesk') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200'
+    if (r === 'logistic') return 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+    return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
+  }
+%>
+<div class="flex flex-col gap-5">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Manajemen Akun',
+    subtitle: 'Kelola akun pengguna dan hak akses staf hotel.'
+  }) %>
     <%- include('partials/account-table-header.ejs') %>
-    <div class="table_container">
-      <table id="table-cats" class="table_fb">
-        <thead class="table_fb__head">
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-accounts" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
           <tr>
-            <th scope="col">Username</th>
-            <th scope="col">Nama</th>
-            <th scope="col">Jabatan</th>
-            <th scope="col">Aksi</th>
+            <th scope="col" class="px-4 py-3">Username</th>
+            <th scope="col" class="px-4 py-3">Nama</th>
+            <th scope="col" class="px-4 py-3">Jabatan</th>
+            <th scope="col" class="px-4 py-3 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="table_fb__body">
-          <% if (accounts.length) { %> <% accounts.forEach(acc => { %>
-          <tr>
-            <td class="px-6 py-4"><%= acc.username %></td>
-            <td class="px-6 py-4"><%= acc.name %></td>
-            <td class="px-6 py-4"><%= acc.role %></td>
-            <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/account/<%= acc.id %>">Detail</a></td>
-          </tr>
-          <% }) %> <% } else { %>
-          <tr>
-            <td class="px-6 py-4" colspan="4">Tidak ada data</td>
-          </tr>
+        <tbody id="accounts-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (accounts.length) { %>
+            <% accounts.forEach(acc => { %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><%= acc.username %></td>
+                <td class="px-4 py-3 text-gray-700 dark:text-gray-300"><%= acc.name %></td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= roleBadgeClass(acc.role) %>">
+                    <%= roleLabel(acc.role) %>
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href="/reset-credential?accountId=<%= encodeURIComponent(acc.id) %>"
+                      class="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                      Reset Password
+                    </a>
+                    <button
+                      type="button"
+                      class="btn-edit-account inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800"
+                      data-account="<%= JSON.stringify({ id: acc.id, username: acc.username, name: acc.name, role: acc.role }) %>">
+                      Edit
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="accounts-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="4">Tidak ada data akun</td>
+            </tr>
           <% } %>
         </tbody>
       </table>
     </div>
-  </div>
-</section>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'accounts-loadmore',
+      loaded: accounts.length,
+      total: totalAccounts,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
+<!-- Modal Tambah Akun -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-add-account',
+  title: 'Tambah Akun Baru',
+  subtitle: 'Buat akun staf baru beserta hak akses jabatannya.'
+}) %>
+  <form id="form-account" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="username" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Masukkan username"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+      </div>
+
+      <div>
+        <label for="name" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Nama Akun</label>
+        <input
+          type="text"
+          id="name"
+          placeholder="Masukkan nama lengkap"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+      </div>
+
+      <div>
+        <label for="password" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Masukkan password"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+      </div>
+
+      <div>
+        <label for="role" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Jabatan</label>
+        <select
+          id="role"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <option value="manager">Manager</option>
+          <option value="frontdesk" selected>Front Desk / Front Office</option>
+          <option value="logistic">Logistik</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        type: 'button',
+        variant: 'secondary',
+        attrs: 'data-modal-close="modal-add-account"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Akun',
+        type: 'submit',
+        variant: 'primary'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
+<!-- Modal Edit Akun -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-edit-account',
+  title: 'Edit Akun',
+  subtitle: 'Perbarui nama, jabatan, atau hapus akun staf.'
+}) %>
+  <form id="form-edit-account" class="space-y-4">
+    <input type="hidden" id="edit-account-id" />
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="edit-account-username" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Username</label>
+        <input
+          type="text"
+          id="edit-account-username"
+          disabled
+          class="w-full h-10 px-3 text-sm bg-gray-100 border border-gray-300 text-gray-500 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400" />
+      </div>
+
+      <div>
+        <label for="edit-account-name" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Nama Akun</label>
+        <input
+          type="text"
+          id="edit-account-name"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="edit-account-role" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Jabatan</label>
+        <select
+          id="edit-account-role"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <option value="frontdesk">Front Desk / Front Office</option>
+          <option value="manager">Manager</option>
+          <option value="logistic">Logistik</option>
+          <option value="sudo">Super Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Hapus Akun',
+        type: 'button',
+        variant: 'danger',
+        attrs: 'id="btn-delete-account"'
+      }) %>
+      <div class="flex items-center gap-2">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Batal',
+          type: 'button',
+          variant: 'secondary',
+          attrs: 'data-modal-close="modal-edit-account"'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Perubahan',
+          type: 'submit',
+          variant: 'primary'
+        }) %>
+      </div>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
-  document.addEventListener('DOMContentLoaded', async () => {
-    // FORM STUFF
+  document.addEventListener('DOMContentLoaded', () => {
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const roleLabel = (r) => {
+      if (r === 'sudo') return 'Super Admin'
+      if (r === 'manager') return 'Manager'
+      if (r === 'frontdesk') return 'Front Desk'
+      if (r === 'logistic') return 'Logistik'
+      return r || '-'
+    }
+
+    const roleBadgeClass = (r) => {
+      if (r === 'sudo') return 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+      if (r === 'manager') return 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+      if (r === 'frontdesk') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200'
+      if (r === 'logistic') return 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+      return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
+    }
+
+    const tbody = document.querySelector('#accounts-tbody')
+
+    // Open Edit Modal
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-edit-account')
+      if (!btn) return
+      const acc = JSON.parse(btn.dataset.account)
+      document.querySelector('#edit-account-id').value = acc.id || ''
+      document.querySelector('#edit-account-username').value = acc.username || ''
+      document.querySelector('#edit-account-name').value = acc.name || ''
+      document.querySelector('#edit-account-role').value = acc.role || 'frontdesk'
+      if (window.openUiModal) window.openUiModal('modal-edit-account')
+    })
+
+    // Add Account
     const formAccount = document.querySelector('#form-account')
     formAccount.addEventListener('submit', async (e) => {
       e.preventDefault()
-      const username = formAccount.querySelector('#username').value
-      const name = formAccount.querySelector('#name').value
-      const role = formAccount.querySelector('#role').value
-      const password = formAccount.querySelector('#password').value
-
       const payload = {
-        name,
-        username,
-        role,
-        password
+        username: formAccount.querySelector('#username').value.trim(),
+        name: formAccount.querySelector('#name').value.trim(),
+        role: formAccount.querySelector('#role').value,
+        password: formAccount.querySelector('#password').value
       }
 
       const { isConfirmed } = await Swal.fire({
         title: 'Yakin menambahkan akun baru?',
+        text: `${payload.name} (${payload.username})`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Tambahkan',
+        cancelButtonText: 'Batal'
       })
 
-      if (isConfirmed) {
-        try {
-          await axios.post('/api/sudo/admin', payload)
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil menambahkan akun baru',
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.reload()
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      if (!isConfirmed) return
+
+      try {
+        await axios.post('/api/sudo/admin', payload)
+        if (window.closeUiModal) window.closeUiModal('modal-add-account')
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Akun baru berhasil ditambahkan.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal menambahkan akun.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
+
+    // Edit Account
+    const formEditAccount = document.querySelector('#form-edit-account')
+    formEditAccount.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const id = document.querySelector('#edit-account-id').value
+      const payload = {
+        name: document.querySelector('#edit-account-name').value.trim(),
+        role: document.querySelector('#edit-account-role').value
+      }
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Simpan perubahan akun?',
+        text: payload.name,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        await axios.put(`/api/sudo/admin/${id}`, payload)
+        if (window.closeUiModal) window.closeUiModal('modal-edit-account')
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: 'Data akun berhasil diperbarui.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal memperbarui akun.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // Delete Account
+    document.querySelector('#btn-delete-account').addEventListener('click', async () => {
+      const id = document.querySelector('#edit-account-id').value
+      const username = document.querySelector('#edit-account-username').value
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Yakin menghapus akun ini?',
+        text: `Akun "${username}" akan dihapus permanen.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Hapus',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        await axios.delete(`/api/sudo/admin/${id}`)
+        if (window.closeUiModal) window.closeUiModal('modal-edit-account')
+        await Swal.fire({
+          title: 'Terhapus!',
+          text: 'Akun berhasil dihapus.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal menghapus akun.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // Load More Pagination
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 20, 1), 100)
+    let loadedCount = <%= accounts.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('accounts-loadmore', async () => {
+        window.updateUiLoadMore('accounts-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          const res = await axios.get(`/api/accounts?${params.toString()}`)
+          const { accounts, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#accounts-empty-row')
+          if (emptyRow && accounts.length) emptyRow.remove()
+
+          accounts.forEach((acc) => {
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            const accJson = escapeHtml(JSON.stringify({
+              id: acc.id,
+              username: acc.username,
+              name: acc.name,
+              role: acc.role
+            }))
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">${escapeHtml(acc.username)}</td>
+              <td class="px-4 py-3 text-gray-700 dark:text-gray-300">${escapeHtml(acc.name)}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${roleBadgeClass(acc.role)}">
+                  ${escapeHtml(roleLabel(acc.role))}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <a
+                    href="/reset-credential?accountId=${encodeURIComponent(acc.id)}"
+                    class="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                    Reset Password
+                  </a>
+                  <button
+                    type="button"
+                    class="btn-edit-account inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800"
+                    data-account="${accJson}">
+                    Edit
+                  </button>
+                </div>
+              </td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += accounts.length
+          window.updateUiLoadMore('accounts-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('accounts-loadmore', { loading: false })
+        }
+      })
+    }
   })
 </script>

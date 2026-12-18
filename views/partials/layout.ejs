@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
+    <script>
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
+    </script>
     <link rel="shortcut icon" href="/favicon/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/style/main.css" />
     <link rel="stylesheet" href="/style/flowbite.min.css" />
@@ -11,9 +18,80 @@
     <script src="/scripts/sweetalert.min.js"></script>
     <script src="/scripts/apexcharts.js"></script>
     <script src="/scripts/moment.min.js"></script>
+    <style>
+      .swal2-popup {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+        border-radius: 0.75rem !important;
+        padding: 1.35rem 1.5rem !important;
+        border: 1px solid #e5e7eb;
+      }
+      .swal2-icon {
+        transform: scale(0.82);
+        margin: 0.25rem auto 0.5rem !important;
+      }
+      .swal2-title {
+        font-size: 1.0625rem !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        color: #111827 !important;
+        padding: 0.25rem 0 0 !important;
+      }
+      .swal2-html-container {
+        font-size: 0.875rem !important;
+        font-weight: 400 !important;
+        line-height: 1.5 !important;
+        color: #4b5563 !important;
+        margin-top: 0.5rem !important;
+      }
+      .swal2-actions {
+        gap: 0.5rem;
+        margin-top: 1.25rem !important;
+      }
+      .swal2-confirm,
+      .swal2-cancel,
+      .swal2-deny {
+        font-size: 0.8125rem !important;
+        font-weight: 500 !important;
+        border-radius: 0.5rem !important;
+        padding: 0.5rem 1.125rem !important;
+        margin: 0 !important;
+      }
+      .dark .swal2-popup {
+        background: #1f2937 !important;
+        border-color: #374151 !important;
+        color: #f3f4f6 !important;
+      }
+      .dark .swal2-title {
+        color: #f9fafb !important;
+      }
+      .dark .swal2-html-container {
+        color: #d1d5db !important;
+      }
+      .ui-mui-card {
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+      }
+      .ui-mui-card-hover:hover {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+      }
+      .dark .ui-mui-card {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+      }
+      .aside_layout {
+        padding-top: 0 !important;
+        z-index: 50 !important;
+      }
+      .nav_layout {
+        z-index: 40 !important;
+      }
+      @media (min-width: 768px) {
+        .nav_layout {
+          left: 16rem !important;
+        }
+      }
+    </style>
   </head>
-  <body class="dark:bg-gray-800">
-    <div class="antialiased bg-gray-50 dark:bg-gray-900">
+  <body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="antialiased bg-gray-50 dark:bg-gray-900 min-h-screen">
       <%- include('main-layout-nav.ejs') %> <%- include('main-layout-aside.ejs') %>
       <main class="p-4 md:ml-64 h-auto pt-20"><%- body %></main>
     </div>

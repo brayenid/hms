@@ -1,126 +1,225 @@
-<section class="bg-gray-50 dark:bg-gray-900">
-  <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
-    <div class="max-w-36 mb-4">
-      <img src="/orbit.png" alt="" />
+<div class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative bg-gray-50 dark:bg-gray-900">
+  <!-- Theme Toggle di pojok kanan atas -->
+  <button
+    type="button"
+    id="btn-login-theme"
+    title="Ganti Tema"
+    class="absolute top-4 right-4 p-2 text-gray-500 rounded-lg hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white transition-colors">
+    <span class="sr-only">Ganti Tema</span>
+    <svg id="login-icon-sun" class="hidden w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+    </svg>
+    <svg id="login-icon-moon" class="hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+    </svg>
+  </button>
+
+  <div class="w-full max-w-sm">
+    <!-- Brand Header -->
+    <div class="flex flex-col items-center text-center mb-6">
+      <img src="/orbit.png" alt="<%= hotel.name %>" class="h-14 w-auto object-contain mb-3" />
+      <h1 class="text-lg font-semibold text-gray-900 dark:text-white tracking-tight"><%= hotel.name %></h1>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Hotel Management System</p>
     </div>
-    <p class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"><%= hotel.name %> HMS</p>
-    <div
-      class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
-      <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-        <div class="text-center pb-4">
-          <h1 class="mb-2 font-semibold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
-            Selamat datang kembali!
-          </h1>
-          <p class="text-sm text-gray-600">Silahkan masukan informasi anda untuk masuk.</p>
+
+    <!-- Login Card -->
+    <div class="rounded-xl bg-white dark:bg-gray-800 ui-mui-card p-6 sm:p-7">
+      <div class="mb-5">
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Masuk ke Akun</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Masukkan kredensial staf untuk melanjutkan.</p>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label for="username" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Username</label>
+          <input
+            autocomplete="username"
+            type="text"
+            name="username"
+            id="username"
+            autofocus
+            placeholder="Masukkan username"
+            required
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
         </div>
-        <form class="space-y-4 md:space-y-6" id="auth-form">
-          <div>
-            <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
+
+        <div>
+          <label for="password" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Password</label>
+          <div class="relative">
             <input
-              autocomplete="off"
-              type="text"
-              name="username"
-              id="username"
-              class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-              placeholder="Masukan username anda"
-              required="" />
-          </div>
-          <div>
-            <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-            <input
+              autocomplete="current-password"
               type="password"
               name="password"
               id="password"
-              placeholder="••••••••"
-              class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-              required="" />
+              placeholder="Masukkan password"
+              required
+              class="w-full h-10 pl-3 pr-10 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+            <button
+              type="button"
+              id="btn-toggle-pass"
+              tabindex="-1"
+              title="Tampilkan / Sembunyikan Password"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+              <svg id="icon-eye-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+              <svg id="icon-eye-off" class="hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
           </div>
-          <button type="submit" class="btn_primary">Masuk</button>
-        </form>
-      </div>
+        </div>
+
+        <div class="pt-1">
+          <%- include('partials/ui-button.ejs', {
+            label: 'Masuk',
+            type: 'submit',
+            variant: 'primary',
+            extraClass: 'w-full h-10 justify-center',
+            attrs: 'id="btn-submit-login"'
+          }) %>
+        </div>
+      </form>
     </div>
+
+    <p class="mt-5 text-center text-[11px] text-gray-400 dark:text-gray-500">
+      <%= hotel.address %>, <%= hotel.city %>
+    </p>
   </div>
-</section>
+
+  <!-- Toast Countdown Reset Sudo -->
+  <div
+    id="sudo-reset-toast"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-lg bg-gray-900 text-white dark:bg-gray-700 text-xs font-medium shadow-lg flex items-center gap-2 transition-opacity">
+    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+    <span id="sudo-reset-toast-text"></span>
+  </div>
+</div>
+
 <script>
+  // Emergency sudo reset shortcut (5x Ctrl+0, toast countdown starting at 3rd press)
   let clickCount = 0
+  let resetStreakTimer = null
+
+  const updateSudoToast = () => {
+    const toast = document.querySelector('#sudo-reset-toast')
+    const toastText = document.querySelector('#sudo-reset-toast-text')
+    if (!toast || !toastText) return
+
+    if (clickCount >= 3 && clickCount < 5) {
+      const remaining = 5 - clickCount
+      toastText.textContent = `Tekan Ctrl + 0 ${remaining}x lagi untuk membuka Reset Super Admin`
+      toast.classList.remove('hidden')
+    } else {
+      toast.classList.add('hidden')
+    }
+  }
 
   const checkClick = async () => {
+    updateSudoToast()
     if (clickCount === 5) {
-      const { value } = await Swal.fire({
-        title: 'Reset sudo',
+      clickCount = 0
+      clearTimeout(resetStreakTimer)
+      updateSudoToast()
+      const { value, isConfirmed } = await Swal.fire({
+        title: 'Reset Super Admin',
         inputLabel: "Ketik 'reset' untuk memvalidasi permintaan",
         input: 'text',
-        inputValidator: (value) => {
-          if (value !== 'reset') {
-            return 'Permintaan tidak valid.'
-          }
+        inputPlaceholder: 'reset',
+        inputValidator: (val) => {
+          if (val !== 'reset') return 'Permintaan tidak valid.'
         },
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Reset'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Reset',
+        cancelButtonText: 'Batal'
       })
-      if (value) {
+      if (isConfirmed && value === 'reset') {
         try {
-          await axios.get('/api/sudo/reset', { cleaniness: 'clean' })
+          await axios.get('/api/sudo/reset')
           await Swal.fire({
             title: 'Berhasil!',
-            text: 'Akun sudo berhasil di-reset',
+            text: 'Password Super Admin berhasil direset ke bawaan.',
             icon: 'success',
-            confirmButtonText: 'Oke!'
+            confirmButtonText: 'Oke'
           })
         } catch (error) {
-          const errMessage = error.response.data.message
           await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
+            title: 'Gagal!',
+            text: error.response?.data?.message || 'Gagal mereset akun Super Admin.',
             icon: 'error',
             confirmButtonText: 'Tutup'
           })
         }
       }
-      clickCount = 0 // Reset click count after detection
     }
   }
 
   document.addEventListener('keydown', async (e) => {
     if (e.key === '0' && e.ctrlKey) {
+      e.preventDefault()
       clickCount++
+      clearTimeout(resetStreakTimer)
+      resetStreakTimer = setTimeout(() => {
+        clickCount = 0
+        updateSudoToast()
+      }, 4000)
+      await checkClick()
     }
-    await checkClick()
   })
 
-  document.addEventListener('DOMContentLoaded', async () => {
+  document.addEventListener('DOMContentLoaded', () => {
+    // Theme toggle
+    const syncLoginThemeIcon = () => {
+      const isDark = document.documentElement.classList.contains('dark')
+      document.querySelector('#login-icon-sun')?.classList.toggle('hidden', !isDark)
+      document.querySelector('#login-icon-moon')?.classList.toggle('hidden', isDark)
+    }
+    syncLoginThemeIcon()
+
+    document.querySelector('#btn-login-theme')?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark')
+      localStorage.setItem('theme', isDark ? 'dark' : 'light')
+      syncLoginThemeIcon()
+    })
+
+    // Show / hide password
+    const passInput = document.querySelector('#password')
+    const eyeOpen = document.querySelector('#icon-eye-open')
+    const eyeOff = document.querySelector('#icon-eye-off')
+    document.querySelector('#btn-toggle-pass')?.addEventListener('click', () => {
+      const isHidden = passInput.type === 'password'
+      passInput.type = isHidden ? 'text' : 'password'
+      eyeOpen.classList.toggle('hidden', isHidden)
+      eyeOff.classList.toggle('hidden', !isHidden)
+    })
+
+    // Login submit
     const authForm = document.querySelector('#auth-form')
     const username = authForm.querySelector('#username')
-    const password = authForm.querySelector('#password')
-    const postAuth = async () => {
-      await axios.post('/api/auth', {
-        username: username.value,
-        password: password.value
-      })
-    }
+    const btnSubmit = document.querySelector('#btn-submit-login')
 
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault()
+      btnSubmit.disabled = true
+      const origText = btnSubmit.textContent
+      btnSubmit.textContent = 'Memproses...'
+
       try {
-        await postAuth()
-        await Swal.fire({
-          title: 'Berhasil!',
-          text: 'Anda berhasil masuk',
-          icon: 'success',
-          confirmButtonText: 'Oke!',
-          timer: 2000,
-          timerProgressBar: true
+        await axios.post('/api/auth', {
+          username: username.value.trim(),
+          password: passInput.value
         })
         window.location.replace('/')
       } catch (error) {
-        const errMessage = error.response.data.message
-
+        btnSubmit.disabled = false
+        btnSubmit.textContent = origText
         await Swal.fire({
-          title: 'Error!',
-          text: errMessage,
+          title: 'Gagal Masuk',
+          text: error.response?.data?.message || 'Username atau password tidak sesuai.',
           icon: 'error',
           confirmButtonText: 'Tutup'
         })

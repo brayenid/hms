@@ -55,56 +55,79 @@ class RoomService {
     }
   }
 
-  async getRooms(search = '', smoking, bed, clean, limit = 20) {
+  async getRooms(search = '', smoking, bed, clean, limit = 20, offset = 0, category) {
     try {
-      const query = {
-        text: `
-        SELECT 
-          rooms.id, 
-          rooms.number, 
-          rooms_cat.category, 
-          rooms.available,
-          rooms.smoking, 
-          rooms.bed, 
-          rooms.cleaned, 
-          rooms_cat.price 
-        FROM 
-          rooms 
-        JOIN 
-          rooms_cat
-        ON 
-          rooms.category = rooms_cat.id
-        WHERE 
-          (rooms.number::text ILIKE $1 OR rooms_cat.category ILIKE $1)
-        `,
-        values: [`%${search}%`]
-      }
+      const parsedLimit = Math.max(1, parseInt(limit, 10) || 20)
+      const parsedOffset = Math.max(0, parseInt(offset, 10) || 0)
+
+      const values = [`%${search || ''}%`]
+      let whereClause = 'WHERE (rooms.number::text ILIKE $1 OR rooms_cat.category ILIKE $1)'
 
       if (smoking === 'true') {
-        query.text += ' AND rooms.smoking = true'
+        whereClause += ' AND rooms.smoking = true'
       } else if (smoking === 'false') {
-        query.text += ' AND rooms.smoking = false'
+        whereClause += ' AND rooms.smoking = false'
       }
 
       if (clean === 'true') {
-        query.text += ' AND rooms.cleaned = true'
+        whereClause += ' AND rooms.cleaned = true'
       } else if (clean === 'false') {
-        query.text += ' AND rooms.cleaned = false'
+        whereClause += ' AND rooms.cleaned = false'
       }
 
       if (bed) {
-        query.text += ' AND rooms.bed = $2'
-        query.values.push(bed)
-        query.text += ' ORDER BY rooms.number ASC LIMIT $3'
-        query.values.push(limit)
-      } else {
-        query.text += ' ORDER BY rooms.number ASC LIMIT $2'
-        query.values.push(limit)
+        values.push(bed)
+        whereClause += ` AND rooms.bed = $${values.length}`
       }
-      const { rows, rowCount } = await this._pool.query(query)
+
+      if (category) {
+        values.push(category)
+        whereClause += ` AND rooms.category = $${values.length}`
+      }
+
+      const countQuery = {
+        text: `
+        SELECT COUNT(*)::int AS total
+        FROM rooms
+        JOIN rooms_cat ON rooms.category = rooms_cat.id
+        ${whereClause}
+        `,
+        values: [...values]
+      }
+
+      const dataValues = [...values, parsedLimit, parsedOffset]
+      const dataQuery = {
+        text: `
+        SELECT
+          rooms.id,
+          rooms.number,
+          rooms_cat.category,
+          rooms.available,
+          rooms.smoking,
+          rooms.bed,
+          rooms.cleaned,
+          rooms_cat.price
+        FROM rooms
+        JOIN rooms_cat ON rooms.category = rooms_cat.id
+        ${whereClause}
+        ORDER BY rooms.number ASC
+        LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      }
+
+      const [countRes, dataRes] = await Promise.all([
+        this._pool.query(countQuery),
+        this._pool.query(dataQuery)
+      ])
+
+      const total = countRes.rows[0]?.total || 0
+      const hasMore = parsedOffset + dataRes.rows.length < total
+
       return {
-        total: rowCount,
-        rooms: rows
+        total,
+        hasMore,
+        rooms: dataRes.rows
       }
     } catch (error) {
       throw new Error(`Get rooms : ${error.message}`)
@@ -156,19 +179,30 @@ class RoomService {
   }
 
   async patchRoomCleaniness(id, cleanliness) {
+    const isClean = cleanliness === 'clean' || cleanliness === true
     const query = {
-      text: 'UPDATE rooms SET cleaned = $1 WHERE id = $2'
-    }
-    if (cleanliness === 'clean') {
-      query.values = [true, id]
-    } else if (cleanliness === 'dirty') {
-      query.values = [false, id]
+      text: 'UPDATE rooms SET cleaned = $1 WHERE id = $2',
+      values: [isClean, id]
     }
 
     try {
       await this._pool.query(query)
     } catch (error) {
       throw new Error(`Room cleaniness update : ${error.message}`)
+    }
+  }
+
+  async patchRoomAvailability(id, available) {
+    const isAvailable = available === true || available === 'true' || available === 'open'
+    const query = {
+      text: 'UPDATE rooms SET available = $1 WHERE id = $2',
+      values: [isAvailable, id]
+    }
+
+    try {
+      await this._pool.query(query)
+    } catch (error) {
+      throw new Error(`Room availability update : ${error.message}`)
     }
   }
 

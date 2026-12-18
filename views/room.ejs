@@ -1,112 +1,279 @@
 <section class="dark:bg-gray-900 flex flex-col gap-4">
-  <div class="content_container">
-    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Tambahkan kamar baru</h2>
-    <form id="form-category" class="main_form">
-      <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div class="sm:col-span-1">
-          <label for="room-number">Nomor Kamar</label>
-          <input type="number" name="room-number" id="room-number" placeholder="Masukan nomor kamar" required="" />
-        </div>
-        <div class="sm:col-span-1">
-          <label for="room-cats">Kategori Kamar</label>
-          <select id="room-cats">
-            <option selected>-- Pilih --</option>
-          </select>
-        </div>
-        <div class="sm:col-span-1">
-          <label for="room-smoke">Jenis Kamar</label>
-          <select id="room-smoke">
-            <option value="0" selected>Non-Smoking</option>
-            <option value="1">Smoking</option>
-          </select>
-        </div>
-        <div class="sm:col-span-1">
-          <label for="room-bed">Jenis Tempat Tidur</label>
-          <select id="room-bed">
-            <option value="Single" selected>Single</option>
-            <option value="Double">Double</option>
-            <option value="Twin">Twin</option>
-            <option value="King Size">King Size</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit">Tambah</button>
-    </form>
-  </div>
-  <div class="content_container">
-    <h2 class="subhead">Daftar kamar</h2>
-    <%- include('partials/rooms-table-header') %>
-    <div class="table_container">
-      <table id="table-rooms" class="table_fb">
-        <thead class="table_fb__head">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar Kamar',
+    subtitle: 'Kelola daftar kamar, kondisi kebersihan, dan ketersediaan.',
+    badge: `${totalRooms} kamar`
+  }) %>
+    <%- include('partials/rooms-table-header.ejs') %>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table id="table-rooms" class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
           <tr>
-            <th scope="col">Nomor</th>
-            <th scope="col">Kategori</th>
-            <th scope="col">Harga (Rp)</th>
-            <th scope="col">Jenis Kamar</th>
-            <th scope="col">Jenis Tempat Tidur</th>
-            <th scope="col">Kondisi Kamar</th>
-            <th scope="col">Ketersediaan</th>
-            <th scope="col">Aksi</th>
+            <th scope="col" class="px-4 py-3 font-medium">Nomor</th>
+            <th scope="col" class="px-4 py-3 font-medium">Kategori</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Harga / Malam</th>
+            <th scope="col" class="px-4 py-3 font-medium">Jenis</th>
+            <th scope="col" class="px-4 py-3 font-medium">Bed</th>
+            <th scope="col" class="px-4 py-3 font-medium">Kondisi</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ketersediaan</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="table_fb__body">
-          <% if (rooms.length) { %> <% rooms.forEach(room => { %>
-          <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-            <td class="px-6 py-4"><%= room.number %></td>
-            <td class="px-6 py-4"><%= room.category %></td>
-            <td class="px-6 py-4"><%= addSeparator(room.price) %></td>
-            <td class="px-6 py-4"><%= room.smoking ? 'Smoking' : 'Non-Smoking' %></td>
-            <td class="px-6 py-4"><%= room.bed %></td>
-            <td class="px-6 py-4">
-              <% if (room.cleaned) { %>
-              <span
-                class="bg-indigo-100 text-indigo-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300"
-                >Bersih</span
-              >
-              <% } else {%>
-              <span
-                class="bg-red-100 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-red-900 dark:text-red-300"
-                >Kotor</span
-              >
-              <% }%>
-            </td>
-            <td class="px-6 py-4"><%= room.available ? 'Tersedia' : 'Tidak' %></td>
-            <td class="px-6 py-4"><a class="text-blue-600 hover:underline" href="/room/<%= room.id %>">Edit</a></td>
-          </tr>
-          <% }) %> <% } else {%>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (rooms.length) { %>
+            <% rooms.forEach(room => { %>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+                #<%= room.number %>
+              </td>
+              <td class="px-4 py-3 text-gray-800 dark:text-gray-200 whitespace-nowrap"><%= room.category %></td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+                Rp <%= addSeparator(room.price) %>
+              </td>
+              <td class="px-4 py-3 text-xs whitespace-nowrap"><%= room.smoking ? 'Smoking' : 'Non-Smoking' %></td>
+              <td class="px-4 py-3 text-xs whitespace-nowrap"><%= room.bed %></td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <button
+                  type="button"
+                  data-toggle-clean
+                  data-room-id="<%= room.id %>"
+                  data-room-number="<%= room.number %>"
+                  data-cleaned="<%= room.cleaned ? 'true' : 'false' %>"
+                  title="Klik untuk ubah status kebersihan"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer <%= room.cleaned ? 'bg-emerald-100 text-emerald-700 dark:bg-gray-700 dark:text-emerald-400' : 'bg-pink-100 text-pink-700 dark:bg-gray-700 dark:text-pink-400' %>">
+                  <span class="w-1.5 h-1.5 rounded-full <%= room.cleaned ? 'bg-emerald-500' : 'bg-pink-500' %>"></span>
+                  <span><%= room.cleaned ? 'Bersih' : 'Kotor' %></span>
+                </button>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <% if (room.available) { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-gray-700 dark:text-blue-400">
+                  Tersedia
+                </span>
+                <% } else { %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
+                  Tidak Tersedia
+                </span>
+                <% } %>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <%- include('partials/ui-button.ejs', {
+                  label: 'Edit',
+                  href: `/room/${room.id}`,
+                  variant: 'ghost',
+                  size: 'sm'
+                }) %>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
           <tr>
-            <td colspan="7">Tidak ada data</td>
+            <td colspan="8" class="px-4 py-6 text-center text-xs text-gray-400">Tidak ada data kamar.</td>
           </tr>
           <% } %>
         </tbody>
       </table>
     </div>
-  </div>
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'loadmore-rooms',
+      loaded: rooms.length,
+      total: totalRooms,
+      hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </section>
+
+<!-- Reusable Modal: Tambah Kamar -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-add-room',
+  title: 'Tambah Kamar Baru',
+  subtitle: 'Lengkapi nomor, kategori, jenis, dan tipe tempat tidur kamar.',
+  maxWidth: 'max-w-lg'
+}) %>
+  <form id="form-category" class="flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="room-number" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Nomor Kamar</label>
+        <input
+          type="number"
+          name="room-number"
+          id="room-number"
+          placeholder="Contoh: 101"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white tabular-nums"
+          required />
+      </div>
+      <div>
+        <label for="room-cats" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Kategori Kamar</label>
+        <select
+          id="room-cats"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+          required>
+          <option value="" selected disabled>-- Pilih Kategori --</option>
+        </select>
+      </div>
+      <div>
+        <label for="room-smoke" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Jenis Kamar</label>
+        <select
+          id="room-smoke"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <option value="0" selected>Non-Smoking</option>
+          <option value="1">Smoking</option>
+        </select>
+      </div>
+      <div>
+        <label for="room-bed" class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">Jenis Tempat Tidur</label>
+        <select
+          id="room-bed"
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <option value="Single" selected>Single</option>
+          <option value="Double">Double</option>
+          <option value="Twin">Twin</option>
+          <option value="King Size">King Size</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        variant: 'secondary',
+        size: 'md',
+        attrs: 'data-modal-close="modal-add-room"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan Kamar',
+        type: 'submit',
+        variant: 'primary',
+        size: 'md'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
     const addSeparator = (number) => {
       const numString = number.toString()
       const parts = numString.split('.')
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
-
-      return formattedNumber
+      return parts.join('.')
     }
 
-    // LOAD ROOM CATS
-    let roomCats = []
-    const response = await axios.get('/api/rooms/category')
-    roomCats = response.data.data.categories
+    // LOAD MORE ROOMS
+    let loadedRooms = Number('<%= rooms.length %>')
+    const pageLimit = Number('<%= query.limit || 20 %>') || 20
+    const roomsTbody = document.querySelector('#table-rooms tbody')
 
-    const roomCatsEl = document.querySelector('#room-cats')
-    roomCats.forEach((data) => {
-      const element = `
-        <option value="${data.id}">${data.category} / ${addSeparator(data.price)}</option>
-        `
-      roomCatsEl.innerHTML += element
+    const buildRoomRow = (room) => `
+      <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <td class="px-4 py-3 font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+          #${room.number}
+        </td>
+        <td class="px-4 py-3 text-gray-800 dark:text-gray-200 whitespace-nowrap">${room.category}</td>
+        <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
+          Rp ${addSeparator(room.price)}
+        </td>
+        <td class="px-4 py-3 text-xs whitespace-nowrap">${room.smoking ? 'Smoking' : 'Non-Smoking'}</td>
+        <td class="px-4 py-3 text-xs whitespace-nowrap">${room.bed}</td>
+        <td class="px-4 py-3 whitespace-nowrap">
+          <button
+            type="button"
+            data-toggle-clean
+            data-room-id="${room.id}"
+            data-room-number="${room.number}"
+            data-cleaned="${room.cleaned ? 'true' : 'false'}"
+            title="Klik untuk ubah status kebersihan"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer ${
+              room.cleaned
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-gray-700 dark:text-emerald-400'
+                : 'bg-pink-100 text-pink-700 dark:bg-gray-700 dark:text-pink-400'
+            }">
+            <span class="w-1.5 h-1.5 rounded-full ${room.cleaned ? 'bg-emerald-500' : 'bg-pink-500'}"></span>
+            <span>${room.cleaned ? 'Bersih' : 'Kotor'}</span>
+          </button>
+        </td>
+        <td class="px-4 py-3 whitespace-nowrap">
+          ${
+            room.available
+              ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-gray-700 dark:text-blue-400">Tersedia</span>'
+              : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">Tidak Tersedia</span>'
+          }
+        </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          <a href="/room/${room.id}" class="inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 px-2.5 py-1.5 text-xs">Edit</a>
+        </td>
+      </tr>
+    `
+
+    window.bindUiLoadMore('loadmore-rooms', async () => {
+      const params = new URLSearchParams(window.location.search)
+      params.set('limit', pageLimit)
+      params.set('offset', loadedRooms)
+
+      const { rooms = [], total = 0, hasMore = false } = (
+        await axios.get(`/api/rooms?${params.toString()}`)
+      ).data.data
+
+      if (rooms.length) {
+        roomsTbody.insertAdjacentHTML('beforeend', rooms.map(buildRoomRow).join(''))
+        loadedRooms += rooms.length
+      }
+
+      window.updateUiLoadMore('loadmore-rooms', {
+        loaded: loadedRooms,
+        total,
+        hasMore
+      })
     })
+
+    // QUICK TOGGLE CLEANINESS
+    roomsTbody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-toggle-clean]')
+      if (!btn || btn.disabled) return
+
+      const roomId = btn.dataset.roomId
+      const roomNumber = btn.dataset.roomNumber
+      const isCleaned = btn.dataset.cleaned === 'true'
+      const nextClean = !isCleaned
+
+      btn.disabled = true
+      try {
+        await axios.patch(`/api/rooms/cleaniness/${roomId}`, { cleaniness: nextClean })
+        btn.dataset.cleaned = nextClean ? 'true' : 'false'
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer ${
+          nextClean
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-gray-700 dark:text-emerald-400'
+            : 'bg-pink-100 text-pink-700 dark:bg-gray-700 dark:text-pink-400'
+        }`
+        btn.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full ${nextClean ? 'bg-emerald-500' : 'bg-pink-500'}"></span>
+          <span>${nextClean ? 'Bersih' : 'Kotor'}</span>
+        `
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal Mengubah Status',
+          text: error.response?.data?.message || `Gagal memperbarui status kamar #${roomNumber}.`,
+          icon: 'error',
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Tutup'
+        })
+      } finally {
+        btn.disabled = false
+      }
+    })
+
+    // LOAD ROOM CATS
+    try {
+      const response = await axios.get('/api/rooms/category')
+      const roomCats = response.data.data.categories || []
+      const roomCatsEl = document.querySelector('#room-cats')
+      roomCats.forEach((data) => {
+        roomCatsEl.innerHTML += `<option value="${data.id}">${data.category} - Rp ${addSeparator(data.price)}</option>`
+      })
+    } catch (err) {
+      console.error('Gagal memuat kategori:', err)
+    }
 
     // FORM STUFF
     const formCategory = document.querySelector('#form-category')
@@ -125,30 +292,35 @@
       }
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Yakin menambahkan kamar baru?',
+        title: 'Tambahkan kamar baru?',
+        text: `Kamar #${roomNumber} akan ditambahkan ke daftar kamar.`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Tambahkan'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Tambahkan',
+        cancelButtonText: 'Batal'
       })
 
       if (isConfirmed) {
         try {
           await axios.post('/api/rooms', payload)
+          window.closeUiModal('modal-add-room')
           await Swal.fire({
-            title: 'Berhasil!',
-            text: 'Anda berhasil menambahkan kamar baru',
+            title: 'Kamar Ditambahkan',
+            text: `Kamar #${roomNumber} berhasil disimpan.`,
             icon: 'success',
-            confirmButtonText: 'Oke!'
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'Oke'
           })
           location.reload()
         } catch (error) {
-          const errMessage = error.response.data.message
+          const errMessage = error.response?.data?.message || error.message
           await Swal.fire({
-            title: 'Error!',
+            title: 'Gagal Menambahkan',
             text: errMessage,
             icon: 'error',
+            confirmButtonColor: '#dc2626',
             confirmButtonText: 'Tutup'
           })
         }

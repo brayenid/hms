@@ -1,75 +1,154 @@
-<div class="content_container w-full">
-  <h2 class="subhead">Laporan Transaksi Barang</h2>
-  <%- include('partials/pos-report-header.ejs') %>
-  <div class="overflow-x-auto">
-    <table class="w-full text-gray-700 dark:text-white text-xs">
-      <thead class="text-left">
-        <tr>
-          <th class="py-2 px-4 border-b">Barang</th>
-          <th class="py-2 px-4 border-b">Qty</th>
-          <th class="py-2 px-4 border-b">Total</th>
-          <th class="py-2 px-4 border-b">Settled</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% if (reports.length) { %> <% reports.forEach(report => { %>
-        <tr>
-          <td class="py-2 px-4 border-b"><%= report.name %></td>
-          <td class="py-2 px-4 border-b"><%= report.quantity %></td>
-          <td class="py-2 px-4 border-b"><%= addSeparator(report.totalSales) %></td>
-          <td class="py-2 px-4 border-b">
-            <%= report.created_at.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' }) %>
-          </td>
-        </tr>
-        <% }) %> <% } else { %>
-        <tr>
-          <td class="py-2 border-b text-center" colspan="4">Tidak ada data</td>
-        </tr>
-        <% } %>
-        <tr>
-          <td class="py-2 px-4 border-b text-center" colspan="2">Total</td>
-          <td class="py-2 px-4 border-b"><%= addSeparator(total) %></td>
-          <td class="py-2 px-4 border-b"></td>
-        </tr>
-      </tbody>
-    </table>
+<div class="flex flex-col gap-5">
+  <!-- KPI Ringkasan -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Transaksi',
+      value: totalReports,
+      subtext: 'Sesuai filter aktif',
+      dotColor: 'bg-blue-600'
+    }) %>
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Item Terjual',
+      value: addSeparator(totalQty),
+      subtext: 'Akumulasi kuantitas barang',
+      dotColor: 'bg-amber-500'
+    }) %>
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Penjualan',
+      value: 'Rp ' + addSeparator(totalRevenue),
+      subtext: 'Pendapatan POS periode tampil',
+      dotColor: 'bg-emerald-500'
+    }) %>
   </div>
-</div>
-<script>
-  const transactions = JSON.parse('<%- JSON.stringify(reports) %>')
 
-  const transactionsMapped = transactions.map((trans) => {
-    return {
-      name: trans.name,
-      quantity: trans.quantity,
-      price: trans.totalSales,
-      settledAt: trans.created_at,
-      admin: trans.adminName
+  <!-- Tabel Laporan POS -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Laporan Transaksi Barang (POS)',
+    subtitle: 'Riwayat penjualan barang dan minuman kepada tamu.'
+  }) %>
+    <%- include('partials/pos-report-header.ejs') %>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-pos-report" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Barang</th>
+            <th scope="col" class="px-4 py-3 text-right">Harga Satuan</th>
+            <th scope="col" class="px-4 py-3 text-center">Qty</th>
+            <th scope="col" class="px-4 py-3 text-right">Total</th>
+            <th scope="col" class="px-4 py-3">Admin</th>
+            <th scope="col" class="px-4 py-3">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="pos-report-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (reports.length) { %>
+            <% reports.forEach(report => { %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><%= report.name %></td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-600 dark:text-gray-300">Rp <%= addSeparator(report.unitPrice || 0) %></td>
+                <td class="px-4 py-3 text-center tabular-nums font-medium text-gray-900 dark:text-white"><%= report.quantity %></td>
+                <td class="px-4 py-3 text-right tabular-nums font-medium text-gray-900 dark:text-white">Rp <%= addSeparator(report.totalSales || 0) %></td>
+                <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><%= report.adminName %></td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">
+                  <%= report.createdAt ? new Date(report.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-' %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="pos-report-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="6">Tidak ada data transaksi barang</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'pos-report-loadmore',
+      loaded: reports.length,
+      total: totalReports,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const addSeparator = (number) => {
+      const parts = Number(number || 0).toString().split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      return parts.join('.')
+    }
+
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const formatIsoDate = (iso) => {
+      if (!iso) return '-'
+      const d = new Date(iso)
+      if (isNaN(d.getTime())) return iso
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    }
+
+    const tbody = document.querySelector('#pos-report-tbody')
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const activeStart = urlParams.get('start') || ''
+    const activeEnd = urlParams.get('end') || ''
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 20, 1), 100)
+    let loadedCount = <%= reports.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('pos-report-loadmore', async () => {
+        window.updateUiLoadMore('pos-report-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          if (activeStart && activeEnd) {
+            params.set('start', activeStart)
+            params.set('end', activeEnd)
+          }
+
+          const res = await axios.get(`/api/pos-report?${params.toString()}`)
+          const { reports, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#pos-report-empty-row')
+          if (emptyRow && reports.length) emptyRow.remove()
+
+          reports.forEach((report) => {
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">${escapeHtml(report.name)}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-600 dark:text-gray-300">Rp ${addSeparator(report.unitPrice || 0)}</td>
+              <td class="px-4 py-3 text-center tabular-nums font-medium text-gray-900 dark:text-white">${escapeHtml(report.quantity)}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-medium text-gray-900 dark:text-white">Rp ${addSeparator(report.totalSales || 0)}</td>
+              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">${escapeHtml(report.adminName)}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">${escapeHtml(formatIsoDate(report.createdAt))}</td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += reports.length
+          window.updateUiLoadMore('pos-report-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('pos-report-loadmore', { loading: false })
+        }
+      })
     }
   })
-  const toCsv = () => {
-    const header = Object.keys(transactionsMapped[0]).join(',')
-
-    const mains = transactionsMapped.map((transaction) => {
-      return Object.values(transaction).join(',')
-    })
-
-    const csv = [header, ...mains].join('\n')
-    csvDownload(csv)
-  }
-
-  const csvDownload = (data) => {
-    const blob = new Blob([data], { type: 'application/csv' })
-    const url = URL.createObjectURL(blob)
-
-    const a = document.createElement('a')
-    a.download = `pos-reports-${Date.now()}.csv`
-    a.href = url
-    a.style.display = 'none'
-
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
-  }
 </script>

@@ -25,6 +25,69 @@ class SupplyService {
     }
   }
 
+  async getSuppliesPaginated(search = '', limit = 25, offset = 0, startDate, endDate, sort = 'DESC') {
+    try {
+      const parsedLimit = Math.max(1, parseInt(limit, 10) || 25)
+      const parsedOffset = Math.max(0, parseInt(offset, 10) || 0)
+      const safeSort = sort === 'ASC' ? 'ASC' : 'DESC'
+      const values = [`%${search || ''}%`]
+      let whereClause = 'WHERE (g.name ILIKE $1 OR s.supplier ILIKE $1)'
+
+      if (startDate && endDate) {
+        values.push(startDate, endDate)
+        whereClause += ` AND (s.created_at >= $${values.length - 1}::date AND s.created_at < ($${values.length}::date + interval '1 day'))`
+      }
+
+      const countQuery = {
+        text: `
+        SELECT COUNT(*)::int AS total
+        FROM goods_supply s
+        JOIN goods g ON s.goods = g.id
+        ${whereClause}
+        `,
+        values: [...values]
+      }
+
+      const dataValues = [...values, parsedLimit, parsedOffset]
+      const dataQuery = {
+        text: `
+        SELECT
+          s.id,
+          g.name,
+          s.quantity,
+          s.price,
+          s.supplier,
+          s.last_balance AS "lastBalance",
+          a.name AS "admin",
+          s.created_at AS "settledDate"
+        FROM goods_supply s
+        JOIN goods g ON s.goods = g.id
+        JOIN accounts a ON s.created_by = a.id
+        ${whereClause}
+        ORDER BY s.created_at ${safeSort}
+        LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      }
+
+      const [countRes, dataRes] = await Promise.all([
+        this._pool.query(countQuery),
+        this._pool.query(dataQuery)
+      ])
+
+      const total = countRes.rows[0]?.total || 0
+      const hasMore = parsedOffset + dataRes.rows.length < total
+
+      return {
+        total,
+        hasMore,
+        supplies: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get supplies paginated : ${error.message}`)
+    }
+  }
+
   async getSupplies(search = '', limit = 50, startDate, endDate, sort = 'DESC') {
     try {
       const query = {
@@ -57,7 +120,7 @@ class SupplyService {
 
       if (startDate && endDate) {
         query.text += `
-         AND s.created_at >= $3 AND s.created_at <= $4
+         AND s.created_at >= $3::date AND s.created_at < ($4::date + interval '1 day')
         `
         query.values.push(startDate, endDate)
       }

@@ -80,8 +80,16 @@ class GuestController {
   }
 
   async getGuests(req, res) {
-    const { search, length, limit } = req.query
+    const { search = '', length, limit = 20, offset = 0, paginated } = req.query
     try {
+      if (paginated === 'true') {
+        const result = await this.service.getGuestsPaginated(search, limit, offset)
+        return res.status(200).json({
+          status: 'success',
+          data: result
+        })
+      }
+
       const response = await this.service.getGuests(search, length, limit)
 
       return res.status(200).json({
@@ -101,8 +109,9 @@ class GuestController {
     const { id: adminId } = req.session.user
 
     try {
+      const { name: guestName } = await this.service.getGuestById(guestId)
       await this.service.deleteGuestById(guestId)
-      this.logService.addLog(`Penghapusan tamu : ${guestId}`, adminId)
+      this.logService.addLog(`Penghapusan tamu: ${guestName}`, adminId)
 
       return res.status(200).json({
         status: 'success',

@@ -4,3 +4,7 @@ backup
 .env.production
 win-service.js
 win-service-un.js
+daemon
+globals/system-config.json
+service-manager/cloudflared.exe
+service-manager/*.dat

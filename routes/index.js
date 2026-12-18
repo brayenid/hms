@@ -25,6 +25,7 @@ const LogsController = require('../controllers/logs')
 const HotelInfoController = require('../controllers/hotel-info')
 const SupplyController = require('../controllers/supply')
 const BalanceLogController = require('../controllers/balance-logs')
+const BackupController = require('../controllers/backup')
 
 // CONTROLLERS
 const sudoController = new SudoController()
@@ -44,9 +45,11 @@ const logsController = new LogsController()
 const hotelInfoController = new HotelInfoController()
 const supplyController = new SupplyController()
 const balanceLogController = new BalanceLogController()
+const backupController = new BackupController()
 
 // MIDDLEWARES
 const authMiddleware = new AuthMiddleware()
+const authMiddlewareView = new AuthMiddleware(null, 'view')
 const authMiddlewareSudo = new AuthMiddleware('sudo')
 const authMiddlewareSudoView = new AuthMiddleware('sudo', 'view')
 const authMiddlewareFD = new AuthMiddleware('frontdesk')
@@ -93,11 +96,13 @@ router.delete('/api/rooms/:roomId', authMiddlewareFD.validate, roomController.re
 router.get('/api/rooms', authMiddlewareFD.validate, validateRoomGet, roomController.getRooms)
 router.get('/api/rooms/:roomId', authMiddlewareFD.validate, roomController.getRoomById)
 router.patch('/api/rooms/cleaniness/:roomId', authMiddlewareFD.validate, roomController.setRoomCleaniness)
+router.patch('/api/rooms/availability/:roomId', authMiddlewareFD.validate, roomController.setRoomAvailability)
 
 // GUESTS
 router.post('/api/guests', authMiddlewareFD.validate, guestController.addGuest)
 router.put('/api/guests/:guestId', authMiddlewareFD.validate, guestController.updateGuest)
 router.get('/api/guests', authMiddlewareFD.validate, guestController.getGuests)
+router.get('/api/guests/:guestId/stays', authMiddlewareFD.validate, dashboard.guestStaysApi)
 router.delete('/api/guests/:guestId', authMiddlewareFD.validate, guestController.removeGuest)
 
 // BOOKINGS
@@ -118,8 +123,10 @@ router.get('/api/bookings/statistic', authMiddlewareFD.validate, bookingControll
 router.get('/api/bookings/checkout', authMiddlewareFD.validate, bookingController.getBookInfoByCheckOut)
 router.get('/api/bookings/active', authMiddlewareFD.validate, bookingController.getActiveBookings)
 router.patch('/api/bookings/checkin/:bookId', authMiddlewareFD.validate, bookingController.checkInBooking)
+router.patch('/api/bookings/checkin/undo/:bookId', authMiddlewareManager.validate, bookingController.undoCheckIn) // NEW
 router.patch('/api/bookings/checkout/:bookId', authMiddlewareFD.validate, bookingController.checkOutBooking)
 router.patch('/api/bookings/checkout/room/:bookId', authMiddlewareFD.validate, bookingController.patchCheckOutRoom)
+router.patch('/api/bookings/checkout/undo/:bookId', authMiddlewareManager.validate, bookingController.undoCheckOut) // NEW
 router.get(
   '/api/bookings/availability/extends/:id',
   authMiddlewareFD.validate,
@@ -162,16 +169,19 @@ router.get('/transaction/statistic/freq', authMiddlewareFD.validate, transaction
 router.get('/transaction/statistic/total', authMiddlewareFD.validate, transactionsController.getTransactionsTotalMonth)
 
 // LOGS
+router.get('/api/logs', authMiddlewareSudo.validateStrict, logsController.getLogs)
 router.delete('/api/logs', authMiddlewareSudo.validateStrict, logsController.removeLogs)
 
 // HOTEL INFO
 router.put('/api/hotel/info', authMiddlewareSudo.validate, hotelInfoController.putHotelInfo)
 
 // GOODS SUPPLY
+router.get('/api/supplies', authMiddlewareLogistic.validate, supplyController.getSupplies)
 router.post('/api/supplies', authMiddlewareLogistic.validateStrict, supplyController.addSupply)
 router.delete('/api/supplies/:id', authMiddlewareLogistic.validateStrict, supplyController.removeSupply)
 
 // BALANCE LOG
+router.get('/api/balance-log', authMiddlewareLogistic.validate, balanceLogController.getBalanceLogs)
 router.post('/api/balance-log', authMiddlewareLogistic.validateStrict, balanceLogController.addBalanceLog)
 
 // VIEWS
@@ -201,6 +211,8 @@ router.get('/guest', authMiddlewareFDView.validate, dashboard.guest)
 router.get('/guest/:guestId', authMiddlewareFDView.validate, dashboard.guestDetail)
 
 // CHECK IN
+router.get('/api/search', authMiddlewareFD.validate, dashboard.globalSearchApi)
+router.get('/api/bookings/sidebar-counts', authMiddlewareFD.validate, dashboard.sidebarCountsApi)
 router.get('/checkin', authMiddlewareFDView.validate, dashboard.checkIn)
 router.get('/checkin/:id', authMiddlewareFDView.validate, dashboard.checkInDetail)
 
@@ -235,20 +247,49 @@ router.get('/transaction/:id/print', authMiddlewareFDView.validate, dashboard.in
 
 // REPORTS
 router.get('/report', authMiddlewareManagerView.validate, dashboard.transactionReport)
+router.get('/report/analytics', authMiddlewareManagerView.validate, dashboard.transactionAnalytics)
+router.get('/api/transactions/report/xlsx', authMiddlewareManager.validate, transactionsController.exportReportXlsx)
 router.get('/print/report', authMiddlewareManagerView.validate, dashboard.transactionReportPrint)
+router.get('/api/pos-report', authMiddlewareManager.validate, dashboard.posReportApi)
 router.get('/pos-report', authMiddlewareManagerView.validate, dashboard.posReport)
 router.get('/print/pos-report', authMiddlewareManagerView.validate, dashboard.posReportPrint)
 
 // ACCOUNTS
+router.get('/api/accounts', authMiddlewareSudo.validateStrict, dashboard.accountsApi)
 router.get('/account', authMiddlewareSudoView.validateStrict, dashboard.accounts)
 router.get('/account/:id', authMiddlewareSudoView.validateStrict, dashboard.accountDetail)
 
 // CREDENTIAL
-router.get('/credential', authMiddlewareSudoView.validateStrict, dashboard.credential)
-router.get('/reset-credential', authMiddlewareSudoView.validate, dashboard.resetCredential)
+router.get('/credential', authMiddlewareView.validateSession, dashboard.credential)
+router.get('/reset-credential', authMiddlewareView.validateSession, dashboard.resetCredential)
 
 // LOGS
 router.get('/log', authMiddlewareSudoView.validateStrict, dashboard.logs)
+
+// BACKUP & RESTORE
+router.get('/backup', authMiddlewareFDView.validate, dashboard.backup)
+router.get('/api/backup/config', authMiddlewareFD.validate, backupController.getConfig)
+router.put('/api/backup/config', authMiddlewareFD.validate, backupController.updateConfig)
+router.post('/api/backup/run', authMiddlewareFD.validate, backupController.runManualBackup)
+router.get('/api/backup/download/:fileName', authMiddlewareFD.validate, backupController.downloadBackup)
+router.delete('/api/backup/:fileName', authMiddlewareFD.validate, backupController.removeBackup)
+router.post('/api/backup/restore/:fileName', authMiddlewareFD.validate, backupController.restoreBackup)
+router.post(
+  '/api/backup/validate-upload',
+  authMiddlewareFD.validate,
+  express.raw({ type: 'application/octet-stream', limit: '200mb' }),
+  backupController.validateUpload
+)
+router.post(
+  '/api/backup/restore-upload',
+  authMiddlewareFD.validate,
+  express.raw({ type: 'application/octet-stream', limit: '200mb' }),
+  backupController.restoreUpload
+)
+
+// DEV ONLY TOOLS (Format & Seed)
+router.post('/api/dev/format-transactions', authMiddlewareSudo.validateStrict, backupController.formatDevData)
+router.post('/api/dev/seed-transactions', authMiddlewareSudo.validateStrict, backupController.seedDevData)
 
 // HOTEL INFO
 router.get('/hotel-info', authMiddlewareManagerView.validate, dashboard.hotelInfo)
@@ -258,6 +299,7 @@ router.get('/supplies', authMiddlewareLogisticView.validate, dashboard.supplies)
 router.get('/supplies-print', authMiddlewareLogisticView.validate, dashboard.suppliesPrint)
 
 // CANCELLED BOOKING
+router.get('/api/cancelled', authMiddlewareFD.validate, dashboard.cancelReportApi)
 router.get('/cancelled', authMiddlewareFDView.validate, dashboard.cancelReport)
 router.get('/cancelled-print', authMiddlewareFDView.validate, dashboard.cancelReportPrint)
 
@@ -266,7 +308,10 @@ router.get('/balance', authMiddlewareLogisticView.validate, dashboard.logisticBa
 router.get('/balance-print', authMiddlewareLogisticView.validate, dashboard.logisticBalancePrint)
 
 // ROOM TRANSACTION LOGS
+router.get('/api/report/logs', authMiddlewareFD.validate, dashboard.roomTransactionLogsApi)
+router.get('/api/report/logs/xlsx', authMiddlewareFD.validate, dashboard.exportRoomTransactionLogsXlsx)
 router.get('/report/logs', authMiddlewareFDView.validate, dashboard.roomTransactionLogs)
+router.get('/print/report/logs', authMiddlewareFDView.validate, dashboard.roomTransactionLogsPrint)
 
 // EXTENDS ROOM
 router.get('/checkout/:id/extends', authMiddlewareFDView.validate, dashboard.extendsRoom)

@@ -1,162 +1,296 @@
-<div class="flex flex-col gap-4">
-  <div class="content_container !bg-sky-500 dark:!bg-gray-800 text-center text-white">
-    <p>Saldo Logistik</p>
-    <p class="text-4xl font-extrabold mt-2">Rp. <%= addSeparator(balance) %></p>
+<div class="flex flex-col gap-5">
+  <!-- KPI Ringkasan -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Saldo Logistik Saat Ini',
+      value: 'Rp ' + addSeparator(balance),
+      subtext: 'Dana operasional pembelian logistik',
+      dotColor: 'bg-blue-600'
+    }) %>
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Riwayat Mutasi',
+      value: totalLogs,
+      subtext: 'Sesuai filter aktif',
+      dotColor: 'bg-emerald-500'
+    }) %>
   </div>
-  <div class="flex gap-4 flex-col">
-    <div class="content_container">
-      <h2 class="subhead">Tambahkan/Kurangi Saldo</h2>
-      <form id="form-balance" class="main_form">
-        <div class="flex flex-col gap-4">
-          <div>
-            <label for="action">Aksi</label>
-            <select id="action" required>
-              <option value="">-- Pilih Aksi --</option>
-              <option value="add">Tambah</option>
-              <option value="min">Kurangi</option>
-            </select>
-          </div>
-          <div>
-            <label for="amount">Besaran Saldo</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="amount"
-              id="amount"
-              placeholder="Masukan saldo yang ingin ditambahkan"
-              required="" />
-          </div>
-          <div>
-            <label for="purpose">Keterangan</label>
-            <input
-              autocomplete="off"
-              type="text"
-              name="purpose"
-              id="purpose"
-              placeholder="Masukan keterangan saldo "
-              required="" />
-          </div>
-        </div>
-        <button type="submit">Simpan</button>
-      </form>
+
+  <!-- Tabel Riwayat Saldo -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Riwayat Saldo Logistik',
+    subtitle: 'Catatan penambahan dan pengurangan saldo operasional logistik.'
+  }) %>
+    <%- include('partials/logistic-log-header.ejs') %>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-balance-logs" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Keterangan</th>
+            <th scope="col" class="px-4 py-3 text-right">Nominal</th>
+            <th scope="col" class="px-4 py-3 text-center">Jenis</th>
+            <th scope="col" class="px-4 py-3 text-right">Saldo Akhir</th>
+            <th scope="col" class="px-4 py-3">Admin</th>
+            <th scope="col" class="px-4 py-3">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="balance-logs-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (balanceLogs.length) { %>
+            <% balanceLogs.forEach(item => { %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><%= item.detail %></td>
+                <td class="px-4 py-3 text-right tabular-nums font-medium <%= item.action === 'add' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400' %>">
+                  <%= item.action === 'add' ? '+' : '-' %>Rp <%= addSeparator(item.amount) %>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <% if (item.action === 'add') { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">Masuk</span>
+                  <% } else { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">Keluar</span>
+                  <% } %>
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-900 dark:text-white">Rp <%= addSeparator(item.lastBalance) %></td>
+                <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><%= item.admin %></td>
+                <td class="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap"><%= moment(item.createdAt).format('DD/MM/YYYY HH:mm') %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="balance-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="6">Tidak ada data riwayat saldo</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
     </div>
-    <div class="content_container">
-      <h2 class="subhead">Riwayat Saldo</h2>
-      <%- include('partials/logistic-log-header.ejs') %>
-      <div class="table_container">
-        <table id="table-goods" class="table_fb">
-          <thead class="table_fb__head">
-            <tr>
-              <th scope="col">Detail</th>
-              <th scope="col">Jumlah</th>
-              <th scope="col">Aksi</th>
-              <th scope="col">Saldo Terakhir</th>
-              <th scope="col">Tanggal</th>
-            </tr>
-          </thead>
-          <tbody class="table_fb__body">
-            <% if (balanceLogs.length) { %> <% balanceLogs.forEach(balance => { %>
-            <tr>
-              <td class="px-6 py-4 text-left"><%= balance.detail %></td>
-              <td class="px-6 py-4"><%= addSeparator(balance.amount) %></td>
-              <td class="px-6 py-4">
-                <% if (balance.action === 'add') { %>
-                <span class="text-emerald-500">Add</span>
-                <% } else {%>
-                <span class="text-red-500">Min</span>
-                <% } %>
-              </td>
-              <td class="px-6 py-4"><%= addSeparator(balance.lastBalance) %></td>
-              <td class="px-6 py-4"><%= moment(balance.createdAt).format('LLL') %></td>
-            </tr>
-            <% }) %> <% } else { %>
-            <tr>
-              <td class="px-6 py-4" colspan="5">Tidak ada data</td>
-            </tr>
-            <% } %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'balance-loadmore',
+      loaded: balanceLogs.length,
+      total: totalLogs,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </div>
+
+<!-- Modal Sesuaikan Saldo -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-balance-adjust',
+  title: 'Sesuaikan Saldo Logistik',
+  subtitle: 'Tambah atau kurangi saldo operasional logistik.'
+}) %>
+  <form id="form-balance" class="space-y-4">
+    <div>
+      <label for="action" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Aksi</label>
+      <select
+        id="action"
+        required
+        class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+        <option value="">Pilih aksi</option>
+        <option value="add">Tambah Saldo</option>
+        <option value="min">Kurangi Saldo</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="amount" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Besaran Saldo (Rp)</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="amount"
+        id="amount"
+        placeholder="Contoh: 500.000"
+        required
+        class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+    </div>
+
+    <div>
+      <label for="purpose" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Keterangan</label>
+      <input
+        autocomplete="off"
+        type="text"
+        name="purpose"
+        id="purpose"
+        placeholder="Masukkan keterangan penyesuaian saldo"
+        required
+        class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <%- include('partials/ui-button.ejs', {
+        label: 'Batal',
+        type: 'button',
+        variant: 'secondary',
+        attrs: 'data-modal-close="modal-balance-adjust"'
+      }) %>
+      <%- include('partials/ui-button.ejs', {
+        label: 'Simpan',
+        type: 'submit',
+        variant: 'primary'
+      }) %>
+    </div>
+  </form>
+<%- include('partials/ui-modal-end.ejs') %>
+
 <script>
-  document.addEventListener('DOMContentLoaded', async () => {
-    // CURRENCY STUFF
-    const addCurrency = (number, currency) => {
-      const processed = number
+  document.addEventListener('DOMContentLoaded', () => {
+    const addCurrency = (number) => {
+      return number
+        .toString()
         .split('.')
         .join('')
-        .toString()
         .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      if (currency) {
-        return `${currency}. ${processed}`
-      }
-      return processed
     }
-    const addSeparator = (number) => {
-      const numString = number.toString()
-      const parts = numString.split('.')
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      const formattedNumber = parts.join('.')
 
-      return formattedNumber
+    const addSeparator = (number) => {
+      const parts = Number(number || 0).toString().split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      return parts.join('.')
     }
+
     const removeCurrency = (number) => {
-      return parseFloat(number.toString().replace(/\./g, ''))
+      return parseFloat(number.toString().replace(/\./g, '')) || 0
     }
+
     const sanitizeNonNumber = (value) => {
-      return value.replace(/[^0-9.]/g, '')
+      return value.replace(/[^0-9]/g, '')
     }
-    const input = document.querySelector('#amount')
-    input.addEventListener('input', (e) => {
-      e.target.value = sanitizeNonNumber(e.target.value, 'Rp')
-      e.target.value = addCurrency(e.target.value)
+
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const formatDateTime = (iso) => {
+      if (!iso) return '-'
+      const d = new Date(iso)
+      if (isNaN(d.getTime())) return iso
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+    }
+
+    const inputAmount = document.querySelector('#amount')
+    inputAmount.addEventListener('input', (e) => {
+      const clean = sanitizeNonNumber(e.target.value)
+      e.target.value = clean ? addCurrency(clean) : ''
     })
 
-    // FORM STUFF
+    // Form submit
     const formBalance = document.querySelector('#form-balance')
     formBalance.addEventListener('submit', async (e) => {
       e.preventDefault()
       const action = formBalance.querySelector('#action').value
       const amount = Number(removeCurrency(formBalance.querySelector('#amount').value))
-      const detail = formBalance.querySelector('#purpose').value
+      const detail = formBalance.querySelector('#purpose').value.trim()
 
-      const payload = {
-        action,
-        amount,
-        detail
+      if (!action || amount <= 0 || !detail) {
+        await Swal.fire({
+          title: 'Data tidak lengkap',
+          text: 'Pastikan aksi, nominal lebih dari 0, dan keterangan sudah diisi.',
+          icon: 'warning',
+          confirmButtonText: 'Tutup'
+        })
+        return
       }
 
       const { isConfirmed } = await Swal.fire({
         title: action === 'add' ? 'Yakin menambah saldo?' : 'Yakin mengurangi saldo?',
+        text: `${action === 'add' ? 'Tambah' : 'Kurangi'} sebesar Rp ${addSeparator(amount)} (${detail})`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: action === 'add' ? 'Tambahkan' : 'Kurangi'
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: action === 'add' ? 'Tambahkan' : 'Kurangi',
+        cancelButtonText: 'Batal'
       })
 
-      if (isConfirmed) {
-        try {
-          await axios.post('/api/balance-log', payload)
-          await Swal.fire({
-            title: 'Berhasil!',
-            text: action === 'add' ? 'Berhasil menambahkan saldo' : 'Berhasil mengurangi saldo',
-            icon: 'success',
-            confirmButtonText: 'Oke!'
-          })
-          location.reload()
-        } catch (error) {
-          const errMessage = error.response.data.message
-          await Swal.fire({
-            title: 'Error!',
-            text: errMessage,
-            icon: 'error',
-            confirmButtonText: 'Tutup'
-          })
-        }
+      if (!isConfirmed) return
+
+      try {
+        await axios.post('/api/balance-log', { action, amount, detail })
+        if (window.closeUiModal) window.closeUiModal('modal-balance-adjust')
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: action === 'add' ? 'Berhasil menambahkan saldo' : 'Berhasil mengurangi saldo',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.reload()
+      } catch (error) {
+        const errMessage = error.response?.data?.message || 'Terjadi kesalahan saat memproses saldo'
+        await Swal.fire({
+          title: 'Gagal!',
+          text: errMessage,
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
       }
     })
+
+    // Load More Pagination
+    const tbody = document.querySelector('#balance-logs-tbody')
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const activeStart = urlParams.get('start') || ''
+    const activeEnd = urlParams.get('end') || ''
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 20, 1), 100)
+    let loadedCount = <%= balanceLogs.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('balance-loadmore', async () => {
+        window.updateUiLoadMore('balance-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          if (activeStart && activeEnd) {
+            params.set('start', activeStart)
+            params.set('end', activeEnd)
+          }
+
+          const res = await axios.get(`/api/balance-log?${params.toString()}`)
+          const { logs, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#balance-empty-row')
+          if (emptyRow && logs.length) emptyRow.remove()
+
+          logs.forEach((item) => {
+            const isAdd = item.action === 'add'
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">${escapeHtml(item.detail)}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-medium ${isAdd ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">
+                ${isAdd ? '+' : '-'}Rp ${addSeparator(item.amount)}
+              </td>
+              <td class="px-4 py-3 text-center">
+                ${isAdd
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">Masuk</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">Keluar</span>'}
+              </td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-900 dark:text-white">Rp ${addSeparator(item.lastBalance)}</td>
+              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">${escapeHtml(item.admin)}</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">${escapeHtml(formatDateTime(item.createdAt))}</td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += logs.length
+          window.updateUiLoadMore('balance-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('balance-loadmore', { loading: false })
+        }
+      })
+    }
   })
 </script>

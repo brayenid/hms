@@ -1,0 +1,28 @@
+<%
+  const _label = typeof label !== 'undefined' ? label : 'Button'
+  const _type = typeof type !== 'undefined' ? type : 'button'
+  const _variant = typeof variant !== 'undefined' ? variant : 'primary'
+  const _size = typeof size !== 'undefined' ? size : 'md'
+  const _href = typeof href !== 'undefined' ? href : null
+  const _attrs = typeof attrs !== 'undefined' ? attrs : ''
+  const _extraClass = typeof extraClass !== 'undefined' ? extraClass : ''
+
+  const variants = {
+    primary: 'text-white bg-blue-600 hover:bg-blue-700 border border-transparent focus:ring-2 focus:ring-blue-400',
+    secondary: 'text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600',
+    danger: 'text-white bg-red-600 hover:bg-red-700 border border-transparent focus:ring-2 focus:ring-red-400',
+    ghost: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-gray-600 border border-transparent'
+  }
+
+  const sizes = {
+    sm: 'px-2.5 py-1.5 text-xs',
+    md: 'px-4 py-2 text-xs'
+  }
+
+  const classes = `inline-flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${variants[_variant] || variants.primary} ${sizes[_size] || sizes.md} ${_extraClass}`
+%>
+<% if (_href) { %>
+<a href="<%= _href %>" class="<%= classes %>" <%- _attrs %>><%= _label %></a>
+<% } else { %>
+<button type="<%= _type %>" class="<%= classes %>" <%- _attrs %>><%= _label %></button>
+<% } %>

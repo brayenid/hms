@@ -55,17 +55,38 @@ class RoomCatService {
     }
   }
 
-  async getCategories(search = '') {
-    const query = {
-      text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1 ORDER BY PRICE ASC',
-      values: [`%${search}%`]
+  async getCategories(search = '', limit, offset = 0) {
+    const safeSearch = `%${search || ''}%`
+    const parsedLimit = limit !== undefined && limit !== '' ? Math.max(1, parseInt(limit, 10) || 20) : null
+    const parsedOffset = Math.max(0, parseInt(offset, 10) || 0)
+
+    const countQuery = {
+      text: 'SELECT COUNT(*)::int AS total FROM rooms_cat WHERE category ILIKE $1 OR detail ILIKE $1',
+      values: [safeSearch]
     }
 
+    const dataQuery = parsedLimit
+      ? {
+          text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1 OR detail ILIKE $1 ORDER BY price ASC LIMIT $2 OFFSET $3',
+          values: [safeSearch, parsedLimit, parsedOffset]
+        }
+      : {
+          text: 'SELECT id, category, price, detail FROM rooms_cat WHERE category ILIKE $1 OR detail ILIKE $1 ORDER BY price ASC',
+          values: [safeSearch]
+        }
+
     try {
-      const { rows, rowCount } = await this._pool.query(query)
+      const [countRes, dataRes] = await Promise.all([
+        this._pool.query(countQuery),
+        this._pool.query(dataQuery)
+      ])
+      const total = countRes.rows[0]?.total || 0
+      const hasMore = parsedLimit ? parsedOffset + dataRes.rows.length < total : false
+
       return {
-        total: rowCount,
-        categories: rows
+        total,
+        hasMore,
+        categories: dataRes.rows
       }
     } catch (error) {
       throw new Error(`Get categories : ${error.message}`)

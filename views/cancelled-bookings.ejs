@@ -1,93 +1,143 @@
-<div class="flex flex-col gap-4">
-  <div class="content_container w-full">
-    <h2 class="subhead">Laporan Pembatalan Booking</h2>
-
+<div class="flex flex-col gap-5">
+  <!-- Daftar Booking Batal -->
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Daftar Booking Batal',
+    subtitle: 'Riwayat reservasi yang telah dibatalkan beserta rincian pembayaran.'
+  }) %>
     <%- include('partials/cancelled-report-header.ejs') %>
-    <div class="overflow-x-auto">
-      <table class="w-full text-gray-700 dark:text-white text-xs">
-        <thead class="text-left">
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-cancelled" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
           <tr>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Dipesan Oleh</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal Awal</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal Akhir</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Kamar</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Sudah Dibayar</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Deposit</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Tanggal</th>
-            <th class="py-2 px-4 border-b dark:border-gray-600">Admin</th>
+            <th scope="col" class="px-4 py-3">Pemesan</th>
+            <th scope="col" class="px-4 py-3">Kamar</th>
+            <th scope="col" class="px-4 py-3">Check-In</th>
+            <th scope="col" class="px-4 py-3">Check-Out</th>
+            <th scope="col" class="px-4 py-3 text-right">Sudah Dibayar</th>
+            <th scope="col" class="px-4 py-3 text-right">Deposit</th>
+            <th scope="col" class="px-4 py-3">Tanggal Batal</th>
+            <th scope="col" class="px-4 py-3">Admin</th>
           </tr>
         </thead>
-        <tbody>
-          <% if (cancels.length) { %> <% cancels.forEach(cancel => { %>
-          <tr>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= cancel.bookedBy %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= cancel.startDate.split('-').reverse().join('-') %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= cancel.endDate.split('-').reverse().join('-') %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">Room # <%= cancel.roomNumber %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= cancel?.paid ? addSeparator(cancel.paid) : 0 %></td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= cancel?.deposit ? addSeparator(cancel.deposit) : 0 %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600">
-              <%= cancel.cancelDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' })
-              %>
-            </td>
-            <td class="py-2 px-4 border-b dark:border-gray-600"><%= addSeparator(cancel.adminName) %></td>
-          </tr>
-          <% }) %> <% } else { %>
-          <tr>
-            <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="8">Tidak ada data</td>
-          </tr>
+        <tbody id="cancelled-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (cancels.length) { %>
+            <% cancels.forEach(cancel => { %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white"><%= cancel.bookedBy %></td>
+                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">#<%= cancel.roomNumber %></td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300"><%= cancel.startDate ? cancel.startDate.split('-').reverse().join('/') : '-' %></td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300"><%= cancel.endDate ? cancel.endDate.split('-').reverse().join('/') : '-' %></td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-900 dark:text-white">Rp <%= addSeparator(cancel.paid || 0) %></td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-600 dark:text-gray-300">Rp <%= addSeparator(cancel.deposit || 0) %></td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">
+                  <%= cancel.cancelDate ? new Date(cancel.cancelDate).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-' %>
+                </td>
+                <td class="px-4 py-3 text-gray-600 dark:text-gray-300"><%= cancel.adminName %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="cancelled-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="8">Tidak ada data booking batal</td>
+            </tr>
           <% } %>
-          <td class="py-2 px-4 border-b text-center dark:border-gray-600" colspan="4">Total</td>
-          <td class="py-2 px-4 border-b dark:border-gray-600" colspan="4"><%= addSeparator(total) %></td>
         </tbody>
       </table>
     </div>
-  </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'cancelled-loadmore',
+      loaded: cancels.length,
+      total: totalCancels,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
 </div>
+
 <script>
-  const cancels = JSON.parse('<%- JSON.stringify(cancels) %>')
-  const cancelsMapped = cancels.map((cancel) => {
-    return {
-      Dipesan: cancel.bookedBy,
-      Awal: cancel.startDate.split('-').reverse().join('-'),
-      Akhir: cancel.endDate.split('-').reverse().join('-'),
-      Kamar: cancel.roomNumber,
-      Terbayar: cancel.paid,
-      Deposit: cancel?.deposit,
-      Admin: cancel.adminName,
-      Tanggal: cancel.cancelDate
+  document.addEventListener('DOMContentLoaded', () => {
+    const addSeparator = (number) => {
+      const parts = Number(number || 0).toString().split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      return parts.join('.')
+    }
+
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const formatDateYmd = (ymd) => {
+      if (!ymd) return '-'
+      return String(ymd).split('-').reverse().join('/')
+    }
+
+    const formatIsoDate = (iso) => {
+      if (!iso) return '-'
+      const d = new Date(iso)
+      if (isNaN(d.getTime())) return iso
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    }
+
+    const tbody = document.querySelector('#cancelled-tbody')
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const activeStart = urlParams.get('start') || ''
+    const activeEnd = urlParams.get('end') || ''
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 20, 1), 100)
+    let loadedCount = <%= cancels.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('cancelled-loadmore', async () => {
+        window.updateUiLoadMore('cancelled-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          if (activeStart && activeEnd) {
+            params.set('start', activeStart)
+            params.set('end', activeEnd)
+          }
+
+          const res = await axios.get(`/api/cancelled?${params.toString()}`)
+          const { cancels, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#cancelled-empty-row')
+          if (emptyRow && cancels.length) emptyRow.remove()
+
+          cancels.forEach((cancel) => {
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">${escapeHtml(cancel.bookedBy)}</td>
+              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">#${escapeHtml(cancel.roomNumber)}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300">${escapeHtml(formatDateYmd(cancel.startDate))}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-gray-300">${escapeHtml(formatDateYmd(cancel.endDate))}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-900 dark:text-white">Rp ${addSeparator(cancel.paid || 0)}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-600 dark:text-gray-300">Rp ${addSeparator(cancel.deposit || 0)}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">${escapeHtml(formatIsoDate(cancel.cancelDate))}</td>
+              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">${escapeHtml(cancel.adminName)}</td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += cancels.length
+          window.updateUiLoadMore('cancelled-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('cancelled-loadmore', { loading: false })
+        }
+      })
     }
   })
-
-  const toCsv = () => {
-    const header = Object.keys(cancelsMapped[0]).join(',')
-
-    const mains = cancelsMapped.map((transaction) => {
-      return Object.values(transaction).join(',')
-    })
-
-    const csv = [header, ...mains].join('\n')
-    csvDownload(csv)
-  }
-
-  const csvDownload = (data) => {
-    const blob = new Blob([data], { type: 'application/csv' })
-    const url = URL.createObjectURL(blob)
-
-    const a = document.createElement('a')
-    a.download = `cancellation-reports-${Date.now()}.csv`
-    a.href = url
-    a.style.display = 'none'
-
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
-  }
 </script>

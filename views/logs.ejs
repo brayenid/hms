@@ -1,68 +1,317 @@
-<div class="content_container">
-  <div class="flex flex-col lg:flex-row lg:justify-between">
-    <div class="flex-[1]">
-      <h2 class="subhead mb-2">Logs</h2>
-      <p class="text-sm dark:text-white">Logs akan terhapus jika lebih dari 1 minggu.</p>
-    </div>
-    <div class="flex-[1]"><%- include('partials/logs-header.ejs') %></div>
-  </div>
-  <div class="table_container w-full">
-    <table class="table_fb">
-      <thead class="table_fb__head">
-        <tr>
-          <th scope="col">Case</th>
-          <th scope="col">Admin</th>
-          <th scope="col">Tanggal</th>
-        </tr>
-      </thead>
-      <tbody class="table_fb__body">
-        <% if (logs.length) { %> <% logs.forEach(log => { %>
-        <tr>
-          <td class="px-2 py-2 !text-left"><%= log.cases %></td>
-          <td class="px-2 py-2"><%= log.createdBy %></td>
-          <td class="px-2 py-2 !text-left"><%= moment(log.createdAt).format('MMMM Do YYYY, h:mm:ss a') %></td>
-        </tr>
-        <% }) %> <% } else { %>
-        <tr>
-          <td colspan="3">Tidak ada data</td>
-        </tr>
-        <% } %>
-      </tbody>
-    </table>
-  </div>
-</div>
-<script>
-  const deleteLogs = async () => {
-    const { isConfirmed } = await Swal.fire({
-      title: 'Penghapusan Logs',
-      text: 'Tindakan penghapusan ini tidak dapat dikembalikan, yakin menghapus seluruh logs?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Hapus',
-      cancelButtonText: 'Batal'
-    })
+<%
+  const classifyLog = (text) => {
+    const t = String(text || '').toLowerCase()
+    if (t.includes('hapus') || t.includes('batal') || t.includes('kurang') || t.includes('delete')) {
+      return { label: 'Hapus / Batal', cls: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' }
+    }
+    if (t.includes('tambah') || t.includes('check-in') || t.includes('checkin') || t.includes('booking') || t.includes('masuk')) {
+      return { label: 'Tambah', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200' }
+    }
+    if (t.includes('ubah') || t.includes('perubahan') || t.includes('update') || t.includes('check-out') || t.includes('checkout') || t.includes('reset')) {
+      return { label: 'Ubah', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' }
+    }
+    return { label: 'Sistem', cls: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200' }
+  }
+%>
+<div class="flex flex-col gap-5">
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Log Aktivitas Sistem',
+    subtitle: 'Riwayat aktivitas staf hotel. Gunakan tombol Bersihkan Log untuk menghapus log berdasarkan rentang retensi.'
+  }) %>
+    <%- include('partials/logs-header.ejs') %>
 
-    if (isConfirmed) {
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-logs" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Waktu</th>
+            <th scope="col" class="px-4 py-3">Aksi</th>
+            <th scope="col" class="px-4 py-3">Aktivitas</th>
+            <th scope="col" class="px-4 py-3">Admin</th>
+          </tr>
+        </thead>
+        <tbody id="logs-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (logs.length) { %>
+            <% logs.forEach(log => {
+              const badge = classifyLog(log.cases)
+            %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="tabular-nums text-gray-900 dark:text-white"><%= moment(log.createdAt).format('DD/MM/YYYY HH:mm:ss') %></div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400"><%= moment(log.createdAt).fromNow() %></div>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium <%= badge.cls %>">
+                    <%= badge.label %>
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-gray-900 dark:text-white"><%= log.cases %></td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="font-medium text-gray-900 dark:text-white"><%= log.createdBy %></div>
+                  <% if (log.adminRole) { %>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 uppercase"><%= log.adminRole %></div>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="logs-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="4">Tidak ada data log aktivitas</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'logs-loadmore',
+      loaded: logs.length,
+      total: totalLogs,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
+<!-- Modal Bersihkan Log (Retensi) -->
+<%- include('partials/ui-modal-start.ejs', {
+  id: 'modal-clean-logs',
+  title: 'Retensi & Pembersihan Log',
+  subtitle: 'Atur retensi log otomatis atau hapus log lama secara manual.'
+}) %>
+  <div class="space-y-5">
+    <!-- Retensi Otomatis -->
+    <form id="form-log-retention" class="space-y-3 pb-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-200 dark:bg-gray-700 dark:border-gray-600">
+        <div>
+          <div class="text-sm font-medium text-gray-900 dark:text-white">Pembersihan Log Otomatis</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">Hapus log lama setiap hari sesuai retensi</div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="cfg-log-enabled" class="sr-only peer" <%= (typeof systemConfig !== 'undefined' && systemConfig.logRetentionEnabled) ? 'checked' : '' %> />
+          <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <div class="flex-1">
+          <label for="cfg-log-retention" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Retensi Otomatis (Hari)</label>
+          <input
+            type="number"
+            id="cfg-log-retention"
+            min="1"
+            max="365"
+            value="<%= (typeof systemConfig !== 'undefined' && systemConfig.logRetentionDays) ? systemConfig.logRetentionDays : 7 %>"
+            required
+            class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+        </div>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Simpan Retensi',
+          type: 'submit',
+          variant: 'primary',
+          extraClass: 'h-10 shrink-0'
+        }) %>
+      </div>
+    </form>
+
+    <!-- Pembersihan Manual -->
+    <form id="form-clean-logs" class="space-y-4">
+      <div>
+        <label for="retention-days" class="block mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Hapus Manual Sekarang</label>
+        <select
+          id="retention-days"
+          required
+          class="w-full h-10 px-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <option value="7" selected>Hapus log lebih dari 7 hari</option>
+          <option value="14">Hapus log lebih dari 14 hari</option>
+          <option value="30">Hapus log lebih dari 30 hari</option>
+          <option value="90">Hapus log lebih dari 90 hari</option>
+          <option value="all">Hapus semua log</option>
+        </select>
+        <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+          Tindakan penghapusan bersifat permanen dan tidak dapat dikembalikan.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Batal',
+          type: 'button',
+          variant: 'secondary',
+          attrs: 'data-modal-close="modal-clean-logs"'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Hapus Log',
+          type: 'submit',
+          variant: 'danger'
+        }) %>
+      </div>
+    </form>
+  </div>
+<%- include('partials/ui-modal-end.ejs') %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const classifyLog = (text) => {
+      const t = String(text || '').toLowerCase()
+      if (t.includes('hapus') || t.includes('batal') || t.includes('kurang') || t.includes('delete')) {
+        return { label: 'Hapus / Batal', cls: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' }
+      }
+      if (t.includes('tambah') || t.includes('check-in') || t.includes('checkin') || t.includes('booking') || t.includes('masuk')) {
+        return { label: 'Tambah', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200' }
+      }
+      if (t.includes('ubah') || t.includes('perubahan') || t.includes('update') || t.includes('check-out') || t.includes('checkout') || t.includes('reset')) {
+        return { label: 'Ubah', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' }
+      }
+      return { label: 'Sistem', cls: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200' }
+    }
+
+    const formatDateTime = (iso) => {
+      if (!iso) return '-'
+      const d = new Date(iso)
+      if (isNaN(d.getTime())) return iso
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    }
+
+    // Auto log retention config form
+    const formLogRetention = document.querySelector('#form-log-retention')
+    formLogRetention.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const payload = {
+        logRetentionEnabled: document.querySelector('#cfg-log-enabled').checked,
+        logRetentionDays: Number(document.querySelector('#cfg-log-retention').value)
+      }
       try {
-        await axios.delete('/api/logs')
+        await axios.put('/api/backup/config', payload)
         await Swal.fire({
-          title: 'Berhasil!',
-          text: 'Anda berhasil menghapus semua logs',
+          title: 'Tersimpan!',
+          text: 'Pengaturan retensi log otomatis berhasil disimpan.',
           icon: 'success',
-          confirmButtonText: 'Oke!'
+          confirmButtonText: 'Oke'
         })
-        location.replace('/log')
       } catch (error) {
-        const errMessage = error.response.data.message
         await Swal.fire({
-          title: 'Error!',
-          text: errMessage,
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal menyimpan pengaturan retensi log.',
           icon: 'error',
           confirmButtonText: 'Tutup'
         })
       }
+    })
+
+    // Retention cleanup form
+    const formClean = document.querySelector('#form-clean-logs')
+    formClean.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const days = document.querySelector('#retention-days').value
+      const desc = days === 'all' ? 'seluruh log aktivitas' : `log aktivitas yang lebih dari ${days} hari`
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Yakin membersihkan log?',
+        text: `Anda akan menghapus ${desc}. Tindakan ini tidak dapat dikembalikan.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Hapus',
+        cancelButtonText: 'Batal'
+      })
+
+      if (!isConfirmed) return
+
+      try {
+        const res = await axios.delete(`/api/logs?days=${encodeURIComponent(days)}`)
+        if (window.closeUiModal) window.closeUiModal('modal-clean-logs')
+        await Swal.fire({
+          title: 'Berhasil!',
+          text: res.data?.message || 'Log berhasil dibersihkan.',
+          icon: 'success',
+          confirmButtonText: 'Oke'
+        })
+        location.replace('/log')
+      } catch (error) {
+        await Swal.fire({
+          title: 'Gagal!',
+          text: error.response?.data?.message || 'Gagal membersihkan log.',
+          icon: 'error',
+          confirmButtonText: 'Tutup'
+        })
+      }
+    })
+
+    // Load More Pagination
+    const tbody = document.querySelector('#logs-tbody')
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const activeAdmin = urlParams.get('admin') || ''
+    const activeStart = urlParams.get('start') || ''
+    const activeEnd = urlParams.get('end') || ''
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 30, 1), 100)
+    let loadedCount = <%= logs.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('logs-loadmore', async () => {
+        window.updateUiLoadMore('logs-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            admin: activeAdmin,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          if (activeStart && activeEnd) {
+            params.set('start', activeStart)
+            params.set('end', activeEnd)
+          }
+
+          const res = await axios.get(`/api/logs?${params.toString()}`)
+          const { logs, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#logs-empty-row')
+          if (emptyRow && logs.length) emptyRow.remove()
+
+          logs.forEach((log) => {
+            const badge = classifyLog(log.cases)
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            tr.innerHTML = `
+              <td class="px-4 py-3 whitespace-nowrap">
+                <div class="tabular-nums text-gray-900 dark:text-white">${escapeHtml(formatDateTime(log.createdAt))}</div>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${badge.cls}">
+                  ${escapeHtml(badge.label)}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-gray-900 dark:text-white">${escapeHtml(log.cases)}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <div class="font-medium text-gray-900 dark:text-white">${escapeHtml(log.createdBy)}</div>
+                ${log.adminRole ? `<div class="text-xs text-gray-500 dark:text-gray-400 uppercase">${escapeHtml(log.adminRole)}</div>` : ''}
+              </td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += logs.length
+          window.updateUiLoadMore('logs-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('logs-loadmore', { loading: false })
+        }
+      })
     }
-  }
+  })
 </script>

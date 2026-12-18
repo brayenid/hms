@@ -1,174 +1,923 @@
-<div class="timeline-container">
-  <div id="timeline-chart"></div>
-  <div class="text-xs text-gray-500 flex justify-center gap-4">
-    <div class="flex items-center gap-2">
-      <div class="w-2 h-2 rounded-sm bg-yellow-400"></div>
-      <p>Booking hari ini/terlewat</p>
-    </div>
-    <div class="flex items-center gap-2">
-      <div class="w-2 h-2 rounded-sm bg-indigo-600"></div>
-      <p>Check-in akan datang</p>
+<style>
+  .tape-chart-wrapper {
+    position: relative;
+    user-select: none;
+  }
+  .tape-chart-scroll {
+    max-height: 410px;
+    overflow: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    position: relative;
+  }
+  .dark .tape-chart-scroll {
+    border-color: #374151;
+  }
+  .tape-grid {
+    display: grid;
+    min-width: max-content;
+    position: relative;
+  }
+  .tape-corner {
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    background: #f9fafb;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .dark .tape-corner {
+    background: #1f2937;
+    border-color: #374151;
+  }
+  .tape-date-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #f9fafb;
+    border-right: 1px solid #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+    padding: 6px 2px;
+  }
+  .dark .tape-date-header {
+    background: #1f2937;
+    border-color: #374151;
+  }
+  .tape-date-header.is-today {
+    background: #eff6ff;
+    border-bottom: 2px solid #3b82f6;
+  }
+  .dark .tape-date-header.is-today {
+    background: #1e3a5f;
+    border-bottom-color: #60a5fa;
+  }
+  .tape-room-cell {
+    position: sticky;
+    left: 0;
+    z-index: 15;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #f3f4f6;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .dark .tape-room-cell {
+    background: #111827;
+    border-color: #374151;
+  }
+  .tape-room-cell.is-dirty-row {
+    background: #fdf2f8;
+  }
+  .dark .tape-room-cell.is-dirty-row {
+    background: #231621;
+  }
+  .tape-room-cell.is-unavailable-row {
+    background: #f3f4f6;
+  }
+  .dark .tape-room-cell.is-unavailable-row {
+    background: #1f2937;
+  }
+  .tape-row-track {
+    position: relative;
+    display: grid;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .tape-row-track.is-dirty-row {
+    background: rgba(236, 72, 153, 0.06);
+  }
+  .dark .tape-row-track.is-dirty-row {
+    background: rgba(236, 72, 153, 0.09);
+  }
+  .tape-row-track.is-unavailable-row {
+    background: rgba(107, 114, 128, 0.12);
+  }
+  .dark .tape-row-track.is-unavailable-row {
+    background: rgba(107, 114, 128, 0.18);
+  }
+  .dark .tape-row-track {
+    border-color: #1f2937;
+  }
+  .tape-day-cell {
+    border-right: 1px solid #f3f4f6;
+    height: 40px;
+    transition: background-color 0.1s ease;
+  }
+  .dark .tape-day-cell {
+    border-color: #1f2937;
+  }
+  .tape-day-cell.is-today {
+    background: rgba(59, 130, 246, 0.06);
+  }
+  .tape-date-header.is-month-start,
+  .tape-day-cell.is-month-start {
+    border-left: 2px solid #9ca3af !important;
+  }
+  .dark .tape-date-header.is-month-start,
+  .dark .tape-day-cell.is-month-start {
+    border-left: 2px solid #6b7280 !important;
+  }
+  .tape-day-cell.is-bookable {
+    cursor: pointer;
+  }
+  .tape-day-cell.is-bookable:hover {
+    background: rgba(59, 130, 246, 0.14);
+  }
+  .tape-day-cell.is-past {
+    background: rgba(156, 163, 175, 0.08);
+    cursor: not-allowed;
+  }
+  .tape-day-cell.is-selecting {
+    background: rgba(59, 130, 246, 0.22) !important;
+    outline: 1px dashed #2563eb;
+    outline-offset: -1px;
+  }
+  .tape-day-cell.is-checkin-anchor {
+    background: rgba(37, 99, 235, 0.34) !important;
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
+  .tape-bar {
+    position: absolute;
+    top: 5px;
+    height: 30px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition: transform 0.1s ease, filter 0.1s ease;
+  }
+  .tape-bar:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    z-index: 12;
+  }
+  .tape-tooltip {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    max-width: 240px;
+    display: none;
+  }
+  .dark .tape-tooltip {
+    background: #111827;
+    color: #f9fafb;
+    border-color: #374151;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+  .tape-tooltip-title {
+    font-weight: 500;
+    color: #111827;
+  }
+  .dark .tape-tooltip-title {
+    color: #f9fafb;
+  }
+  .tape-tooltip-desc {
+    color: #4b5563;
+  }
+  .dark .tape-tooltip-desc {
+    color: #d1d5db;
+  }
+  .tape-tooltip-muted {
+    color: #6b7280;
+  }
+  .dark .tape-tooltip-muted {
+    color: #9ca3af;
+  }
+</style>
+
+<div class="tape-chart-wrapper">
+  <!-- Controls -->
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="tc-prev"
+        class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-gray-300 bg-white hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
+        &lsaquo; Prev
+      </button>
+      <button
+        type="button"
+        id="tc-today"
+        class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-blue-500 text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-200 dark:border-blue-700 dark:hover:bg-blue-800">
+        Hari Ini
+      </button>
+      <button
+        type="button"
+        id="tc-next"
+        class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-gray-300 bg-white hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
+        Next &rsaquo;
+      </button>
+      <span id="tc-range-label" class="ml-2 text-xs font-semibold text-gray-700 dark:text-gray-200"></span>
     </div>
 
-    <div class="flex items-center gap-2">
-      <div class="w-2 h-2 rounded-sm bg-pink-600"></div>
-      <p>Sudah check-out</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        type="text"
+        id="tc-search"
+        placeholder="Cari kamar..."
+        class="px-2.5 py-1 text-xs rounded-md border border-gray-300 bg-white text-gray-700 w-28 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200" />
+      <select
+        id="tc-status"
+        class="px-2 py-1 text-xs rounded-md border border-gray-300 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200">
+        <option value="">Semua Status</option>
+        <option value="checkin_today">Akan Masuk Hari Ini</option>
+        <option value="checkout_today">Selesai Hari Ini</option>
+        <option value="occupied">Sedang Terisi</option>
+        <option value="has_booking">Ada Jadwal</option>
+        <option value="vacant">Kosong (Tersedia)</option>
+        <option value="dirty">Kamar Kotor</option>
+        <option value="closed">Kamar Ditutup</option>
+      </select>
+      <select
+        id="tc-category"
+        class="px-2 py-1 text-xs rounded-md border border-gray-300 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200">
+        <option value="">Semua Kategori</option>
+      </select>
+      <select
+        id="tc-days"
+        class="px-2 py-1 text-xs rounded-md border border-gray-300 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200">
+        <option value="7">7 Hari</option>
+        <option value="14" selected>14 Hari</option>
+        <option value="21">21 Hari</option>
+      </select>
     </div>
   </div>
+
+  <!-- Grid Container -->
+  <div id="tape-chart-scroll" class="tape-chart-scroll">
+    <div id="tape-chart-grid" class="tape-grid">
+      <div class="p-6 text-center text-xs text-gray-400">Memuat jadwal booking...</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="text-xs text-gray-500 dark:text-gray-300 flex flex-wrap justify-between items-center gap-2 mt-2.5">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-teal-600 inline-block"></span>
+        <span>Sedang Menginap</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span>
+        <span>Akan Check-In</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>
+        <span>Belum Check-In / Telat</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-pink-600 inline-block"></span>
+        <span>Sudah Check-Out</span>
+      </div>
+      <div class="flex items-center gap-1.5 pl-2 border-l border-gray-200 dark:border-gray-700">
+        <span class="w-5 h-5 rounded inline-flex items-center justify-center text-emerald-600 bg-emerald-50 dark:bg-emerald-900 dark:text-emerald-300">
+          <svg class="w-3 h-3" viewBox="0 0 256 256"><path fill="currentColor" d="M230.64 25.36a32 32 0 0 0-45.26 0c-.1.1-.2.2-.29.31l-54.91 61.18l-9.18-9.21a24 24 0 0 0-33.95 0l-76.69 76.7a8 8 0 0 0 0 11.31l80 80a8 8 0 0 0 11.31 0L178.36 169a24 24 0 0 0 0-33.95l-9.21-9.2l61.18-54.91a2.91 2.91 0 0 0 .31-.3a32 32 0 0 0 0-45.28M96 228.69L79.32 212l22.34-22.35a8 8 0 0 0-11.31-11.31L68 200.68L55.32 188l22.34-22.35a8 8 0 0 0-11.31-11.31L44 176.68L27.31 160L72 115.31L140.69 184ZM219.46 59.16l-61 54.75a16 16 0 0 0-.62 23.22l9.2 9.21a8 8 0 0 1 0 11.31l-15 15L83.32 104l15-15a8 8 0 0 1 11.31 0l9.21 9.2a16 16 0 0 0 23.22-.62l54.75-61a16 16 0 0 1 22.62 22.62Z"/></svg>
+        </span>
+        <span>Bersih</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded inline-flex items-center justify-center text-pink-600 bg-pink-50 dark:bg-pink-900 dark:text-pink-300">
+          <svg class="w-3 h-3" viewBox="0 0 256 256"><path fill="currentColor" d="M230.64 25.36a32 32 0 0 0-45.26 0c-.1.1-.2.2-.29.31l-54.91 61.18l-9.18-9.21a24 24 0 0 0-33.95 0l-76.69 76.7a8 8 0 0 0 0 11.31l80 80a8 8 0 0 0 11.31 0L178.36 169a24 24 0 0 0 0-33.95l-9.21-9.2l61.18-54.91a2.91 2.91 0 0 0 .31-.3a32 32 0 0 0 0-45.28M96 228.69L79.32 212l22.34-22.35a8 8 0 0 0-11.31-11.31L68 200.68L55.32 188l22.34-22.35a8 8 0 0 0-11.31-11.31L44 176.68L27.31 160L72 115.31L140.69 184ZM219.46 59.16l-61 54.75a16 16 0 0 0-.62 23.22l9.2 9.21a8 8 0 0 1 0 11.31l-15 15L83.32 104l15-15a8 8 0 0 1 11.31 0l9.21 9.2a16 16 0 0 0 23.22-.62l54.75-61a16 16 0 0 1 22.62 22.62Z"/><line x1="28" y1="28" x2="228" y2="228" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>
+        </span>
+        <span>Kotor</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded inline-flex items-center justify-center text-gray-500 bg-gray-100 dark:bg-gray-700 dark:text-gray-300">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+        </span>
+        <span>Buka</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded inline-flex items-center justify-center text-red-600 bg-red-50 dark:bg-red-900 dark:text-red-300">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+        </span>
+        <span>Tutup</span>
+      </div>
+    </div>
+    <div id="tc-drag-hint" class="text-[11px] text-blue-600 dark:text-blue-400 font-medium hidden"></div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="tape-tooltip" class="tape-tooltip"></div>
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', async () => {
-    const isDatePassed = (inputDate) => {
-      const targetDate = new Date(inputDate)
-      const today = new Date()
-      return today >= targetDate
+  document.addEventListener('DOMContentLoaded', () => {
+    const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+    const ROOM_COL_WIDTH = 148
+    const DAY_COL_WIDTH = 56
+
+    const formatYMD = (date) => {
+      const y = date.getFullYear()
+      const m = String(date.getMonth() + 1).padStart(2, '0')
+      const d = String(date.getDate()).padStart(2, '0')
+      return `${y}-${m}-${d}`
     }
 
-    const decideBarColor = (startDate, checkOut) => {
-      if (checkOut) {
-        return '#D61F69' // ALREADY CHECKOUT
-      } else if (isDatePassed(startDate)) {
-        return '#E3A008'
-      } else {
-        return '#5850EC'
+    const parseYMD = (str) => {
+      const clean = String(str).slice(0, 10)
+      const [y, m, d] = clean.split('-').map(Number)
+      return new Date(y, m - 1, d)
+    }
+
+    const addDays = (date, days) => {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+      d.setDate(d.getDate() + days)
+      return d
+    }
+
+    const diffDays = (a, b) => Math.round((b - a) / (1000 * 60 * 60 * 24))
+
+    const today = new Date()
+    const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+    const todayStr = formatYMD(todayDate)
+
+    const state = {
+      startDate: addDays(todayDate, -2),
+      daysCount: 14,
+      rooms: [],
+      bookings: [],
+      categoryFilter: '',
+      statusFilter: '',
+      searchFilter: '',
+      selection: null
+    }
+
+    const gridEl = document.getElementById('tape-chart-grid')
+    const rangeLabelEl = document.getElementById('tc-range-label')
+    const categoryEl = document.getElementById('tc-category')
+    const searchEl = document.getElementById('tc-search')
+    const daysEl = document.getElementById('tc-days')
+    const dragHintEl = document.getElementById('tc-drag-hint')
+    const tooltipEl = document.getElementById('tape-tooltip')
+
+    const getBookingStatus = (b) => {
+      const startStr = String(b.startDate).slice(0, 10)
+      if (b.checkOut) {
+        return { label: 'Sudah Check-Out', color: '#db2777', href: `/transaction/${b.id}` }
+      }
+      if (b.checkIn) {
+        return { label: 'Sedang Menginap', color: '#0d9488', href: `/checkout/${b.id}` }
+      }
+      if (startStr <= todayStr) {
+        return { label: 'Belum Check-In / Telat', color: '#d97706', href: `/checkin/${b.id}` }
+      }
+      return { label: 'Akan Check-In', color: '#4f46e5', href: `/checkin/${b.id}` }
+    }
+
+    const populateCategories = () => {
+      const currentVal = categoryEl.value
+      const categories = [...new Set(state.rooms.map((r) => r.category))].sort()
+      categoryEl.innerHTML = '<option value="">Semua Kategori</option>'
+      categories.forEach((cat) => {
+        const opt = document.createElement('option')
+        opt.value = cat
+        opt.textContent = cat
+        categoryEl.appendChild(opt)
+      })
+      categoryEl.value = currentVal
+    }
+
+    const loadData = async () => {
+      const endDate = addDays(state.startDate, state.daysCount - 1)
+      const startStr = formatYMD(state.startDate)
+      const endStr = formatYMD(endDate)
+
+      rangeLabelEl.textContent = `${state.startDate.getDate()} ${MONTH_NAMES[state.startDate.getMonth()]} – ${endDate.getDate()} ${MONTH_NAMES[endDate.getMonth()]} ${endDate.getFullYear()}`
+
+      try {
+        const res = await axios.get(`/api/bookings/statistic?start=${startStr}&end=${endStr}`)
+        const payload = res.data.data
+        state.rooms = (payload.rooms || []).sort((a, b) =>
+          String(a.number).localeCompare(String(b.number), undefined, { numeric: true })
+        )
+        state.bookings = payload.bookings || []
+        populateCategories()
+        renderGrid()
+      } catch (err) {
+        gridEl.innerHTML = `<div class="p-6 text-center text-xs text-red-500">Gagal memuat jadwal: ${err.message}</div>`
       }
     }
 
-    const response = (await axios.get('/api/bookings/statistic?limit=9')).data.data
+    const showSimpleTooltip = (e, title, desc, badgeText, badgeColor) => {
+      tooltipEl.innerHTML = `
+        <div class="tape-tooltip-title">${title}</div>
+        ${desc ? `<div class="tape-tooltip-desc mt-0.5">${desc}</div>` : ''}
+        ${badgeText ? `<div class="mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium text-white" style="background:${badgeColor || '#2563eb'}">${badgeText}</div>` : ''}
+      `
+      tooltipEl.style.display = 'block'
+      moveTooltip(e)
+    }
 
-    const data = response.map((res) => {
-      return {
-        x: `${res.number}`,
-        y: [new Date(res.startDate).getTime(), new Date(res.endDate).getTime()],
-        fillColor: decideBarColor(res.startDate, res.checkOut)
+    const showTooltip = (e, booking, status, nights, todayAlert = '') => {
+      const guestLabel = booking.guestName || booking.bookedBy || '-'
+      const startFmt = String(booking.startDate).slice(0, 10)
+      const endFmt = String(booking.endDate).slice(0, 10)
+      const alertHtml = todayAlert
+        ? `<div class="mt-1.5 px-2 py-1 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 flex items-center gap-1"><span>!</span><span>${todayAlert}</span></div>`
+        : ''
+      tooltipEl.innerHTML = `
+        <div class="tape-tooltip-title mb-1">${guestLabel}</div>
+        <div class="tape-tooltip-desc">Kamar #${booking.number} &bull; ${nights} malam</div>
+        <div class="tape-tooltip-desc">${startFmt} &rarr; ${endFmt}</div>
+        <div class="tape-tooltip-muted mt-1">Sumber: ${booking.source || '-'}</div>
+        ${alertHtml}
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium text-white" style="background:${status.color}">${status.label}</span>
+          <span class="text-[10px] tape-tooltip-muted">Klik untuk detail</span>
+        </div>
+      `
+      tooltipEl.style.display = 'block'
+      moveTooltip(e)
+    }
+
+    const moveTooltip = (e) => {
+      const x = Math.min(e.clientX + 14, window.innerWidth - 250)
+      const y = Math.min(e.clientY + 14, window.innerHeight - 130)
+      tooltipEl.style.left = `${x}px`
+      tooltipEl.style.top = `${y}px`
+    }
+
+    const hideTooltip = () => {
+      tooltipEl.style.display = 'none'
+    }
+
+    const clearSelection = () => {
+      state.selection = null
+      document
+        .querySelectorAll('.tape-day-cell.is-selecting, .tape-day-cell.is-checkin-anchor')
+        .forEach((el) => el.classList.remove('is-selecting', 'is-checkin-anchor'))
+      dragHintEl.classList.add('hidden')
+    }
+
+    const updateSelectionHighlight = () => {
+      document
+        .querySelectorAll('.tape-day-cell.is-selecting, .tape-day-cell.is-checkin-anchor')
+        .forEach((el) => el.classList.remove('is-selecting', 'is-checkin-anchor'))
+
+      if (!state.selection) {
+        dragHintEl.classList.add('hidden')
+        return
+      }
+
+      const { roomId, roomNumber, checkInDate, hoverDate } = state.selection
+      const cells = document.querySelectorAll(`.tape-day-cell[data-room-id="${roomId}"]`)
+      const targetEnd = hoverDate && hoverDate > checkInDate ? hoverDate : addDays(checkInDate, 1)
+
+      cells.forEach((cell) => {
+        const cellDate = parseYMD(cell.dataset.date)
+        if (formatYMD(cellDate) === formatYMD(checkInDate)) {
+          cell.classList.add('is-checkin-anchor')
+        } else if (hoverDate && hoverDate >= checkInDate && cellDate > checkInDate && cellDate <= hoverDate) {
+          cell.classList.add('is-selecting')
+        }
+      })
+
+      const nights = Math.max(1, diffDays(checkInDate, targetEnd))
+      dragHintEl.textContent =
+        hoverDate && hoverDate >= checkInDate
+          ? `Kamar #${roomNumber}: Check-In ${formatYMD(checkInDate)} s/d Check-Out ${formatYMD(targetEnd)} (${nights} malam) · Klik untuk lanjut, Esc untuk batal`
+          : `Kamar #${roomNumber}: Check-In ${formatYMD(checkInDate)} dipilih · Klik tanggal Check-Out (atau klik sel yang sama untuk 1 malam, Esc untuk batal)`
+      dragHintEl.classList.remove('hidden')
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.selection) {
+        clearSelection()
+        hideTooltip()
       }
     })
 
-    data.sort((a, b) => a.x - b.x)
-    const options = {
-      series: [
-        {
-          data
+    const renderGrid = () => {
+      const days = Array.from({ length: state.daysCount }, (_, i) => addDays(state.startDate, i))
+      const allBookingsByRoom = new Map()
+      state.bookings.forEach((b) => {
+        if (!allBookingsByRoom.has(b.roomId)) allBookingsByRoom.set(b.roomId, [])
+        allBookingsByRoom.get(b.roomId).push(b)
+      })
+
+      const filteredRooms = state.rooms.filter((r) => {
+        const matchCat = !state.categoryFilter || r.category === state.categoryFilter
+        const matchSearch =
+          !state.searchFilter ||
+          String(r.number).toLowerCase().includes(state.searchFilter) ||
+          String(r.category).toLowerCase().includes(state.searchFilter)
+
+        let matchStatus = true
+        if (state.statusFilter) {
+          const rBookings = allBookingsByRoom.get(r.id) || []
+          if (state.statusFilter === 'checkin_today') {
+            matchStatus = rBookings.some((b) => !b.checkIn && !b.checkOut && String(b.startDate).slice(0, 10) === todayStr)
+          } else if (state.statusFilter === 'checkout_today') {
+            matchStatus = rBookings.some((b) => b.checkIn && !b.checkOut && String(b.endDate).slice(0, 10) === todayStr)
+          } else if (state.statusFilter === 'occupied') {
+            matchStatus = rBookings.some((b) => b.checkIn && !b.checkOut)
+          } else if (state.statusFilter === 'has_booking') {
+            matchStatus = rBookings.length > 0
+          } else if (state.statusFilter === 'vacant') {
+            matchStatus = r.available !== false && !rBookings.some((b) => b.checkIn && !b.checkOut)
+          } else if (state.statusFilter === 'dirty') {
+            matchStatus = !r.cleaned
+          } else if (state.statusFilter === 'closed') {
+            matchStatus = r.available === false
+          }
         }
-      ],
-      chart: {
-        locales: [
-          {
-            name: 'id',
-            options: {
-              months: [
-                'Januari',
-                'Februari',
-                'Maret',
-                'April',
-                'Mei',
-                'Juni',
-                'Juli',
-                'Agustus',
-                'September',
-                'Oktober',
-                'November',
-                'Desember'
-              ],
-              shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-              days: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'kamis', 'Jumat', 'Sabtu'],
-              shortDays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-              toolbar: {
-                exportToSVG: 'Unduh SVG',
-                exportToPNG: 'Unduh PNG',
-                exportToCSV: 'Unduh CSV',
-                menu: 'Menu',
-                selection: 'Pilihan',
-                selectionZoom: 'Perbesar Pilihan',
-                zoomIn: 'Perbesar',
-                zoomOut: 'Perkecil',
-                pan: 'Geser',
-                reset: 'Atur Ulang Zoom'
-              }
+
+        return matchCat && matchSearch && matchStatus
+      })
+
+      gridEl.style.gridTemplateColumns = `${ROOM_COL_WIDTH}px minmax(${state.daysCount * DAY_COL_WIDTH}px, 1fr)`
+      gridEl.innerHTML = ''
+
+      // Top-left corner
+      const corner = document.createElement('div')
+      corner.className = 'tape-corner px-3 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 flex items-center'
+      corner.textContent = `Kamar (${filteredRooms.length})`
+      gridEl.appendChild(corner)
+
+      // Date header track
+      const headerTrack = document.createElement('div')
+      headerTrack.style.display = 'grid'
+      headerTrack.style.gridTemplateColumns = `repeat(${state.daysCount}, minmax(${DAY_COL_WIDTH}px, 1fr))`
+      headerTrack.style.position = 'sticky'
+      headerTrack.style.top = '0'
+      headerTrack.style.zIndex = '20'
+      days.forEach((d) => {
+        const dStr = formatYMD(d)
+        const isTodayCol = dStr === todayStr
+        const isMonthStart = d.getDate() === 1
+        const cell = document.createElement('div')
+        cell.className = `tape-date-header ${isTodayCol ? 'is-today' : ''} ${isMonthStart ? 'is-month-start' : ''}`
+        cell.innerHTML = `
+          <div class="text-[10px] uppercase tracking-wide ${isTodayCol ? 'text-blue-600 dark:text-blue-300 font-bold' : 'text-gray-400'}">${DAY_NAMES[d.getDay()]}</div>
+          <div class="text-xs font-semibold ${isTodayCol ? 'text-blue-700 dark:text-blue-200' : 'text-gray-700 dark:text-gray-200'}">${d.getDate()} ${MONTH_NAMES[d.getMonth()]}</div>
+        `
+        headerTrack.appendChild(cell)
+      })
+      gridEl.appendChild(headerTrack)
+
+      if (!filteredRooms.length) {
+        const empty = document.createElement('div')
+        empty.style.gridColumn = '1 / -1'
+        empty.className = 'p-6 text-center text-xs text-gray-400'
+        empty.textContent = 'Tidak ada kamar yang sesuai filter.'
+        gridEl.appendChild(empty)
+        return
+      }
+
+      // Group bookings by roomId
+      const bookingsByRoom = new Map()
+      state.bookings.forEach((b) => {
+        if (!bookingsByRoom.has(b.roomId)) bookingsByRoom.set(b.roomId, [])
+        bookingsByRoom.get(b.roomId).push(b)
+      })
+
+      const rangeStartDate = days[0]
+      const rangeEndExclusive = addDays(days[days.length - 1], 1)
+
+      filteredRooms.forEach((room) => {
+        // Left sticky room cell
+        const rowStatusClass = room.available === false ? 'is-unavailable-row' : !room.cleaned ? 'is-dirty-row' : ''
+        const roomCell = document.createElement('div')
+        roomCell.className = `tape-room-cell ${rowStatusClass}`
+        const isClean = Boolean(room.cleaned)
+        const isAvail = room.available !== false
+
+        const cleanBtnCls = isClean
+          ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-800'
+          : 'text-pink-600 bg-pink-50 hover:bg-pink-100 dark:bg-pink-900 dark:text-pink-300 dark:hover:bg-pink-800'
+        const broomPath =
+          '<path fill="currentColor" d="M230.64 25.36a32 32 0 0 0-45.26 0c-.1.1-.2.2-.29.31l-54.91 61.18l-9.18-9.21a24 24 0 0 0-33.95 0l-76.69 76.7a8 8 0 0 0 0 11.31l80 80a8 8 0 0 0 11.31 0L178.36 169a24 24 0 0 0 0-33.95l-9.21-9.2l61.18-54.91a2.91 2.91 0 0 0 .31-.3a32 32 0 0 0 0-45.28M96 228.69L79.32 212l22.34-22.35a8 8 0 0 0-11.31-11.31L68 200.68L55.32 188l22.34-22.35a8 8 0 0 0-11.31-11.31L44 176.68L27.31 160L72 115.31L140.69 184ZM219.46 59.16l-61 54.75a16 16 0 0 0-.62 23.22l9.2 9.21a8 8 0 0 1 0 11.31l-15 15L83.32 104l15-15a8 8 0 0 1 11.31 0l9.21 9.2a16 16 0 0 0 23.22-.62l54.75-61a16 16 0 0 1 22.62 22.62Z"/>'
+        const cleanIcon = isClean
+          ? `<svg class="w-3.5 h-3.5" viewBox="0 0 256 256">${broomPath}</svg>`
+          : `<svg class="w-3.5 h-3.5" viewBox="0 0 256 256">${broomPath}<line x1="28" y1="28" x2="228" y2="228" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>`
+
+        const availBtnCls = isAvail
+          ? 'text-gray-500 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+          : 'text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900 dark:text-red-300 dark:hover:bg-red-800'
+        const availIcon = isAvail
+          ? '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>'
+          : '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>'
+
+        roomCell.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-gray-800 dark:text-gray-100 truncate">#${room.number}</div>
+            <div class="text-[10px] text-gray-500 dark:text-gray-400 truncate">${room.category}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="tc-toggle-clean w-6 h-6 inline-flex items-center justify-center rounded-md transition-colors ${cleanBtnCls}" aria-label="${isClean ? 'Tandai Kotor' : 'Tandai Bersih'}">${cleanIcon}</button>
+            <button type="button" class="tc-toggle-avail w-6 h-6 inline-flex items-center justify-center rounded-md transition-colors ${availBtnCls}" aria-label="${isAvail ? 'Tutup Kamar' : 'Buka Kamar'}">${availIcon}</button>
+          </div>
+        `
+
+        const cleanBtn = roomCell.querySelector('.tc-toggle-clean')
+        if (cleanBtn) {
+          cleanBtn.addEventListener('mouseenter', (e) => {
+            showSimpleTooltip(
+              e,
+              `Kamar #${room.number} (${room.category})`,
+              isClean ? 'Klik untuk tandai Kotor' : 'Klik untuk tandai Bersih',
+              isClean ? 'Bersih' : 'Kotor',
+              isClean ? '#059669' : '#db2777'
+            )
+          })
+          cleanBtn.addEventListener('mousemove', moveTooltip)
+          cleanBtn.addEventListener('mouseleave', hideTooltip)
+          cleanBtn.addEventListener('click', async (e) => {
+            e.stopPropagation()
+            hideTooltip()
+            const nextClean = !isClean
+            cleanBtn.disabled = true
+            try {
+              await axios.patch(`/api/rooms/cleaniness/${room.id}`, {
+                cleaniness: nextClean ? 'clean' : 'dirty'
+              })
+              room.cleaned = nextClean
+              renderGrid()
+            } catch (err) {
+              cleanBtn.disabled = false
+              Swal.fire({
+                title: 'Gagal',
+                text: err?.response?.data?.message || 'Gagal mengubah status kebersihan kamar.',
+                icon: 'error',
+                confirmButtonText: 'Oke'
+              })
             }
+          })
+        }
+
+        const availBtn = roomCell.querySelector('.tc-toggle-avail')
+        if (availBtn) {
+          availBtn.addEventListener('mouseenter', (e) => {
+            showSimpleTooltip(
+              e,
+              `Kamar #${room.number} (${room.category})`,
+              isAvail ? 'Klik untuk Tutup Kamar (tidak tersedia)' : 'Klik untuk Buka Kamar (tersedia)',
+              isAvail ? 'Buka' : 'Tutup',
+              isAvail ? '#059669' : '#dc2626'
+            )
+          })
+          availBtn.addEventListener('mousemove', moveTooltip)
+          availBtn.addEventListener('mouseleave', hideTooltip)
+          availBtn.addEventListener('click', async (e) => {
+            e.stopPropagation()
+            hideTooltip()
+            const nextAvail = !isAvail
+            availBtn.disabled = true
+            try {
+              await axios.patch(`/api/rooms/availability/${room.id}`, {
+                available: nextAvail
+              })
+              room.available = nextAvail
+              renderGrid()
+            } catch (err) {
+              availBtn.disabled = false
+              Swal.fire({
+                title: 'Gagal',
+                text: err?.response?.data?.message || 'Gagal mengubah ketersediaan kamar.',
+                icon: 'error',
+                confirmButtonText: 'Oke'
+              })
+            }
+          })
+        }
+        gridEl.appendChild(roomCell)
+
+        // Right day cells + booking bars track
+        const rowTrack = document.createElement('div')
+        rowTrack.className = `tape-row-track ${rowStatusClass}`
+        rowTrack.style.gridTemplateColumns = `repeat(${state.daysCount}, minmax(${DAY_COL_WIDTH}px, 1fr))`
+
+        const isRoomBlocked = room.available === false || !room.cleaned
+
+        days.forEach((d, idx) => {
+          const dStr = formatYMD(d)
+          const isPast = d < todayDate
+          const isBlocked = isPast || isRoomBlocked
+          const isTodayCol = dStr === todayStr
+          const isMonthStart = d.getDate() === 1
+          const dayCell = document.createElement('div')
+          dayCell.className = `tape-day-cell ${isTodayCol ? 'is-today' : ''} ${isMonthStart ? 'is-month-start' : ''} ${isBlocked ? 'is-past' : 'is-bookable'}`
+          dayCell.dataset.roomId = room.id
+          dayCell.dataset.dayIdx = idx
+          dayCell.dataset.date = dStr
+
+          const prettyDate = `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`
+
+          dayCell.addEventListener('mouseenter', (e) => {
+            if (state.selection && state.selection.roomId === room.id && !isBlocked) {
+              state.selection.hoverDate = d
+              updateSelectionHighlight()
+              if (d < state.selection.checkInDate) {
+                showSimpleTooltip(
+                  e,
+                  `Kamar #${room.number} &bull; ${prettyDate}`,
+                  'Klik untuk memindahkan tanggal Check-In ke tanggal ini.',
+                  'Ubah Check-In',
+                  '#2563eb'
+                )
+              } else {
+                const coDate = d.getTime() === state.selection.checkInDate.getTime() ? addDays(d, 1) : d
+                const ci = formatYMD(state.selection.checkInDate)
+                const co = formatYMD(coDate)
+                const n = diffDays(state.selection.checkInDate, coDate)
+                showSimpleTooltip(
+                  e,
+                  `Booking Kamar #${room.number}`,
+                  `${ci} &rarr; ${co}`,
+                  `Klik untuk Check-Out (${n} malam)`,
+                  '#2563eb'
+                )
+              }
+              return
+            }
+            if (isPast) {
+              showSimpleTooltip(e, prettyDate, 'Tanggal sudah lewat, tidak bisa dibooking.', 'Lewat', '#4b5563')
+            } else if (room.available === false) {
+              showSimpleTooltip(
+                e,
+                `Kamar #${room.number} &bull; ${prettyDate}`,
+                'Kamar sedang tidak tersedia, tidak dapat dibooking.',
+                'Tidak Tersedia',
+                '#6b7280'
+              )
+            } else if (!room.cleaned) {
+              showSimpleTooltip(
+                e,
+                `Kamar #${room.number} &bull; ${prettyDate}`,
+                'Kamar masih kotor, bersihkan terlebih dahulu sebelum booking.',
+                'Kotor',
+                '#db2777'
+              )
+            } else {
+              showSimpleTooltip(
+                e,
+                `Kamar #${room.number} &bull; ${prettyDate}`,
+                'Klik pertama untuk pilih Check-In, lalu klik kedua untuk Check-Out.',
+                'Klik Check-In',
+                '#2563eb'
+              )
+            }
+          })
+          dayCell.addEventListener('mousemove', moveTooltip)
+          dayCell.addEventListener('mouseleave', () => {
+            hideTooltip()
+            if (state.selection && state.selection.roomId === room.id) {
+              state.selection.hoverDate = null
+              updateSelectionHighlight()
+            }
+          })
+
+          if (!isBlocked) {
+            dayCell.addEventListener('click', () => {
+              // Klik pertama (atau pindah kamar / pilih tanggal lebih awal): set tanggal Check-In
+              if (!state.selection || state.selection.roomId !== room.id || d < state.selection.checkInDate) {
+                state.selection = {
+                  roomId: room.id,
+                  roomNumber: room.number,
+                  checkInDate: d,
+                  hoverDate: d
+                }
+                updateSelectionHighlight()
+                return
+              }
+
+              // Klik kedua di kamar yang sama: tentukan tanggal Check-Out lalu arahkan ke /booking
+              const checkIn = formatYMD(state.selection.checkInDate)
+              const checkOutDate = d.getTime() === state.selection.checkInDate.getTime() ? addDays(d, 1) : d
+              const checkOut = formatYMD(checkOutDate)
+              const roomId = room.id
+
+              clearSelection()
+              const params = new URLSearchParams({ checkIn, checkOut, roomId })
+              window.location.href = `/booking?${params.toString()}`
+            })
           }
-        ],
-        defaultLocale: 'id',
-        height: '390',
-        type: 'rangeBar',
-        fontFamily: 'Inter, sans-serif',
-        toolbar: {
-          show: true,
-          offsetX: 0,
-          offsetY: 0,
-          tools: {
-            download: false,
-            selection: false,
-            zoom: false,
-            zoomin: true,
-            zoomout: true,
-            pan: true,
-            reset: true
-          }
-        },
-        redrawOnParentResize: true
-      },
-      dataLabels: {
-        enabled: true,
-        formatter: function (val, opts) {
-          const label = opts.w.globals.labels[opts.dataPointIndex]
-          const a = moment(val[0])
-          const b = moment(val[1])
-          const diff = b.diff(a, 'days')
-          return `${diff}`
-        },
-        style: {
-          colors: ['#f3f4f5', '#fff'],
-          fontSize: '10px',
-          fontWeight: 'normal'
-        }
-      },
-      plotOptions: {
-        bar: {
-          horizontal: true,
-          borderRadius: 6,
-          barHeight: '75%'
-        }
-      },
-      fill: {
-        type: 'solid',
-        opacity: 0.8
-      },
-      xaxis: {
-        type: 'datetime',
-        labels: {
-          show: true,
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        }
-      },
-      yaxis: {
-        labels: {
-          show: true,
-          style: {
-            fontFamily: 'Inter, sans-serif',
-            cssClass: 'text-xs font-normal fill-gray-500 dark:fill-gray-400'
-          }
-        }
-      },
-      grid: {
-        show: false,
-        padding: {
-          left: 4,
-          right: 2,
-          top: -6
-        },
-        row: {
-          colors: ['rgba(0,0,0,0.2)', 'rgba(255,255,255,0.1)'],
-          opacity: 0.3
-        }
+
+          rowTrack.appendChild(dayCell)
+        })
+
+        // Render booking bars for this room
+        const roomBookings = bookingsByRoom.get(room.id) || []
+        roomBookings.forEach((b) => {
+          const bStart = parseYMD(b.startDate)
+          const bEnd = parseYMD(b.endDate)
+          const nights = Math.max(1, diffDays(bStart, bEnd))
+
+          // Clamp to visible window
+          const visStart = bStart < rangeStartDate ? rangeStartDate : bStart
+          const visEnd = bEnd > rangeEndExclusive ? rangeEndExclusive : bEnd
+          const spanDays = diffDays(visStart, visEnd)
+          if (spanDays <= 0) return
+
+          const offsetDays = diffDays(rangeStartDate, visStart)
+          const leftPct = (offsetDays / state.daysCount) * 100
+          const widthPct = (spanDays / state.daysCount) * 100
+
+          const status = getBookingStatus(b)
+          const bar = document.createElement('div')
+          bar.className = 'tape-bar'
+          bar.style.left = `calc(${leftPct}% + 3px)`
+          bar.style.width = `calc(${widthPct}% - 6px)`
+          bar.style.backgroundColor = status.color
+          if (bStart < rangeStartDate) bar.style.borderTopLeftRadius = '0'
+          if (bStart < rangeStartDate) bar.style.borderBottomLeftRadius = '0'
+          if (bEnd > rangeEndExclusive) bar.style.borderTopRightRadius = '0'
+          if (bEnd > rangeEndExclusive) bar.style.borderBottomRightRadius = '0'
+
+          const displayName = b.guestName || b.bookedBy || 'Tamu'
+          const startYmd = String(b.startDate).slice(0, 10)
+          const endYmd = String(b.endDate).slice(0, 10)
+          const isCheckInToday = !b.checkIn && !b.checkOut && startYmd === todayStr
+          const isCheckOutToday = b.checkIn && !b.checkOut && endYmd === todayStr
+          const todayAlert = isCheckInToday
+            ? 'Jadwal Check-In Hari Ini'
+            : isCheckOutToday
+              ? 'Jadwal Check-Out Hari Ini'
+              : ''
+          const alertBadge = todayAlert
+            ? `<span class="shrink-0 w-4 h-4 rounded-full bg-amber-400 text-gray-900 inline-flex items-center justify-center text-[10px] font-bold leading-none" title="${todayAlert}">!</span>`
+            : ''
+          bar.innerHTML = `${alertBadge}<span class="truncate">${displayName}</span><span class="opacity-80 text-[10px] shrink-0">(${nights}m)</span>`
+
+          bar.addEventListener('mouseenter', (e) => showTooltip(e, b, status, nights, todayAlert))
+          bar.addEventListener('mousemove', moveTooltip)
+          bar.addEventListener('mouseleave', hideTooltip)
+          bar.addEventListener('mousedown', (e) => e.stopPropagation())
+          bar.addEventListener('click', (e) => {
+            e.stopPropagation()
+            window.location.href = status.href
+          })
+
+          rowTrack.appendChild(bar)
+        })
+
+        gridEl.appendChild(rowTrack)
+      })
+
+      if (state.selection) {
+        updateSelectionHighlight()
       }
     }
 
-    const chart = new ApexCharts(document.querySelector('#timeline-chart'), options)
-    chart.render()
+    // Event bindings
+    document.getElementById('tc-prev').addEventListener('click', () => {
+      state.startDate = addDays(state.startDate, -Math.max(3, Math.floor(state.daysCount / 2)))
+      loadData()
+    })
+    document.getElementById('tc-next').addEventListener('click', () => {
+      state.startDate = addDays(state.startDate, Math.max(3, Math.floor(state.daysCount / 2)))
+      loadData()
+    })
+    document.getElementById('tc-today').addEventListener('click', () => {
+      state.startDate = addDays(todayDate, -2)
+      loadData()
+    })
+    daysEl.addEventListener('change', (e) => {
+      state.daysCount = Number(e.target.value)
+      loadData()
+    })
+    const statusEl = document.getElementById('tc-status')
+    if (statusEl) {
+      statusEl.addEventListener('change', (e) => {
+        state.statusFilter = e.target.value
+        renderGrid()
+      })
+    }
+    categoryEl.addEventListener('change', (e) => {
+      state.categoryFilter = e.target.value
+      renderGrid()
+    })
+    searchEl.addEventListener('input', (e) => {
+      state.searchFilter = e.target.value.trim().toLowerCase()
+      renderGrid()
+    })
+
+    loadData()
   })
 </script>

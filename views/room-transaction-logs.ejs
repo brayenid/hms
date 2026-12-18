@@ -1,0 +1,382 @@
+<%
+  const qSearch = (query && query.search) ? query.search : ''
+  const qStart = (query && query.start) ? query.start : ''
+  const qEnd = (query && query.end) ? query.end : ''
+  const printParams = new URLSearchParams()
+  if (qSearch) printParams.set('search', qSearch)
+  if (qStart) printParams.set('start', qStart)
+  if (qEnd) printParams.set('end', qEnd)
+  const printHref = '/print/report/logs' + (printParams.toString() ? '?' + printParams.toString() : '')
+  const xlsxHref = '/api/report/logs/xlsx' + (printParams.toString() ? '?' + printParams.toString() : '')
+
+  const fmtYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const now = new Date()
+  const todayStr = fmtYmd(now)
+  const yestDate = new Date(now); yestDate.setDate(now.getDate() - 1)
+  const yestStr = fmtYmd(yestDate)
+  const weekDate = new Date(now); weekDate.setDate(now.getDate() - 6)
+  const weekStr = fmtYmd(weekDate)
+  const month1Date = new Date(now); month1Date.setMonth(now.getMonth() - 1)
+  const month1Str = fmtYmd(month1Date)
+  const month3Date = new Date(now); month3Date.setMonth(now.getMonth() - 3)
+  const month3Str = fmtYmd(month3Date)
+  const year1Date = new Date(now); year1Date.setFullYear(now.getFullYear() - 1)
+  const year1Str = fmtYmd(year1Date)
+
+  const isToday = qStart === todayStr && qEnd === todayStr
+  const isYesterday = qStart === yestStr && qEnd === yestStr
+  const isWeek = qStart === weekStr && qEnd === todayStr
+  const isMonth1 = qStart === month1Str && qEnd === todayStr
+  const isMonth3 = qStart === month3Str && qEnd === todayStr
+  const isYear1 = qStart === year1Str && qEnd === todayStr
+  const isCustomRange = Boolean(qStart && qEnd && !isToday && !isYesterday && !isWeek && !isMonth1 && !isMonth3 && !isYear1)
+
+  const presetHref = (s, e) => {
+    const p = new URLSearchParams()
+    if (qSearch) p.set('search', qSearch)
+    p.set('start', s)
+    p.set('end', e)
+    return '/report/logs?' + p.toString()
+  }
+  const fmtDmy = (ymd) => (ymd ? ymd.split('-').reverse().join('/') : '')
+%>
+<div class="flex flex-col gap-5">
+  <!-- Summary Cards sesuai filter -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Pemasukan',
+      value: 'Rp ' + addSeparator(totalIn || 0),
+      subtitle: 'Pembayaran masuk sesuai filter',
+      variant: 'emerald'
+    }) %>
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Pembalik',
+      value: 'Rp ' + addSeparator(totalOut || 0),
+      subtitle: 'Pembatalan / pengembalian dana',
+      variant: 'red'
+    }) %>
+    <%- include('partials/ui-stat-card.ejs', {
+      label: 'Total Netto Arus Kas',
+      value: 'Rp ' + addSeparator(totalNet || 0),
+      subtitle: `${totalLogs} entri tercatat`,
+      variant: 'indigo'
+    }) %>
+  </div>
+
+  <%- include('partials/ui-card-start.ejs', {
+    title: 'Arus Kas Penjualan Kamar',
+    subtitle: 'Catatan seluruh penerimaan pembayaran kamar dan entri pembalik (reversal).'
+  }) %>
+    <form id="form-logs-filter" method="GET" action="/report/logs" class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 flex-1 min-w-0">
+        <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            name="search"
+            value="<%= qSearch %>"
+            placeholder="Cari booking ID, pemesan, atau kamar..."
+            class="w-full h-9 pl-10 pr-3 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="inline-flex items-center rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 p-0.5 shrink-0">
+          <a
+            href="<%= presetHref(todayStr, todayStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isToday ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            Hari Ini
+          </a>
+          <a
+            href="<%= presetHref(yestStr, yestStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isYesterday ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            Kemarin
+          </a>
+          <a
+            href="<%= presetHref(weekStr, todayStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isWeek ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            7 Hari
+          </a>
+          <a
+            href="<%= presetHref(month1Str, todayStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isMonth1 ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            1 Bulan
+          </a>
+          <a
+            href="<%= presetHref(month3Str, todayStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isMonth3 ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            3 Bulan
+          </a>
+          <a
+            href="<%= presetHref(year1Str, todayStr) %>"
+            class="px-2.5 h-8 inline-flex items-center text-xs font-medium rounded-md transition-colors <%= isYear1 ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' %>">
+            1 Tahun
+          </a>
+        </div>
+
+        <!-- Single Date Range Picker Popover -->
+        <div class="relative shrink-0" id="date-range-wrap">
+          <input type="hidden" name="start" id="hidden-start" value="<%= qStart %>" />
+          <input type="hidden" name="end" id="hidden-end" value="<%= qEnd %>" />
+          <button
+            type="button"
+            id="btn-date-range"
+            class="h-9 px-3 inline-flex items-center gap-2 text-xs font-medium rounded-lg border transition-colors <%= isCustomRange ? 'bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-900 dark:border-blue-700 dark:text-blue-200' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600' %>">
+            <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+            </svg>
+            <span><%= isCustomRange ? `${fmtDmy(qStart)} - ${fmtDmy(qEnd)}` : 'Rentang Tanggal' %></span>
+          </button>
+
+          <div
+            id="date-range-popover"
+            class="hidden absolute left-0 mt-1.5 z-50 w-72 p-3.5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xl space-y-3">
+            <div>
+              <label for="picker-start" class="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-300">Dari Tanggal</label>
+              <input
+                type="date"
+                id="picker-start"
+                value="<%= qStart %>"
+                class="w-full h-9 px-2.5 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+            </div>
+            <div>
+              <label for="picker-end" class="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-300">Sampai Tanggal</label>
+              <input
+                type="date"
+                id="picker-end"
+                value="<%= qEnd %>"
+                class="w-full h-9 px-2.5 text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+              <button
+                type="button"
+                id="btn-date-range-cancel"
+                class="px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg dark:text-gray-300 dark:hover:bg-gray-700">
+                Tutup
+              </button>
+              <button
+                type="button"
+                id="btn-date-range-apply"
+                class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                Terapkan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <%- include('partials/ui-button.ejs', { label: 'Cari', type: 'submit', variant: 'secondary', size: 'sm' }) %>
+        <% if (qSearch || qStart || qEnd) { %>
+          <%- include('partials/ui-button.ejs', { label: 'Reset', href: '/report/logs', variant: 'ghost', size: 'sm' }) %>
+        <% } %>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <%- include('partials/ui-button.ejs', {
+          label: 'Export Excel',
+          href: xlsxHref,
+          variant: 'secondary',
+          size: 'sm'
+        }) %>
+        <%- include('partials/ui-button.ejs', {
+          label: 'Cetak',
+          href: printHref,
+          variant: 'secondary',
+          size: 'sm',
+          attrs: 'target="_blank"'
+        }) %>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table id="table-room-logs" class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs font-medium uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+          <tr>
+            <th scope="col" class="px-4 py-3">Booking ID</th>
+            <th scope="col" class="px-4 py-3">Pemesan & Kamar</th>
+            <th scope="col" class="px-4 py-3 text-center">Jenis</th>
+            <th scope="col" class="px-4 py-3 text-right">Nominal</th>
+            <th scope="col" class="px-4 py-3">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="room-logs-tbody" class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+          <% if (logs.length) { %>
+            <% logs.forEach(item => {
+              const isReversal = Number(item.paid) < 0
+              const absVal = Math.abs(Number(item.paid || 0))
+            %>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="px-4 py-3 font-mono text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap"><%= item.booking %></td>
+                <td class="px-4 py-3">
+                  <% if (item.bookedBy) { %>
+                    <div class="font-medium text-gray-900 dark:text-white"><%= item.bookedBy %></div>
+                    <% if (item.roomNumber) { %>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">Kamar #<%= item.roomNumber %></div>
+                    <% } %>
+                  <% } else { %>
+                    <div class="text-xs italic text-gray-400 dark:text-gray-500">Reservasi Dibatalkan</div>
+                  <% } %>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <% if (isReversal) { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">Pembalik</span>
+                  <% } else { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">Masuk</span>
+                  <% } %>
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums font-medium <%= isReversal ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400' %>">
+                  <%= isReversal ? '-' : '+' %>Rp <%= addSeparator(absVal) %>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">
+                  <%= moment(item.date).format('DD/MM/YYYY HH:mm') %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr id="room-logs-empty-row">
+              <td class="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colspan="5">Tidak ada data jurnal pembayaran</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('partials/ui-loadmore.ejs', {
+      id: 'room-logs-loadmore',
+      loaded: logs.length,
+      total: totalLogs,
+      hasMore: hasMore
+    }) %>
+  <%- include('partials/ui-card-end.ejs') %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Date Range Popover
+    const rangeWrap = document.querySelector('#date-range-wrap')
+    const btnRange = document.querySelector('#btn-date-range')
+    const popover = document.querySelector('#date-range-popover')
+    const pickerStart = document.querySelector('#picker-start')
+    const pickerEnd = document.querySelector('#picker-end')
+    const hiddenStart = document.querySelector('#hidden-start')
+    const hiddenEnd = document.querySelector('#hidden-end')
+    const filterForm = document.querySelector('#form-logs-filter')
+
+    if (btnRange && popover) {
+      btnRange.addEventListener('click', () => popover.classList.toggle('hidden'))
+      document.querySelector('#btn-date-range-cancel')?.addEventListener('click', () => popover.classList.add('hidden'))
+      document.querySelector('#btn-date-range-apply')?.addEventListener('click', () => {
+        if (!pickerStart.value || !pickerEnd.value) {
+          Swal.fire({
+            title: 'Rentang belum lengkap',
+            text: 'Pilih tanggal mulai dan tanggal selesai.',
+            icon: 'warning',
+            confirmButtonText: 'Tutup'
+          })
+          return
+        }
+        hiddenStart.value = pickerStart.value
+        hiddenEnd.value = pickerEnd.value
+        popover.classList.add('hidden')
+        filterForm.submit()
+      })
+      document.addEventListener('click', (e) => {
+        if (rangeWrap && !rangeWrap.contains(e.target)) {
+          popover.classList.add('hidden')
+        }
+      })
+    }
+
+    const addSeparator = (number) => {
+      const parts = Number(number || 0).toString().split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      return parts.join('.')
+    }
+
+    const escapeHtml = (str) => {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    const formatDateTime = (iso) => {
+      if (!iso) return '-'
+      const d = new Date(iso)
+      if (isNaN(d.getTime())) return iso
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+    }
+
+    const tbody = document.querySelector('#room-logs-tbody')
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeSearch = urlParams.get('search') || ''
+    const activeStart = '<%= qStart %>'
+    const activeEnd = '<%= qEnd %>'
+    const pageLimit = Math.min(Math.max(Number(urlParams.get('limit')) || 30, 1), 100)
+    let loadedCount = <%= logs.length %>
+
+    if (window.bindUiLoadMore) {
+      window.bindUiLoadMore('room-logs-loadmore', async () => {
+        window.updateUiLoadMore('room-logs-loadmore', { loading: true })
+        try {
+          const params = new URLSearchParams({
+            search: activeSearch,
+            limit: pageLimit,
+            offset: loadedCount
+          })
+          if (activeStart && activeEnd) {
+            params.set('start', activeStart)
+            params.set('end', activeEnd)
+          }
+
+          const res = await axios.get(`/api/report/logs?${params.toString()}`)
+          const { logs, total, hasMore } = res.data.data
+
+          const emptyRow = document.querySelector('#room-logs-empty-row')
+          if (emptyRow && logs.length) emptyRow.remove()
+
+          logs.forEach((item) => {
+            const isReversal = Number(item.paid) < 0
+            const absVal = Math.abs(Number(item.paid || 0))
+            const tr = document.createElement('tr')
+            tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors'
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-mono text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">${escapeHtml(item.booking)}</td>
+              <td class="px-4 py-3">
+                ${item.bookedBy
+                  ? `<div class="font-medium text-gray-900 dark:text-white">${escapeHtml(item.bookedBy)}</div>
+                     ${item.roomNumber ? `<div class="text-xs text-gray-500 dark:text-gray-400">Kamar #${escapeHtml(item.roomNumber)}</div>` : ''}`
+                  : '<div class="text-xs italic text-gray-400 dark:text-gray-500">Reservasi Dibatalkan</div>'}
+              </td>
+              <td class="px-4 py-3 text-center">
+                ${isReversal
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">Pembalik</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">Masuk</span>'}
+              </td>
+              <td class="px-4 py-3 text-right tabular-nums font-medium ${isReversal ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                ${isReversal ? '-' : '+'}Rp ${addSeparator(absVal)}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-gray-500 dark:text-gray-400">${escapeHtml(formatDateTime(item.date))}</td>
+            `
+            tbody.appendChild(tr)
+          })
+
+          loadedCount += logs.length
+          window.updateUiLoadMore('room-logs-loadmore', {
+            loaded: loadedCount,
+            total,
+            hasMore,
+            loading: false
+          })
+        } catch (err) {
+          window.updateUiLoadMore('room-logs-loadmore', { loading: false })
+        }
+      })
+    }
+  })
+</script>

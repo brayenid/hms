@@ -51,7 +51,7 @@ class BalanceLogService {
       if (startDate && endDate) {
         query.text += `
          AND
-        b.created_at >= $3 AND b.created_at <= $4
+        b.created_at >= $3::date AND b.created_at < ($4::date + interval '1 day')
         `
 
         query.values.push(startDate, endDate)
@@ -78,6 +78,62 @@ class BalanceLogService {
       return rows
     } catch (error) {
       throw new Error(`Get balance logs : ${error.message}`)
+    }
+  }
+
+  async getBalanceLogsPaginated(search = '', limit = 20, offset = 0, startDate, endDate, sort = 'DESC') {
+    try {
+      const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100)
+      const safeOffset = Math.max(Number(offset) || 0, 0)
+      const orderDir = sort === 'ASC' ? 'ASC' : 'DESC'
+
+      const whereClauses = ['b.detail ILIKE $1']
+      const values = [`%${search}%`]
+
+      if (startDate && endDate) {
+        values.push(startDate, endDate)
+        whereClauses.push(`b.created_at >= $${values.length - 1}::date AND b.created_at < ($${values.length}::date + interval '1 day')`)
+      }
+
+      const whereSql = whereClauses.join(' AND ')
+
+      const countRes = await this._pool.query({
+        text: `
+          SELECT COUNT(*)::int AS total
+          FROM balance_log b
+          JOIN accounts a ON b.created_by = a.id
+          WHERE ${whereSql}
+        `,
+        values
+      })
+      const total = countRes.rows[0]?.total || 0
+
+      const dataValues = [...values, safeLimit, safeOffset]
+      const dataRes = await this._pool.query({
+        text: `
+          SELECT
+            b.detail,
+            b.amount,
+            b.action,
+            b.last_balance AS "lastBalance",
+            a.name AS "admin",
+            b.created_at AS "createdAt"
+          FROM balance_log b
+          JOIN accounts a ON b.created_by = a.id
+          WHERE ${whereSql}
+          ORDER BY b.created_at ${orderDir}
+          LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
+        `,
+        values: dataValues
+      })
+
+      return {
+        total,
+        hasMore: safeOffset + dataRes.rows.length < total,
+        logs: dataRes.rows
+      }
+    } catch (error) {
+      throw new Error(`Get balance logs paginated : ${error.message}`)
     }
   }
 }
